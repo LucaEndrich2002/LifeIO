@@ -1,5 +1,7 @@
 # LifeOS – Roadmap
 
+Ergänzung 16.11.2026: Ein weiterer [Plan-Restore-Prüfschritt](../RECOVERY_PLAN_LINKS_STATUS.md) für Terminbearbeitung, Zeitzonenwechsel, exklusives Mitternachtsende und erhaltene Zielverknüpfungen ist vorbereitet. Die Ausführung ist durch die lokale Docker-Installation blockiert; noch kein bestandener Restore- oder CI-Nachweis für diesen Schritt.
+
 Ergänzung 15.11.2026: Ein begrenzter [Plan-Restore-Nachweis](../RECOVERY_PLAN_LINKS_STATUS.md) ergänzt Aufgabenabschluss und Wiederöffnen per Tastatur, gespeicherte Statusansichten und erhaltene Verknüpfungen zu beiden Zielarten bei unveränderten übrigen Daten. Tatsächlicher Prüfstand im Bericht; weitere Plan-Schreibabläufe bleiben offen.
 
 Ergänzung 15.11.2026: Die [Plan-Restore-Probe](../RECOVERY_PLAN_LINKS_STATUS.md) ergänzt das Erstellen und bestätigte Entfernen von Terminlinks an Sparzielen. Der gemeinsame Ablauf erhält den Aufgabenlink-Nachweis an persönlichen Zielen und prüft unveränderte Endpunkte sowie übrige Daten. Tatsächlicher Prüfstand im Bericht; weitere Plan-Schreibabläufe bleiben offen.

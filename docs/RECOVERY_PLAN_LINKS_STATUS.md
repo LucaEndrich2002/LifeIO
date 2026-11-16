@@ -1,5 +1,15 @@
 # Gesicherte Ziel-Verknüpfungen mit Aufgaben und Terminen
 
+## Vorbereitet: Gesicherten Termin bearbeiten
+
+Stand 16.11.2026. Branch `codex/recovery-calendar-edit`, Basis PR #45. `scripts/recovery-calendar-edit.mjs` erweitert die bestehende Money-Restore-Probe um Terminbearbeitung für beide Konten auf Desktop/Mobil. Ein ungültiges Nullintervall muss ohne Datenänderung abgewiesen werden. Anschließend sollen Tastatur-Speichern, Neuladen und erneutes Öffnen Titel, Terminzeitzone und Zeitpunkte bestätigen. Der Wechsel nach UTC endet um Mitternacht in der Profilzeitzone Europe/Berlin; der Folgetag darf den Termin nicht enthalten. Ein zweiter Edit stellt Titel und ursprüngliche Zeiten wieder her, damit die weiteren bestehenden Fälle dieselben fachlichen Ausgangswerte behalten.
+
+Beide bestehenden Zielverknüpfungen müssen aktualisierte Zeiten anzeigen. Vollständige Tabellenvergleiche erlauben nur Titel, Zeitzone, Start, Ende und erwartete Revision des eigenen Termins. Andere Termine, Konten, Verknüpfungen, Ziele, Geldwerte und sämtliche Quelldaten müssen unverändert bleiben. Keine Produkt-, Migrations-, Abhängigkeits-, Prüflimit- oder CI-Serienänderung.
+
+Prüfstand: noch nicht abgenommen. Der Restore-Aufruf endet vor den Browserfällen mit Exit 1 bei der lokalen Umgebungsprüfung (`.cache/recovery-calendar-edit-restore-20261116.log`). Die Docker-Engine ist nicht erreichbar; Docker Desktop und Backend melden den fehlenden Registrierungsschlüssel `SOFTWARE\Docker Inc.\Docker Desktop` für ihren Installationspfad. Frühere grüne Restore-Ergebnisse gelten ausschließlich für die Vorgängerschritte.
+
+Lint, Typprüfung, 196 Unit-/20 Werkzeugtests, Produktionsbuild und vollständige Formatprüfung bestehen mit Exit 0 (`.cache/recovery-calendar-edit-{lint,typecheck,test,test-tooling,build,format-check}-20261116.log`). Der erste öffentliche Browserlauf scheiterte vor Ausführung aller 16 Fälle am fehlenden Chromium-Testbrowser (`.cache/recovery-calendar-edit-public-20261116.log`). Nach Installation der zur vorhandenen Playwright-Version gehörenden Browserdateien bestehen alle 16 Fälle mit Exit 0 (`.cache/recovery-calendar-edit-public-second-20261116.log`); keine Prüfungen oder Anwendungseinstellungen abgeschwächt. Diff auf Umfang, Datenerhaltung, Autorisierung, Typen, Duplikation, Abhängigkeiten und Geheimnisschutz geprüft. GitHub CLI ist aktuell nicht angemeldet; noch kein Push, neuer PR oder neuer CI-Nachweis.
+
 ## Folgeinkrement: Gesicherte Aufgabe abschließen und wieder öffnen
 
 Branch `codex/recovery-task-completion`, Basis PR #44. `scripts/recovery-task-completion.mjs` ergänzt die bestehende Wiederherstellungsprobe um den Abschluss und das Wiederöffnen der mit beiden Zielarten verbundenen Aufgabe. Beide Konten durchlaufen auf Desktop/Mobil Tastaturbedienung, Neuladen und Wechsel der Statusansicht. Beide Zielverknüpfungen müssen erhalten bleiben und den neuen Aufgabenstatus bei unveränderter Priorität und fehlendem Fälligkeitsdatum anzeigen.

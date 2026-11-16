@@ -5,6 +5,7 @@ import { check, same } from "./isolated-database.mjs";
 import { verifyPlanLinks } from "./recovery-plan-links.mjs";
 import { verifyPlanLinkLifecycle } from "./recovery-plan-link-lifecycle.mjs";
 import { verifyTaskCompletion } from "./recovery-task-completion.mjs";
+import { verifyCalendarEdit } from "./recovery-calendar-edit.mjs";
 import {
   prepareBudgetLinks,
   verifyBudgetLinks,
@@ -776,6 +777,17 @@ await rehearseRecoveryBrowser({
         fixtures,
       });
     await verifyTaskCompletion({
+      page,
+      view,
+      index,
+      account,
+      accounts,
+      source,
+      target,
+      database,
+      fixtures,
+    });
+    await verifyCalendarEdit({
       page,
       view,
       index,
