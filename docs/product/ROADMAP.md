@@ -1,5 +1,7 @@
 # LifeOS – Roadmap
 
+Ergänzung 19.11.2026: Die [Vorprüfung isolierter Wiederanlaufproben](../RECOVERY_RUNBOOK.md#abbruch-vor-der-isolierten-probe) unterscheidet lokale Docker-Voraussetzungen mit festen, geheimnisfreien Fehlermeldungen. Zwölf zusätzliche Werkzeugfälle sind unabhängig von Docker ausführbar. Die tatsächliche Restore-/Kalenderprüfung bleibt durch die lokale Engine blockiert; daraus folgt kein neuer Restore- oder CI-Nachweis.
+
 Ergänzung 16.11.2026: Ein weiterer [Plan-Restore-Prüfschritt](../RECOVERY_PLAN_LINKS_STATUS.md) für Terminbearbeitung, Zeitzonenwechsel, exklusives Mitternachtsende und erhaltene Zielverknüpfungen ist vorbereitet. Die Ausführung ist durch die lokale Docker-Installation blockiert; noch kein bestandener Restore- oder CI-Nachweis für diesen Schritt.
 
 Ergänzung 15.11.2026: Ein begrenzter [Plan-Restore-Nachweis](../RECOVERY_PLAN_LINKS_STATUS.md) ergänzt Aufgabenabschluss und Wiederöffnen per Tastatur, gespeicherte Statusansichten und erhaltene Verknüpfungen zu beiden Zielarten bei unveränderten übrigen Daten. Tatsächlicher Prüfstand im Bericht; weitere Plan-Schreibabläufe bleiben offen.

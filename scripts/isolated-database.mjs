@@ -169,16 +169,43 @@ export async function withIsolatedDatabase(kind, run) {
   try {
     check(process.argv.length === 2, "This rehearsal accepts no arguments");
     check(
+      endpoint,
+      "Docker context unavailable. Check the Docker CLI and local context with pnpm db:doctor --runtime.",
+    );
+    check(
       isLocalDockerEndpoint(endpoint),
       "A local Docker endpoint is required",
     );
-    docker(["image", "inspect", image]); // Never pull an image implicitly.
+    phase = "local Docker engine check";
+    const engine = docker(["info", "--format", "{{.OSType}}"], {
+      optional: true,
+    });
+    check(
+      !engine.error && engine.status === 0,
+      "Local Docker engine unavailable. Start or repair the local backend, then run pnpm db:doctor --runtime. No rehearsal resources were created.",
+    );
+    check(
+      engine.stdout.trim() === "linux",
+      "A Linux-container Docker engine is required. No rehearsal resources were created.",
+    );
+    phase = "local PostgreSQL image check";
+    const availableImage = docker(["image", "inspect", image], {
+      optional: true,
+    }); // Never pull an image implicitly.
+    check(
+      !availableImage.error && availableImage.status === 0,
+      "Required PostgreSQL image unavailable locally. Check the image documented in docs/RECOVERY_RUNBOOK.md and the local engine. No image was downloaded or rehearsal resources created.",
+    );
     if (networked) {
-      const version = docker([
-        "version",
-        "--format",
-        "{{.Server.Version}}",
-      ]).stdout.trim();
+      phase = "local Docker version check";
+      const server = docker(["version", "--format", "{{.Server.Version}}"], {
+        optional: true,
+      });
+      check(
+        !server.error && server.status === 0,
+        "Docker server version unavailable. Verify the local backend with pnpm db:doctor --runtime. No rehearsal resources were created.",
+      );
+      const version = server.stdout.trim();
       check(
         /^\d+\./.test(version) && Number(version.split(".")[0]) >= 28,
         "Networked rehearsal requires Docker 28+ for loopback port isolation",
