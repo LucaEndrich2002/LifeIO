@@ -1,6 +1,14 @@
 # LifeOS – Autonomer Fortsetzungsstand
 
-Stand: 19.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
+Stand: 20.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
+
+## Aktuelle Reparaturvoraussetzung
+
+Dokumentationsbranch `codex/docker-recovery-plan` auf dem geprüften Diagnosecommit `f413b1f`. Lesende Untersuchung am 20.11.: Docker-App 4.91.0, gültig von Docker signierter vorhandener Installer; Produktregistrierung in HKCU/HKLM jeweils in 32-/64-Bit-Ansicht nicht sichtbar. WSL registriert `docker-desktop` unter dem lokalen Codex-App-Paket, nicht unter dem gewöhnlichen Docker-Standardpfad. Dort liegen `main/ext4.vhdx` (100.663.296 Bytes) und `disk/docker_data.vhdx` (7.316.963.328 Bytes), insgesamt rund 6,9 GiB. Docker-Prozesse laufen nicht, WSL-Distribution gestoppt. Keine Datenbankinhalte gelesen oder Registry-Hivedateien geöffnet; Dateien, Registry und Installation unverändert. Eine MSIX-Umleitung ist eine mögliche Erklärung, kein bewiesener Daten- oder Registry-Verlust.
+
+Vor einem Installationseingriff fehlt ein verifiziertes Offline-Backup. Einziges verfügbares Laufwerk C: hat rund 5,3 GiB frei, weniger als die beiden Quelldateien; die dokumentierte 20-GiB-Installationsreserve ist ebenfalls nicht erfüllt. Nutzer nach einem lokalen/externen Sicherungsordner mit mindestens 8 GiB freiem Platz gefragt; Antwort ausstehend. Kein Kopier-, Installations-, Lösch- oder Resetversuch. Konkreter Ablauf und Quellen: [LOCAL_SUPABASE.md](LOCAL_SUPABASE.md#startblockade-und-datensicherung-am-20112026). Reguläre GitHub-Anmeldung bleibt separat offen; die frühere Ablehnung alternativer Zugangsdatenquellen bleibt verbindlich.
+
+Dieser Schritt ändert nur Dokumentation. Vollständige Formatprüfung und Diff-Prüfung bestanden; vorhandene Codeprüfungen gehören unverändert zu `f413b1f`, kein neuer Build-, Restore- oder CI-Nachweis. Lokale PR-Beschreibung: `.cache/docker-recovery-plan-pr.md`.
 
 ## Aktueller begrenzter Schritt
 
@@ -31,6 +39,8 @@ Alle lokalen Pflichtprüfungen, 196 Unit-/20 Werkzeugtests und 16 öffentliche B
 Nutzer hat die Fortsetzung am 16.11.2026 nach erneuertem Kontingent ausdrücklich angefordert. Limitprüfung zu Beginn: reguläre Nutzung erlaubt, 95 % im kurzen und 99 % im Wochenfenster verbleibend. Keine Zusatzcredits oder Resets durch den Agenten verwendet. Ein begrenztes Folgeinkrement begonnen.
 
 Erneute Limitprüfung am 19.11.2026 vor dem unabhängigen Diagnoseschritt: reguläre Nutzung erlaubt, 95 % im kurzen und 50 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
+
+Limitprüfung am 20.11.2026 vor der begrenzten Reparaturdiagnose: reguläre Nutzung erlaubt, 95 % im kurzen und 28 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
 
 Die aktuelle Laufzeit liefert über den normalen pnpm-Pfad Version 11.25.0; `corepack pnpm` löst die im Repository festgelegte Version 10.34.5 auf. Ignorierter lokaler Wrapper `.cache/recovery-calendar-tools/pnpm.cmd` wird nur für die Prüfprozesse vor PATH gesetzt, damit auch Unterprozesse diese Version nutzen. Keine Paket- oder Lockfileänderung. Build mit mindestens 2 GiB freiem Speicher und `CIRCLE_NODE_TOTAL=3`; vorheriger Wert anschließend wiederhergestellt. Vor weiteren Builds Reserve erneut prüfen. Nur eigene UUID-Proberessourcen und verifizierte temporäre App-Pfade bereinigen; keine Zugangsdaten oder Rohantworten protokollieren.
 
