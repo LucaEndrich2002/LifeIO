@@ -1,6 +1,6 @@
 # LifeOS – Autonomer Fortsetzungsstand
 
-Stand: 20.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
+Stand: 21.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
 
 ## Aktuelle Reparaturvoraussetzung
 
@@ -41,6 +41,8 @@ Nutzer hat die Fortsetzung am 16.11.2026 nach erneuertem Kontingent ausdrücklic
 Erneute Limitprüfung am 19.11.2026 vor dem unabhängigen Diagnoseschritt: reguläre Nutzung erlaubt, 95 % im kurzen und 50 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
 
 Limitprüfung am 20.11.2026 vor der begrenzten Reparaturdiagnose: reguläre Nutzung erlaubt, 95 % im kurzen und 28 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
+
+Limitprüfung am 21.11.2026: reguläre Nutzung erlaubt, 95 % im kurzen und nur noch 7 % im Wochenfenster verbleibend. Wegen der vereinbarten 10-%-Grenze keinen umfangreichen neuen Schritt begonnen; nur Arbeitsstand, Roadmap und Voraussetzungen lesend geprüft und diesen Fortsetzungsvermerk ergänzt. Docker weiterhin nicht erreichbar, reguläre GitHub-Anmeldung und Sicherungsziel weiterhin offen. Keine Credits oder Resets genutzt. Vor weiterer umfangreicher Arbeit Limits erneut prüfen; bisherige Prüfstände bleiben ihren jeweiligen Commits zugeordnet.
 
 Die aktuelle Laufzeit liefert über den normalen pnpm-Pfad Version 11.25.0; `corepack pnpm` löst die im Repository festgelegte Version 10.34.5 auf. Ignorierter lokaler Wrapper `.cache/recovery-calendar-tools/pnpm.cmd` wird nur für die Prüfprozesse vor PATH gesetzt, damit auch Unterprozesse diese Version nutzen. Keine Paket- oder Lockfileänderung. Build mit mindestens 2 GiB freiem Speicher und `CIRCLE_NODE_TOTAL=3`; vorheriger Wert anschließend wiederhergestellt. Vor weiteren Builds Reserve erneut prüfen. Nur eigene UUID-Proberessourcen und verifizierte temporäre App-Pfade bereinigen; keine Zugangsdaten oder Rohantworten protokollieren.
 
