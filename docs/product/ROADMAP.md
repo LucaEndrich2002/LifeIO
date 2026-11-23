@@ -1,5 +1,7 @@
 # LifeOS – Roadmap
 
+Ergänzung 23.11.2026: Der [lokale Voraussetzungscheck](../LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-23112026-lokaler-voraussetzungscheck) gibt ungültige Argumente nicht mehr über rohe Parserfehler aus. Acht Werkzeugfälle prüfen Fehlergrenze und erhaltene Diagnoseoptionen unabhängig von Docker; tatsächlicher Gesamtprüfstand im Fortsetzungsstand. Die blockierte Restore-/Kalenderprüfung und der Onlinebetrieb bleiben offen.
+
 Ergänzung 19.11.2026: Die [Vorprüfung isolierter Wiederanlaufproben](../RECOVERY_RUNBOOK.md#abbruch-vor-der-isolierten-probe) unterscheidet lokale Docker-Voraussetzungen mit festen, geheimnisfreien Fehlermeldungen. Zwölf zusätzliche Werkzeugfälle sind unabhängig von Docker ausführbar. Die tatsächliche Restore-/Kalenderprüfung bleibt durch die lokale Engine blockiert; daraus folgt kein neuer Restore- oder CI-Nachweis.
 
 Ergänzung 16.11.2026: Ein weiterer [Plan-Restore-Prüfschritt](../RECOVERY_PLAN_LINKS_STATUS.md) für Terminbearbeitung, Zeitzonenwechsel, exklusives Mitternachtsende und erhaltene Zielverknüpfungen ist vorbereitet. Die Ausführung ist durch die lokale Docker-Installation blockiert; noch kein bestandener Restore- oder CI-Nachweis für diesen Schritt.

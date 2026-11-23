@@ -90,6 +90,8 @@ Der gespeicherte Wochenrückblick unter `/account/review` benötigt `20261011130
 
 Die konkrete Windows-Einrichtung und der aktuelle Stand sind in [LOCAL_SUPABASE.md](LOCAL_SUPABASE.md) beschrieben. `pnpm db:doctor` prüft die Voraussetzungen für die Erstinstallation ohne Datenänderungen. Nach vollständiger Einrichtung prüft `pnpm db:doctor --runtime` dieselben Komponenten mit 5 GiB verbleibender Betriebsreserve statt der 20 GiB Installationsreserve. Die Standardprüfung bleibt unverändert streng; vor größeren neuen Downloads erneut die Installationsreserve prüfen.
 
+Mit `--storage-path <directory>` lässt sich ein vorhandener Speicherpfad prüfen. Ungültige Optionen oder Positionsargumente beenden die Diagnose vor Hostabfragen mit Exit 1 und einem festen Nutzungshinweis ohne Eingabewerte. `pnpm test:tooling` prüft diese Fehlergrenze sowie gültige Optionen mit fiktiven Hostantworten: [LOGS_SECRETS_LIMITS_STATUS.md](LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-23112026-lokaler-voraussetzungscheck).
+
 Voraussetzung ist eine laufende Docker-Umgebung für Linux-Container. Die Supabase CLI ist als Projektabhängigkeit festgeschrieben; `supabase/config.toml` wurde mit ihr initialisiert und auf den benötigten lokalen Umfang reduziert.
 
 ```sh

@@ -10,6 +10,12 @@ Die neue interne Funktion `parseLocalTestConfiguration` übernimmt nur API-Origi
 
 `pnpm test:tooling` prüft dies mit 19 Node-Tests. Darunter läuft der echte Teststarter gegen lokale CLI-/Testprogramm-Attrappen: fehlerhafte Ausgaben und entfernte Mailziele werden vor dem Teststart abgewiesen; der erfolgreiche Kontrolllauf erhält die fiktiven Fixture-Daten und deaktiviert die Providerkonfiguration. Kein Docker, Netzwerk oder echter Account wird für diese neuen Tests verwendet. Eine nur lokal erzeugte Kopie des ursprünglichen Wrappers scheitert am neuen Unterprozesstest. CI führt die Werkzeugtests zusätzlich zu allen bestehenden Prüfungen aus.
 
+## Ergänzung 23.11.2026: lokaler Voraussetzungscheck
+
+`pnpm db:doctor` gab bei ungültigen Positionsargumenten den vollständigen Wert im ungefangenen Node-Parserfehler aus. Dies wurde mit einem fiktiven Marker reproduziert; es wurde kein tatsächlich offengelegtes Geheimnis festgestellt. Der Parserfehler wird jetzt vor Hostabfragen abgefangen: feste Meldung mit den erlaubten Optionen, keine Argumentwerte oder ursprünglichen Fehlerobjekte, weiterhin Exit 1. Die gültigen Optionen `--runtime` und `--storage-path <directory>`, Speichergrenzen und Diagnoseprüfungen bleiben erhalten.
+
+Acht neue Werkzeugtests starten den echten Diagnoseeinstieg in separaten Node-Prozessen. Docker-/WSL-Aufrufe, RAM- und Speicherabfragen sind vollständig durch fiktive Antworten ersetzt. Sechs ungültige Argumentformen werden vor dem Diagnosebeginn abgewiesen; Kontrollfälle prüfen gültige Optionen und den bestehenden geheimnisfreien Speicherfehler. Die sechs Fehlergrenzen-Fälle schlugen vor der Korrektur fehl, die zwei Kontrollen bestanden; nach der Korrektur bestehen alle acht. Dies ist ein Werkzeugnachweis ohne echte Docker-, WSL-, Netzwerk- oder Speicherabfragen und kein erfolgreicher Wiederanlauf. Aktueller Gesamtprüfstand: [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
+
 ## Inventar und vorhandene Nachweise
 
 | Bereich                      | Festgestellte Grenze / Nachweis                                                                                                                                                                                                                                                                    | Aussagegrenze                                                                                                                                                                                                             |

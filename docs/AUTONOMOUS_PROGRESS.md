@@ -1,6 +1,14 @@
 # LifeOS – Autonomer Fortsetzungsstand
 
-Stand: 21.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
+Stand: 23.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
+
+## Aktueller begrenzter Schritt
+
+Branch `codex/db-doctor-safe-errors`, Basis `c42412c`. Unabhängig von Docker wurde ein Logfehler in `db:doctor` mit einem fiktiven Positionsargument reproduziert: Der ungefangene Node-Parserfehler gibt den Argumentinhalt aus. Ungültige Argumente erhalten jetzt ausschließlich einen festen Nutzungshinweis und Exit 1 vor der Hostprüfung. Gültige Optionen, Speicherreserven und bestehende Diagnoseprüfungen bleiben unverändert. Keine Produkt-, Abhängigkeits- oder Datenbankänderung.
+
+Acht neue Werkzeugfälle prüfen den echten Einstieg mit vollständig ersetzten Hostabfragen: sechs Parserfehler, gültige Installations-/Laufzeitoptionen und einen geheimnisfreien Speicherfehler. Vor der Korrektur schlugen die sechs Fehlergrenzen-Fälle fehl, beide Kontrollen bestanden; nach der Korrektur bestehen alle acht. Lint, Typprüfung, 196 Unit-Tests, alle 40 Werkzeugtests, Produktionsbuild und vollständige Formatprüfung bestanden. Build mit rund 6,2 GiB Reserve und temporärem `CIRCLE_NODE_TOTAL=3`; nach ergänzter Prüfung auf ausbleibende Hostzugriffe gezieltes Lint und vollständige Werkzeugtests erneut bestanden. Logs: `.cache/db-doctor-safe-errors-*-20261123.log`.
+
+Der tatsächliche Lauf `pnpm db:doctor --runtime` endet weiterhin korrekt mit Exit 1 wegen der nicht erreichbaren Docker-Engine; übrige Voraussetzungen bestanden. Keine App-Flows verändert, deshalb keine erneuten Browserläufe. Kein neuer Restore- oder CI-Nachweis. Die GitHub-Anmeldung und das Sicherungsziel bleiben offen; kein Push/PR erstellt. Lokale PR-Beschreibung: `.cache/db-doctor-safe-errors-pr.md`. Diff auf Umfang, Wertefreiheit, unveränderte Optionen/Grenzen, Abhängigkeiten und Konfiguration geprüft. Nächster Schritt bei verfügbaren Voraussetzungen: erhaltenen Kalendernachweis ausführen und lokale Inkremente veröffentlichen/prüfen. Details: [LOGS_SECRETS_LIMITS_STATUS.md](LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-23112026-lokaler-voraussetzungscheck).
 
 ## Aktuelle Reparaturvoraussetzung
 
@@ -10,7 +18,7 @@ Vor einem Installationseingriff fehlt ein verifiziertes Offline-Backup. Einziges
 
 Dieser Schritt ändert nur Dokumentation. Vollständige Formatprüfung und Diff-Prüfung bestanden; vorhandene Codeprüfungen gehören unverändert zu `f413b1f`, kein neuer Build-, Restore- oder CI-Nachweis. Lokale PR-Beschreibung: `.cache/docker-recovery-plan-pr.md`.
 
-## Aktueller begrenzter Schritt
+## Vorheriger lokal geprüfter Diagnoseschritt
 
 Branch `codex/recovery-preflight-diagnostics` basiert auf dem unveränderten Kalender-Checkpoint `2c21d84` (`codex/recovery-calendar-edit`). Die externe Blockade wird für einen unabhängig prüfbaren Diagnoseschritt genutzt: Der gemeinsame Restore-/Migrations-Helfer unterscheidet jetzt nicht lesbaren Docker-Kontext, nicht erreichbare Engine, falschen Containertyp, nicht verfügbares lokales PostgreSQL-Image und fehlende/ungeeignete Serverversion. Feste Meldungen statt Rohdaten; Fehler stoppen vor Ressourcenanlage, entfernte Endpunkte bleiben abgewiesen und Images werden weiterhin nicht automatisch geladen. Keine Produkt-, Migrations-, Abhängigkeits- oder Prüflimitänderung.
 
@@ -43,6 +51,8 @@ Erneute Limitprüfung am 19.11.2026 vor dem unabhängigen Diagnoseschritt: regul
 Limitprüfung am 20.11.2026 vor der begrenzten Reparaturdiagnose: reguläre Nutzung erlaubt, 95 % im kurzen und 28 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
 
 Limitprüfung am 21.11.2026: reguläre Nutzung erlaubt, 95 % im kurzen und nur noch 7 % im Wochenfenster verbleibend. Wegen der vereinbarten 10-%-Grenze keinen umfangreichen neuen Schritt begonnen; nur Arbeitsstand, Roadmap und Voraussetzungen lesend geprüft und diesen Fortsetzungsvermerk ergänzt. Docker weiterhin nicht erreichbar, reguläre GitHub-Anmeldung und Sicherungsziel weiterhin offen. Keine Credits oder Resets genutzt. Vor weiterer umfangreicher Arbeit Limits erneut prüfen; bisherige Prüfstände bleiben ihren jeweiligen Commits zugeordnet.
+
+Limitprüfung am 23.11.2026: reguläre Nutzung erlaubt, 99 % im kurzen und 100 % im Wochenfenster verbleibend. Ohne Credits oder Kontingent-Reset durch den Agenten einen begrenzten, unabhängig prüfbaren Diagnosefix begonnen.
 
 Die aktuelle Laufzeit liefert über den normalen pnpm-Pfad Version 11.25.0; `corepack pnpm` löst die im Repository festgelegte Version 10.34.5 auf. Ignorierter lokaler Wrapper `.cache/recovery-calendar-tools/pnpm.cmd` wird nur für die Prüfprozesse vor PATH gesetzt, damit auch Unterprozesse diese Version nutzen. Keine Paket- oder Lockfileänderung. Build mit mindestens 2 GiB freiem Speicher und `CIRCLE_NODE_TOTAL=3`; vorheriger Wert anschließend wiederhergestellt. Vor weiteren Builds Reserve erneut prüfen. Nur eigene UUID-Proberessourcen und verifizierte temporäre App-Pfade bereinigen; keine Zugangsdaten oder Rohantworten protokollieren.
 
