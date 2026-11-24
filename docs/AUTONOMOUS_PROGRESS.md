@@ -4,6 +4,12 @@ Stand: 24.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine
 
 ## Aktueller begrenzter Schritt
 
+Branch `codex/db-network-safety-tests`, Basis `7bc1bd7`. Zwölf neue Werkzeugtests führen den unveränderten Netzwerkstarter `scripts/db-network.mjs` in getrennten Node-Prozessen mit vollständig simulierten Docker-Antworten aus. Sie prüfen abgewiesene entfernte/ungültige Endpunkte, Kontextvorrang, gültige lokale Transporte, unveränderte bestehende Netzwerke, feste Fehlerausgaben und erneute Prüfung nach simulierter Anlage mit Loopback-Bindung. Die vollständige erwartete Befehlsfolge schließt zusätzliche Reparatur-/Löschoperationen in den geprüften Fällen aus. Kein Docker-Daemon, Netzwerk, Konto oder Provider wird angesprochen; kein Produktionscode, keine Abhängigkeit und keine Konfiguration geändert.
+
+Gezielter Lauf und vollständige Pflichtprüfungen bestanden: Lint, Typprüfung, 196 Unit-Tests, alle 52 Werkzeugtests, Produktionsbuild und vollständige Formatprüfung. Build mit rund 6,1 GiB Reserve und temporärem, anschließend zurückgesetztem `CIRCLE_NODE_TOTAL=3`. Logs: `.cache/db-network-*-20261124.log`. Keine App-Flows geändert, deshalb keine erneuten Browserläufe. Diff auf Umfang, Isolation der Testprozesse, Geheimnisschutz, unerwartete Folgeoperationen, Abhängigkeiten und Konfiguration geprüft. Kein neuer CI- oder tatsächlicher Docker-/Port-/Restore-Nachweis. GitHub-Anmeldung und Sicherungsziel bleiben offen; kein Push/PR erstellt. Lokale PR-Beschreibung: `.cache/db-network-safety-pr.md`. Anleitung und Aussagegrenzen: [LOCAL_SUPABASE.md](LOCAL_SUPABASE.md#werkzeugnachweis-der-netzwerkvorprüfung-am-24112026).
+
+## Vorheriger lokal geprüfter Diagnosefix
+
 Branch `codex/db-doctor-safe-errors`, Basis `c42412c`, geprüfter Codecommit `f721959`. Unabhängig von Docker wurde ein Logfehler in `db:doctor` mit einem fiktiven Positionsargument reproduziert: Der ungefangene Node-Parserfehler gibt den Argumentinhalt aus. Ungültige Argumente erhalten jetzt ausschließlich einen festen Nutzungshinweis und Exit 1 vor der Hostprüfung. Gültige Optionen, Speicherreserven und bestehende Diagnoseprüfungen bleiben unverändert. Keine Produkt-, Abhängigkeits- oder Datenbankänderung.
 
 Acht neue Werkzeugfälle prüfen den echten Einstieg mit vollständig ersetzten Hostabfragen: sechs Parserfehler, gültige Installations-/Laufzeitoptionen und einen geheimnisfreien Speicherfehler. Vor der Korrektur schlugen die sechs Fehlergrenzen-Fälle fehl, beide Kontrollen bestanden; nach der Korrektur bestehen alle acht. Lint, Typprüfung, 196 Unit-Tests, alle 40 Werkzeugtests, Produktionsbuild und vollständige Formatprüfung bestanden. Build mit rund 6,2 GiB Reserve und temporärem `CIRCLE_NODE_TOTAL=3`; nach ergänzter Prüfung auf ausbleibende Hostzugriffe gezieltes Lint und vollständige Werkzeugtests erneut bestanden. Logs: `.cache/db-doctor-safe-errors-*-20261123.log`.
@@ -57,6 +63,8 @@ Limitprüfung am 21.11.2026: reguläre Nutzung erlaubt, 95 % im kurzen und nur n
 Limitprüfung am 23.11.2026: reguläre Nutzung erlaubt, 99 % im kurzen und 100 % im Wochenfenster verbleibend. Ohne Credits oder Kontingent-Reset durch den Agenten einen begrenzten, unabhängig prüfbaren Diagnosefix begonnen.
 
 Limitprüfung am 24.11.2026 vor der begrenzten Zugangsprüfung: reguläre Nutzung erlaubt, 94 % im kurzen und 79 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
+
+Erneute Limitprüfung am 24.11.2026 vor den unabhängigen Netzwerk-Werkzeugtests: reguläre Nutzung erlaubt, 97 % im kurzen und 72 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
 
 Die aktuelle Laufzeit liefert über den normalen pnpm-Pfad Version 11.25.0; `corepack pnpm` löst die im Repository festgelegte Version 10.34.5 auf. Ignorierter lokaler Wrapper `.cache/recovery-calendar-tools/pnpm.cmd` wird nur für die Prüfprozesse vor PATH gesetzt, damit auch Unterprozesse diese Version nutzen. Keine Paket- oder Lockfileänderung. Build mit mindestens 2 GiB freiem Speicher und `CIRCLE_NODE_TOTAL=3`; vorheriger Wert anschließend wiederhergestellt. Vor weiteren Builds Reserve erneut prüfen. Nur eigene UUID-Proberessourcen und verifizierte temporäre App-Pfade bereinigen; keine Zugangsdaten oder Rohantworten protokollieren.
 

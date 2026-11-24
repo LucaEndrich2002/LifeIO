@@ -66,6 +66,17 @@ Auf diesem Windows-Rechner reichte die Netzwerkoption allein nicht aus: Docker D
 
 Bei einer Neueinrichtung die Docker-Desktop-Netzwerkeinstellung für standardmäßige localhost-Portbindung ebenfalls setzen und nach dem Start die tatsächlichen Host-Ports prüfen. Eine korrekte Netzwerkoption allein ist unter Docker Desktop kein ausreichender Nachweis.
 
+### Werkzeugnachweis der Netzwerkvorprüfung am 24.11.2026
+
+`pnpm test:tooling` führt zwölf neue Fälle für den unveränderten Einstieg `scripts/db-network.mjs` aus. Jeder Fall startet einen separaten Node-Prozess; Docker-Umgebungswerte sind fiktiv, alle Docker-Unterprozesse werden durch Antworten im Speicher ersetzt. Die Prüfungen kontaktieren keinen Daemon und verändern keine Netzwerke.
+
+- Entfernte oder unbekannte Host-Endpunkte werden vor Unterprozessaufrufen abgewiesen; nicht lesbare/ungültige Kontextantworten vor Netzwerkoperationen. `DOCKER_CONTEXT` hat gegenüber `DOCKER_HOST` Vorrang, auch wenn der Hostwert lokal ist.
+- Gültige lokale Endpunkte und bestehende Bridge-Netzwerke mit `127.0.0.1` bleiben nutzbar. Abweichender Treiber, fehlende oder offene Bindung sowie ungültige Inspektionsdaten führen zu Exit 1 ohne Reparatur oder Entfernung.
+- Nach fehlgeschlagener Inspektion darf nur die bestehende begrenzte Anlage mit Bridge-Treiber und Loopback-Option folgen. Fehler stoppen den Ablauf; eine erfolgreiche Anlage muss erneut inspiziert werden. Eine fehlgeschlagene zweite Inspektion bleibt auch bei plausibler Ausgabe ein Fehler.
+- Vollständige Befehlsfolgen, Exit-Codes und feste Ausgaben werden geprüft. Ein fiktiver Geheimnismarker in Daemon-Antworten und Fehlerausgaben darf nicht im Diagnoseprotokoll erscheinen.
+
+Dies ist ein automatisierter Nachweis der Skriptentscheidungen mit simulierten Antworten, kein erneuter erfolgreicher Docker-Start, keine tatsächliche Portprüfung und keine Wiederherstellung. Die oben dokumentierte Docker-Desktop-Besonderheit und die aktuelle Startblockade bleiben bestehen. Gesamtprüfstand: [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
+
 ## Beobachteter Docker-Neustartfehler
 
 Nach einem regulären Docker-Stopp scheiterte Desktop 4.91.0 beim erneuten Start am Umbenennen von `sailor-ingest.sock` mit Windows-Fehler 1920. Das entspricht der Fehlerklasse aus den verlinkten Docker-Issues; der dort beschriebene Workaround ist ein Nutzerbericht, keine zugesagte Herstellerkorrektur.

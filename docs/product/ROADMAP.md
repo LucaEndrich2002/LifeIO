@@ -1,5 +1,7 @@
 # LifeOS – Roadmap
 
+Ergänzung 24.11.2026: Zwölf unabhängige [Werkzeugtests der Netzwerkvorprüfung](../LOCAL_SUPABASE.md#werkzeugnachweis-der-netzwerkvorprüfung-am-24112026) prüfen lokale Endpunkte, Kontextvorrang, Erhalt bestehender Netzwerke und Prüfung der Loopback-Option mit vollständig simulierten Docker-Antworten. Produktionscode und Konfiguration bleiben unverändert; tatsächlicher Docker-Start, Portprüfung, Restore und Veröffentlichung bleiben offen.
+
 Ergänzung 23.11.2026: Der [lokale Voraussetzungscheck](../LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-23112026-lokaler-voraussetzungscheck) gibt ungültige Argumente nicht mehr über rohe Parserfehler aus. Acht Werkzeugfälle prüfen Fehlergrenze und erhaltene Diagnoseoptionen unabhängig von Docker; tatsächlicher Gesamtprüfstand im Fortsetzungsstand. Die blockierte Restore-/Kalenderprüfung und der Onlinebetrieb bleiben offen.
 
 Ergänzung 19.11.2026: Die [Vorprüfung isolierter Wiederanlaufproben](../RECOVERY_RUNBOOK.md#abbruch-vor-der-isolierten-probe) unterscheidet lokale Docker-Voraussetzungen mit festen, geheimnisfreien Fehlermeldungen. Zwölf zusätzliche Werkzeugfälle sind unabhängig von Docker ausführbar. Die tatsächliche Restore-/Kalenderprüfung bleibt durch die lokale Engine blockiert; daraus folgt kein neuer Restore- oder CI-Nachweis.
