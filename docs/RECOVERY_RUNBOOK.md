@@ -57,6 +57,17 @@ Das temporäre CLI-Projekt enthält nur minimale Konfiguration und Migrationskop
 
 Regulärer Erfolg/Fehler entfernt den eigenen Container samt anonymen Volumes, das eigene Netzwerk und den geprüften temporären Ordner. Bei hartem Prozessabbruch können Reste bleiben: ausschließlich den konkreten Namen `lifeos-migration-cli-…` und die Kennzeichnung `io.lifeos.migration-cli-rehearsal` prüfen. Erst nach Zuordnung diese Ressourcen gezielt entfernen; niemals `docker system prune` als Reparatur verwenden.
 
+### Werkzeugnachweis der Bereinigungsgrenzen am 25.11.2026
+
+Zehn Fälle in `pnpm test:tooling` prüfen den echten, unveränderten Helfer mit vollständig ersetzten Unterprozessen. Simulierte Netzwerk-/Containeranlage wird vor Datenbankbereitschaft und Szenarioausführung durch einen absichtlichen Anlage- oder Startfehler beendet. Die Probe prüft:
+
+- Bestätigung der eigenen Kennzeichnung vor jeder Entfernung, genaue Container-/Netzwerk-ID und Entfernung des Containers vor seinem Netzwerk; keine zusätzlichen Befehle.
+- Abbruch ohne weitere Entfernung bei geänderter oder nicht lesbarer Kennzeichnung sowie bei fehlgeschlagenem Entfernen. Fehler melden nur den eigenen Probenamen; fiktive Rohwerte aus Daemon-Antworten bleiben zurückgehalten.
+- Bereinigung bei nur angelegtem Netzwerk und bei einem Container ohne Netzwerk. Beide folgen denselben Eigentumsgrenzen.
+- Festgehaltenen lokalen Docker-Endpunkt, entfernte Kontext-/Host-Overrides, bestehende Unterprozessfristen, ausbleibende Szenarioausführung und Wiederherstellung der Signalhandler nach dem Fehler.
+
+Alle Docker-Aufrufe einschließlich der Entfernung sind simuliert. Dies ist kein tatsächlicher Wiederanlauf-/Löschnachweis, keine Prüfung der zusätzlichen Auth-Dienste oder harter Prozessabbrüche und kein Ersatz für die weiterhin blockierte vollständige Restore-Probe. Es wurde keine vorhandene Ressource verändert. Gesamtprüfstand: [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
+
 ### Grenzen und Prüfstand
 
 Die Probe prüft den installierten CLI-Ablauf für diese Dateien und einen kontrollierten SQL-Fehler. Sie beweist keine allgemeine atomare Rücknahme mehrerer Dateien, kein Verhalten bei expliziten Transaktionsgrenzen, Stromausfall, Netzwerkabbruch oder gleichzeitigen Migrationen. Der Neustart eines vollständigen Supabase-Projekts, echte Auth-Anmeldung nach unabhängigem Restore, externe Sicherungsablage und produktiver Rückfall bleiben offen. KI-/OpenAI-Live-Tests bleiben ausgesetzt.
