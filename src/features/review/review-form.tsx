@@ -2,6 +2,8 @@
 import { useActionState } from "react";
 import type { FormState } from "@/features/auth/form-state";
 import { saveWeeklyReview } from "@/server/weekly-review-actions";
+import { Button } from "@/components/ui/button";
+import { FormAlert } from "@/components/ui/form-alert";
 
 export function ReviewForm({
   week,
@@ -17,27 +19,20 @@ export function ReviewForm({
     <form action={action} className="space-y-3">
       <input type="hidden" name="week" value={week} />
       <input type="hidden" name="revision" value={revision} />
-      <button
-        disabled={pending}
-        className="min-h-12 rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
-      >
+      <Button size="lg" disabled={pending} className="w-full sm:w-auto">
         {pending
           ? "Rückblick wird gespeichert …"
           : revision < 0
             ? "Wochenrückblick erstellen"
             : "Rückblick aktualisieren"}
-      </button>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-4 text-sm">
-          <p>{state.message}</p>
-          <a
-            href={`/account/review?week=${week}`}
-            className="inline-flex min-h-11 items-center underline"
-          >
-            Aktuellen Stand neu laden
-          </a>
-        </div>
-      )}
+      </Button>
+      <FormAlert
+        message={state.message}
+        role="alert"
+        tone="destructive"
+        recoveryHref={`/account/review?week=${week}`}
+        recoveryLabel="Aktuellen Stand neu laden"
+      />
     </form>
   );
 }

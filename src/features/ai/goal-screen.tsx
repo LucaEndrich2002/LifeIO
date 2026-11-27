@@ -1,10 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireMoneyAccount } from "@/server/money";
 import { loadAiGoal } from "@/server/ai/goal-data";
 import { aiConfig } from "@/server/ai/provider";
 import { GoalExplanationForm } from "@/features/ai/goal-form";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 
 export async function AiGoalScreen({ id }: { id: string }) {
   const { supabase } = await requireMoneyAccount();
@@ -13,44 +14,37 @@ export async function AiGoalScreen({ id }: { id: string }) {
   const snapshot = await loadAiGoal(supabase, id).catch(() => null);
   if (!snapshot)
     return (
-      <div className="space-y-4">
-        <h1 className="text-3xl font-bold">Sparprognose nicht verfügbar</h1>
-        <p>
-          Dieses Sparziel kann gerade nicht geladen werden. Öffne deine Ziele
-          und wähle ein verfügbares Sparziel aus.
-        </p>
-        <Link
-          href="/account/goals"
-          className="inline-flex min-h-11 items-center underline"
-        >
-          Zu deinen Zielen
-        </Link>
-        <a
-          href={`/account/ai/goals/${id}`}
-          className="ml-4 inline-flex min-h-11 items-center underline"
-        >
-          Erneut laden
-        </a>
+      <div className="mx-auto w-full max-w-4xl space-y-8">
+        <PageHeader
+          title="Sparprognose nicht verfügbar"
+          description="Dieses Sparziel kann gerade nicht geladen werden. Öffne deine Ziele und wähle ein verfügbares Sparziel aus."
+          actions={
+            <>
+              <TextLink href="/account/goals">Zu deinen Zielen</TextLink>
+              <TextLink href={`/account/ai/goals/${id}`} reload>
+                Erneut laden
+              </TextLink>
+            </>
+          }
+        />
       </div>
     );
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Dein Sparziel mit Life AI
-        </h1>
-        <p className="text-lg [overflow-wrap:anywhere]">{snapshot.name}</p>
-        <p className="text-sm text-muted-foreground">
-          Wann erreichst du dein Sparziel? Prüfe zuerst die berechnete Prognose
-          und entscheide dann über eine Erklärung.
-        </p>
-        <Link
-          href="/account/ai"
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Zur Monatserklärung
-        </Link>
-      </header>
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader
+        eyebrow="Life AI · Sparziel"
+        title="Dein Sparziel mit Life AI"
+        description={
+          <>
+            <span className="block text-lg break-words text-foreground">
+              {snapshot.name}
+            </span>
+            Wann erreichst du dein Sparziel? Prüfe zuerst die berechnete
+            Prognose und entscheide dann über eine Erklärung.
+          </>
+        }
+        actions={<TextLink href="/account/ai">Zur Monatserklärung</TextLink>}
+      />
       <GoalExplanationForm
         key={snapshot.fingerprint}
         id={id}
