@@ -4,10 +4,10 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 
 ## Stand (27.11.2026)
 
-- Branch `claude/redesign-klarer-kompass` (auf `codex/claude-handoff-20261127`, Code-Basis `d1a8f5e`): komplettes Redesign „Klarer Kompass“ in 18 Commits bis `ce28cd9`. Tokens/Schriften (`src/app/globals.css`, `src/app/layout.tsx`), 15 Primitives in `src/components/ui/`, eine `AppShell` (preview/account/auth), alle Screens unter `src/features/*` migriert. Funktion, Texte, Rollen, IDs, Test-IDs und Routen unverändert.
-- Branch `claude/security-deps-20261127` (auf dem Redesign-Branch, Commit `761ed69`): `next` 16.3.5 → 16.4.6, `eslint-config-next` 16.4.6, `zod` 4.6.7, transitiv `sharp` 0.35.5 und `source-map-js` 1.2.4. `pnpm audit --prod` vorher 3 kritisch / 5 hoch / 11 mittel / 1 niedrig, danach keine bekannten Lücken. Details: [LOGS_SECRETS_LIMITS_STATUS.md](docs/LOGS_SECRETS_LIMITS_STATUS.md).
+- Branch `claude/redesign-klarer-kompass` (auf `codex/claude-handoff-20261127`, Code-Basis `d1a8f5e`): komplettes Redesign „Klarer Kompass“ bis Commit `ce28cd9`. Tokens/Schriften (`src/app/globals.css`, `src/app/layout.tsx`), 15 Primitives in `src/components/ui/`, eine `AppShell` (preview/account/auth), alle Screens unter `src/features/*` migriert. Funktion, Texte, Rollen, IDs, Test-IDs und Routen unverändert.
+- Branch `claude/security-deps-20261127` (auf dem Redesign-Branch): `761ed69` hebt `next` 16.3.5 → 16.4.6, `eslint-config-next` 16.4.6, `zod` 4.6.7 (transitiv `sharp` 0.35.5, `source-map-js` 1.2.4); `c11ccb3` hebt `vite` 8.4.0, `vitest` 5.1.2 (transitiv `undici` 7.30.2). `pnpm audit --prod` vorher 3 kritisch / 5 hoch / 11 mittel / 1 niedrig, danach keine Befunde. `pnpm audit` gesamt vorher zusätzlich 17 Dev-Befunde, danach ein mittlerer: `minimatch` 10.2.6 über `eslint-config-next` → `@typescript-eslint/typescript-estree` (nur Lint-Werkzeug, Fix nur upstream). Details: [LOGS_SECRETS_LIMITS_STATUS.md](docs/LOGS_SECRETS_LIMITS_STATUS.md).
 - Lokal grün (beide Branches): `lint`, `typecheck`, `test` (265), `test:tooling`, `build`, `format:check`, öffentliche E2E 16/16 (1280 px und 375 px, hell/dunkel, CSP).
-- Nicht geprüft: Auth-E2E (124 Fälle, braucht Docker/Supabase) und die Restore-Proben. Laufen erst in CI nach einem Push.
+- Nicht geprüft: Auth-E2E (124 Fälle, braucht Docker/Supabase) und die Restore-Proben, damit auch der Server-Action-Pfad (Form-POST, `next-action`-Header, `x-action-redirect`) und der Endpunkt `/_next/image` unter 16.4.6. Laufen erst in CI nach einem Push; scheitert dort etwas, zuerst `tests/server-actions.ts`, `tests/auth-e2e/action-ownership.spec.ts` und `tests/auth-e2e/session-boundaries.spec.ts` ansehen (Next-internes Action-Protokoll).
 - Nichts gepusht, nichts gemerged. Die acht älteren lokalen Codex-Commits sind ebenfalls unveröffentlicht (Tabelle in CLAUDE_HANDOFF.md).
 
 ## Entscheidungen
@@ -21,7 +21,8 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 
 - Push beider Branches und CI-Lauf (Auth-E2E) nur mit Zustimmung des Nutzers; danach `mobile-chromium`-Ergebnisse auf Klicks prüfen, die die fixe Bottom-Navigation verdecken könnte.
 - Docker-Engine nicht erreichbar, `gh` abgemeldet, Backup-Ziel offen: Schritte 2–5 in CLAUDE_HANDOFF.md („Konkrete Fortsetzung“) unverändert.
-- Übrige veraltete Pakete ohne Sicherheitsbefund (`lucide-react` 1.82, `@playwright/test` 1.65, ESLint 10, TypeScript 7, Supabase CLI 3, `@types/node` 26) bewusst nicht angehoben; Playwright-Browser gehören zur installierten 1.63.
+- Übrige veraltete Pakete laut `pnpm outdated` (u. a. `lucide-react` 1.82, `@playwright/test` 1.65, `jsdom` 31, ESLint 10, TypeScript 7, Supabase CLI 3, `@types/node` 26) bewusst nicht angehoben; einziger offener Audit-Befund ist `minimatch` (Dev, siehe Stand). Playwright-Browser gehören zur installierten 1.63.
+- Optional, nicht Teil des Branches: `images: { unoptimized: true }` in `next.config.ts`, da `next/image` ungenutzt ist und `/_next/image` sonst erreichbar und ungetestet bleibt.
 - Home-Studie: Aufnahmen unter `.cache/home-study/` zeigen das alte Design; vor einer Durchführung `pnpm test:home:prepare` neu laufen lassen.
 - 768/1024/1440 px am 27.11. manuell im Dev-Server ohne Überlauf geprüft, nicht automatisiert; visuelle Kontrolle der `/account/*`-Seiten offen.
 - Kosmetische Restpunkte des Abschluss-Reviews (z. B. doppeltes `role=status` auf `/account` nach Passwortwechsel, war schon vorher so) sind in DESIGN_SYSTEM.md „Prüfstand“ gelistet.
@@ -41,4 +42,4 @@ corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test
 corepack pnpm build && corepack pnpm test:e2e   # Playwright braucht `pnpm` im PATH (Corepack-Shim)
 ```
 
-`pnpm` selbst liegt nicht im PATH, Corepack löst 10.34.5 auf. Kontobereich (`/account/*`) braucht lokale Supabase (`pnpm db:start`, Docker). Jede Aufgabe klein halten: Code verstehen, freigegebenen Umfang umsetzen, Checks laufen lassen, Diff prüfen, offene Punkte berichten.
+`pnpm` selbst liegt nicht im PATH, Corepack löst 10.34.5 auf. `next dev` schreibt `next-env.d.ts` auf die Dev-Variante (`.next/dev/types`) um; eingecheckt bleibt die Build-Variante, vor Commits `git diff next-env.d.ts` prüfen. Kontobereich (`/account/*`) braucht lokale Supabase (`pnpm db:start`, Docker). Jede Aufgabe klein halten: Code verstehen, freigegebenen Umfang umsetzen, Checks laufen lassen, Diff prüfen, offene Punkte berichten.
