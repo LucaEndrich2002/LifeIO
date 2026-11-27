@@ -129,7 +129,7 @@ Verified at commit `76c1c45` (27.11.2026); details in `docs/design/DESIGN_SYSTEM
 - [x] Light mode text contrast ≥ 4.5:1 (unit test), dark mode too — Vitest `src/app/globals.test.ts`, 21 pairs × light/dark.
 - [x] Focus states visible for keyboard navigation — global `:focus-visible` in `globals.css`; Playwright `shell.spec.ts` skip link.
 - [x] `prefers-reduced-motion` respected — global rule in `globals.css`; skeletons `motion-reduce:animate-none`.
-- [ ] Responsive: 375, 768, 1024, 1440 px without horizontal scroll — Playwright covers 375 px and 1280 px (preview only); 768, 1024, 1440 px open.
+- [x] Responsive: 375, 768, 1024, 1440 px without horizontal scroll — Playwright covers 375 px and 1280 px; 768, 1024 and 1440 px checked manually on 27.11.2026 in the dev server on six public routes (scrollWidth ≤ clientWidth, sidebar from 1024 px), not automated.
 - [x] Touch targets ≥ 44 px — `min-h-11`/`min-h-14` in `app-navigation.tsx`; Prüfung im Dev-Server.
 - [x] Bottom navigation honors the safe area — `.safe-bottom` (`env(safe-area-inset-bottom)`); not checked on a device.
 - [ ] Private `/account/*` pages visually checked — no local database; covered only by Auth-E2E in CI.

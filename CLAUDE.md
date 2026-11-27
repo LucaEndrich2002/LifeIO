@@ -21,7 +21,7 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 - Push des Branches und CI-Lauf (Auth-E2E) nur mit Zustimmung des Nutzers; danach `mobile-chromium`-Ergebnisse auf Klicks prüfen, die die fixe Bottom-Navigation verdecken könnte.
 - Docker-Engine nicht erreichbar, `gh` abgemeldet, Backup-Ziel offen: Schritte 2–5 in CLAUDE_HANDOFF.md („Konkrete Fortsetzung“) unverändert.
 - Home-Studie: Aufnahmen unter `.cache/home-study/` zeigen das alte Design; vor einer Durchführung `pnpm test:home:prepare` neu laufen lassen.
-- Nicht automatisiert geprüft: 768/1024/1440 px, visuelle Kontrolle der `/account/*`-Seiten.
+- 768/1024/1440 px am 27.11. manuell im Dev-Server ohne Überlauf geprüft, nicht automatisiert; visuelle Kontrolle der `/account/*`-Seiten offen.
 - Kosmetische Restpunkte des Abschluss-Reviews (z. B. doppeltes `role=status` auf `/account` nach Passwortwechsel, war schon vorher so) sind in DESIGN_SYSTEM.md „Prüfstand“ gelistet.
 
 ## Nächste Schritte (Reihenfolge)
