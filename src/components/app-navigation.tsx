@@ -34,11 +34,11 @@ const icons = {
 const variants = {
   sidebar: {
     nav: "flex flex-col gap-1",
-    item: "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium",
+    item: "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium",
   },
   bottom: {
     nav: "safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card shadow-overlay lg:static lg:flex lg:flex-col lg:gap-1 lg:border-t-0 lg:bg-transparent lg:pb-0 lg:shadow-none",
-    item: "flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium lg:min-h-0 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:py-2.5 lg:text-sm",
+    item: "flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:py-2 lg:text-sm",
   },
 } as const;
 

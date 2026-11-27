@@ -17,7 +17,12 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-start justify-between gap-4", className)}>
+    <div
+      className={cn(
+        "flex flex-wrap items-start justify-between gap-4",
+        className,
+      )}
+    >
       <div>
         <Title
           id={id}

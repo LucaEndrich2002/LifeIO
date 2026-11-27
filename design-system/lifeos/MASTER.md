@@ -64,6 +64,7 @@ _Density: 4/10 — Standard (Tailwind scale)_
 | `space-y-8`                   | 32 px         | Page rhythm                     |
 | `px-6 py-8 lg:px-10 lg:py-10` | 24–40 px      | Main content padding            |
 | `max-w-6xl` / `max-w-2xl`     | 1152 / 672 px | Dashboard / form & detail pages |
+| `max-w-4xl`                   | 896 px        | Übersichts-/Listenseiten        |
 
 ### Radius and Depth
 
@@ -95,7 +96,7 @@ All primitives live in `src/components/ui`. Variants are plain class maps + `cn(
 - **Stat / KpiCard:** figure in `.text-stat`.
 - **Pagination:** `<nav aria-label>` · „Seite N · M {unit}“ · prev/next text links; no `ul/li`.
 - **SegmentedNav:** `<nav aria-label>` with `aria-current="page"` → `bg-accent`.
-- **EmptyState, Progress (native `<progress>`), FormAlert (`role="alert"`).**
+- **EmptyState, Progress (native `<progress>`), FormAlert (`role="alert" | "status"`).**
 
 ## Shell
 
@@ -129,6 +130,6 @@ Verified at commit `76c1c45` (27.11.2026); details in `docs/design/DESIGN_SYSTEM
 - [x] Focus states visible for keyboard navigation — global `:focus-visible` in `globals.css`; Playwright `shell.spec.ts` skip link.
 - [x] `prefers-reduced-motion` respected — global rule in `globals.css`; skeletons `motion-reduce:animate-none`.
 - [ ] Responsive: 375, 768, 1024, 1440 px without horizontal scroll — Playwright covers 375 px and 1280 px (preview only); 768, 1024, 1440 px open.
-- [ ] Touch targets ≥ 44 px — primitives 44/48 px, bottom nav 56 px; desktop sidebar items ≈ 40 px, not measured.
+- [x] Touch targets ≥ 44 px — `min-h-11`/`min-h-14` in `app-navigation.tsx`; Prüfung im Dev-Server.
 - [x] Bottom navigation honors the safe area — `.safe-bottom` (`env(safe-area-inset-bottom)`); not checked on a device.
 - [ ] Private `/account/*` pages visually checked — no local database; covered only by Auth-E2E in CI.

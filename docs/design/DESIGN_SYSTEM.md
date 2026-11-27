@@ -4,7 +4,7 @@ Stand: 27.11.2026. Kurzfassung und verbindliche Beschreibung des umgesetzten Red
 
 ## Richtung und Warum
 
-Ruhig, editorial, großzügig. LifeOS soll ein vertrauenswürdiges Cockpit für Geld, Zeit und Ziele sein. Vor dem Redesign erfüllte nur die öffentliche Vorschau diesen Anspruch; der Kontobereich hatte eine eigene Shell und rund 90 Dateien mit eigenen Klassenkombinationen. „Klarer Kompass“ ersetzt diese Streuung durch zentrale Tokens, eine Shell und wenige Primitives. Funktionen, Routen, sichtbare Texte, `aria-label`s, IDs und Testverträge sind unverändert.
+Ruhig, editorial, großzügig. LifeOS soll ein vertrauenswürdiges Cockpit für Geld, Zeit und Ziele sein. Vor dem Redesign erfüllte nur die öffentliche Vorschau diesen Anspruch; der Kontobereich hatte eine eigene Shell und rund 90 Dateien mit eigenen Klassenkombinationen. „Klarer Kompass“ ersetzt diese Streuung durch zentrale Tokens, eine Shell und wenige Primitives. Funktionen, Routen, testrelevante Texte, `aria-label`s, IDs, `data-testid`s und `href`s sind unverändert. Bewusst geändert wurden einige sichtbare Texte: neue Eyebrows auf Modul- und Kontoseiten (z. B. „Plan“, „Goals“, „AI“, „Life AI · …“), der entfernte Seitenleisten-Slogan („Ein Leben. Ein Überblick.“ / „Dein persönlicher Raum“), der Seitenzähler der Hinweise („Seite N · M Hinweise“) und das Label „Sparstand“ auf Seiten finanzieller Ziele.
 
 Warmes Papierweiß statt Reinweiß, weiße Karten mit Haarlinien, Tinte statt Schwarz. Tiefgrün ist Marke und einzige Akzentfarbe; Bernstein und Rot erscheinen nur mit Bedeutung (Warnung, Fehler, Überschreitung). Bedeutung wird nie nur über Farbe vermittelt.
 
@@ -47,7 +47,7 @@ Quelle der Wahrheit ist `src/app/globals.css` (`:root` hell, `.dark` dunkel, Tai
 `src/components/app-shell.tsx` mit `mode: "preview" | "account" | "auth"`; Navigation in `src/components/app-navigation.tsx`, Einträge in `src/lib/navigation.ts`.
 
 - **Vorschau und Konto, Desktop (ab `lg`):** Seitenleiste 240 px (`bg-card`, Haarlinie) mit Marke, Navigation und Theme-Umschalter; Kopfzeile 64 px mit Eyebrow-Pfad; `<main id="main-content" tabIndex={-1}>`. Vorschau: `Hauptnavigation` mit fünf Bereichen, Badge „PREVIEW“ und Link „Mein Konto“. Konto: `Persönliche Bereiche` mit Home, Money, Plan, Goals, AI, Hinweise, Profil.
-- **Mobil:** Kopfzeile mit Marke und Theme-Umschalter, im Kontomodus Icon-Links „Hinweise“ und „Profil“ mit `sr-only`-Text; fixe Bottom-Navigation mit den fünf Kernbereichen (`min-h-14`, Safe-Area-Abstand über `.safe-bottom`); `main` hat unten Platz (`pb-24`).
+- **Mobil:** Kopfzeile mit Marke und Theme-Umschalter, im Kontomodus Icon-Links „Hinweise“ und „Profil“ mit `sr-only`-Text; fixe Bottom-Navigation mit den fünf Kernbereichen (`min-h-14`, Safe-Area-Abstand über `.safe-bottom`); die Fußzeile unter `main` hält den Abstand zur Bottom-Navigation (`pb-24 lg:pb-8`), `main` selbst nur `pb-8 lg:pb-10`. Im DOM steht die Kopfzeile vor der Seitenleiste (Grid ab `lg` setzt diese optisch links), damit die mobile Tab-Reihenfolge Marke → Kopfzeilen-Aktionen → Navigation → Inhalt lautet.
 - **Auth:** zentrierte Spalte, Marke und Theme-Umschalter oben, keine Navigation.
 - **Skip-Link** „Zum Inhalt springen“ ist in allen Modi das erste fokussierbare Element.
 - **Fußzeile:** Vorschau mit dem Hinweis, dass keine persönlichen Daten gespeichert werden; Konto und Auth mit dem Link „Zur Dashboard-Vorschau“.
@@ -80,7 +80,7 @@ Entfernt: `AccountShell`, `LinkPages`, `AreaLink` sowie doppelte Feldklassen.
 - Jede Seite beginnt mit `PageHeader` (Eyebrow „Bereich · Kontext“); Titeltexte bleiben wörtlich.
 - Listen: `ul`/`li` als Karte (`rounded-lg border bg-card p-4`), Metazeile `text-sm text-muted-foreground`, Aktionen als `TextLink`s, destruktive mit `tone="destructive"`.
 - Formulare: `Field` je Steuerelement, Submit als `Button size="lg"` (mobil volle Breite), `FormAlert` direkt über den Aktionen, Abbrechen als `TextLink`; `fieldset disabled` für Pending.
-- Leerzustände als `EmptyState` in einer Karte. Pro `main` genau eine Statuszeile (`role="status"`).
+- Leerzustände: in der öffentlichen Vorschau als `EmptyState` in einer Karte, im Kontobereich als `Card` mit `<p>`. Pro `main` genau eine Statuszeile (`role="status"`).
 - Bedeutungshinweise („Budget überschritten“, „Überfällig“ usw.) als `Badge` mit Text.
 - Dashboards: KPI-Reihe aus `Stat`-Karten, ab `lg` zwei Spalten, Ziele mit `Progress`, Hinweise als `Callout`.
 
@@ -113,14 +113,14 @@ Offen:
 
 Nach `references/pro-rules.md` des ui-ux-pro-max-Skills.
 
-| Punkt                                           | Stand   | Nachweis                                                                                                             |
-| ----------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
-| Keine Emojis als Icons                          | erfüllt | Suche in `src`: Emojis nur in Domain-Testdaten, UI-Icons ausschließlich `lucide-react`                               |
-| Hover-Übergänge 150–300 ms                      | erfüllt | Code-Durchsicht: Buttons, Navigation, SegmentedNav mit `transition-colors` (150 ms); keine längeren Übergänge        |
-| Kontrast hell und dunkel ≥ 4,5:1                | erfüllt | Vitest `src/app/globals.test.ts` (21 Paare × hell/dunkel); Soft-Flächen mitgeprüft                                   |
-| Sichtbarer Fokus                                | erfüllt | Globales `:focus-visible` in `globals.css`; Playwright `shell.spec.ts` (Skip-Link per Tastatur)                      |
-| Reduced Motion                                  | erfüllt | Globale `prefers-reduced-motion`-Regel in `globals.css`; Skelette mit `motion-reduce:animate-none`                   |
-| 375/768/1024/1440 px ohne horizontalen Überlauf | offen   | Playwright prüft 375 px und 1280 px (Vorschau, hell/dunkel); 768, 1024 und 1440 px nicht ausdrücklich getestet       |
-| Touch-Ziele ≥ 44 px                             | offen   | Code: Buttons/TextLinks 44 px, Felder 48 px, Bottom-Navigation 56 px; Desktop-Seitenleiste ca. 40 px, nicht gemessen |
-| Safe-Area der Bottom-Navigation                 | erfüllt | Code: `.safe-bottom` = `env(safe-area-inset-bottom)` an der Bottom-Navigation; nicht auf einem Gerät geprüft         |
-| Sichtprüfung der privaten Seiten                | offen   | Lokal keine Datenbank; Auth-E2E in CI                                                                                |
+| Punkt                                           | Stand   | Nachweis                                                                                                       |
+| ----------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| Keine Emojis als Icons                          | erfüllt | Suche in `src`: Emojis nur in Domain-Testdaten, UI-Icons ausschließlich `lucide-react`                         |
+| Hover-Übergänge 150–300 ms                      | erfüllt | Code-Durchsicht: Buttons, Navigation, SegmentedNav mit `transition-colors` (150 ms); keine längeren Übergänge  |
+| Kontrast hell und dunkel ≥ 4,5:1                | erfüllt | Vitest `src/app/globals.test.ts` (21 Paare × hell/dunkel); Soft-Flächen mitgeprüft                             |
+| Sichtbarer Fokus                                | erfüllt | Globales `:focus-visible` in `globals.css`; Playwright `shell.spec.ts` (Skip-Link per Tastatur)                |
+| Reduced Motion                                  | erfüllt | Globale `prefers-reduced-motion`-Regel in `globals.css`; Skelette mit `motion-reduce:animate-none`             |
+| 375/768/1024/1440 px ohne horizontalen Überlauf | offen   | Playwright prüft 375 px und 1280 px (Vorschau, hell/dunkel); 768, 1024 und 1440 px nicht ausdrücklich getestet |
+| Touch-Ziele ≥ 44 px                             | erfüllt | `min-h-11`/`min-h-14` in `app-navigation.tsx`; Prüfung im Dev-Server                                           |
+| Safe-Area der Bottom-Navigation                 | erfüllt | Code: `.safe-bottom` = `env(safe-area-inset-bottom)` an der Bottom-Navigation; nicht auf einem Gerät geprüft   |
+| Sichtprüfung der privaten Seiten                | offen   | Lokal keine Datenbank; Auth-E2E in CI                                                                          |

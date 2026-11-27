@@ -71,7 +71,7 @@ export async function ReviewScreen({ week }: { week?: string }) {
       </form>
       {history.length > 0 && (
         <details className="rounded-lg border bg-card p-4">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
             Zuletzt gespeicherte Wochen
           </summary>
           <nav
