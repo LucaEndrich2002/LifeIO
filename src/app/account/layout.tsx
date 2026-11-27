@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AccountShell } from "@/components/account-shell";
+import { AppShell } from "@/components/app-shell";
 export default function AccountLayout({ children }: { children: ReactNode }) {
-  return <AccountShell navigation>{children}</AccountShell>;
+  return <AppShell mode="account">{children}</AppShell>;
 }

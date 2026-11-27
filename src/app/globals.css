@@ -87,6 +87,10 @@
   @apply font-display text-3xl font-medium tracking-tight leading-[1.1] sm:text-4xl;
 }
 
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 @utility text-stat {
   @apply font-display text-3xl font-medium tabular-nums leading-none;
 }
