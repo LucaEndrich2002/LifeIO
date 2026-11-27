@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  display: "swap",
+  axes: ["opsz", "SOFT", "WONK"],
+});
 
 export const metadata: Metadata = {
   title: {
@@ -21,7 +34,11 @@ export default async function RootLayout({
   // Nonces require per-request rendering, including the public preview.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="de" suppressHydrationWarning>
+    <html
+      lang="de"
+      className={`${inter.variable} ${fraunces.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
       </body>
