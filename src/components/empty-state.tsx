@@ -38,7 +38,9 @@ export function EmptyState({
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
-      {resolvedAction ? <div className="mt-5">{resolvedAction}</div> : null}
+      {resolvedAction ? (
+        <div className="mt-auto pt-5">{resolvedAction}</div>
+      ) : null}
     </div>
   );
 }
