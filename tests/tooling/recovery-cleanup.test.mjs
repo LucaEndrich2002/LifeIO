@@ -73,9 +73,25 @@ for (const scenario of [
     kind: "restore",
     tail: containerCleanup,
   },
+  ...["network", "container"].flatMap((resource) =>
+    [
+      { description: "empty", id: "" },
+      { description: "name", id: canary },
+      { description: "short hex", id: "a".repeat(12) },
+      { description: "option-like", id: "--all" },
+      { description: "multiple IDs", id: `${container}\n${network}` },
+    ].map(({ description, id }) => ({
+      name: `invalid ${resource} ID (${description}) never becomes a cleanup target`,
+      replies: {
+        [resource === "network" ? "network-create" : "create"]: ok(id),
+      },
+      allocationFails: resource,
+      tail: resource === "network" ? [] : networkCleanup,
+    })),
+  ),
 ]) {
   test(`recovery cleanup: ${scenario.name}`, async (t) => {
-    // Stop the real harness at the simulated container start (or creation).
+    // Stop the real harness during allocation or at the simulated container start.
     // Every subprocess is replaced; no Docker or database is used, even for rm.
     const kind = scenario.kind ?? "auth-source";
     const label = `io.lifeos.${kind}-rehearsal`;
@@ -157,8 +173,10 @@ for (const scenario of [
         "info",
         "image",
         ...(networked ? ["version", "network-create"] : []),
-        "create",
-        ...(scenario.creationFails ? [] : ["start"]),
+        ...(scenario.allocationFails === "network" ? [] : ["create"]),
+        ...(scenario.creationFails || scenario.allocationFails
+          ? []
+          : ["start"]),
         ...scenario.tail,
       ],
     );
@@ -181,11 +199,14 @@ for (const scenario of [
       assert.equal(options.env.DOCKER_HOST, undefined);
       assert.equal(options.timeout, 30_000);
     }
-    const create = calls.find(({ key }) => key === "create").operation;
-    assert.equal(create[create.indexOf("--label") + 1], `${label}=${name}`);
-    assert.ok(create.includes("--pull=never"));
+    const create = calls.find(({ key }) => key === "create")?.operation;
+    if (create) {
+      assert.equal(create[create.indexOf("--label") + 1], `${label}=${name}`);
+      assert.ok(create.includes("--pull=never"));
+    }
     if (networked) {
-      assert.equal(create[create.indexOf("--network") + 1], network);
+      if (create)
+        assert.equal(create[create.indexOf("--network") + 1], network);
       const allocation = calls.find(
         ({ key }) => key === "network-create",
       ).operation;
@@ -211,12 +232,23 @@ for (const scenario of [
       ],
       "network-rm": ["network", "rm", network],
     };
-    for (const call of calls.slice(-scenario.tail.length)) {
+    for (const call of calls.slice(calls.length - scenario.tail.length)) {
       assert.deepEqual(call.operation, expectedCleanup[call.key]);
     }
-    assert.ok(
-      output.join("\n").includes("failed during isolated container creation."),
-    );
+    const phase =
+      scenario.allocationFails === "network"
+        ? "private CLI network creation"
+        : "isolated container creation";
+    assert.ok(output.join("\n").includes(`failed during ${phase}.`));
+    if (scenario.allocationFails) {
+      assert.ok(
+        output
+          .join("\n")
+          .includes(
+            `Invalid ${scenario.allocationFails} ID; inspect only the rehearsal ${scenario.allocationFails} ${name}.`,
+          ),
+      );
+    }
     assert.equal(
       output
         .join("\n")

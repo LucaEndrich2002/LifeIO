@@ -1,8 +1,14 @@
 # LifeOS – Autonomer Fortsetzungsstand
 
-Stand: 25.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
+Stand: 27.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
 
 ## Aktueller begrenzter Schritt
+
+Branch `codex/recovery-validated-cleanup-ids`, Basis `522f0f6`. Simuliert reproduziert: Ungültige Netzwerk-/Container-IDs gelangten trotz Validierungsfehler in die anschließende Bereinigung; die Kennzeichnungsprüfung blieb dabei aktiv. Der Helfer speichert jetzt nur validierte IDs als Bereinigungsziel. Eine Fehlermeldung nennt den selbst erzeugten Namen zur gezielten Prüfung, keine Rohantwort. Zehn neue Grenzfälle: vor Korrektur acht fehlgeschlagen, danach alle 20 gezielten Bereinigungsfälle bestanden. Keine echten Ressourcen oder Datenbanken angesprochen. Details und Grenzen: [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md#validierte-bereinigungsziele-am-27112026).
+
+Lint, Typprüfung, 196 Unit-Tests, alle 72 Werkzeugtests, Produktionsbuild und vollständige Formatprüfung bestanden. Build mit rund 5,8 GiB Reserve und temporärem, anschließend zurückgesetztem `CIRCLE_NODE_TOTAL=3`. Logs: `.cache/recovery-validated-ids-*-20261127.log`. Der tatsächliche Lauf `pnpm test:recovery:money` endet mit Exit 1 bei `local Docker engine check`, vor Ressourcenanlage und Browserfällen. Keine App-Flows geändert; öffentliche Browserprüfungen nicht erneut ausgeführt. Kein neuer Restore- oder CI-Erfolg. Diff auf Umfang, Validierung vor Zustandsübernahme, unveränderte Kennzeichnungsprüfung, vollständige Simulation, Geheimnisschutz, Abhängigkeiten und Konfiguration geprüft. GitHub-Anmeldung und Sicherungsziel bleiben offen; kein Push/PR erstellt. Lokale PR-Beschreibung: `.cache/recovery-validated-cleanup-ids-pr.md`.
+
+## Vorheriger lokal geprüfter Bereinigungsnachweis
 
 Branch `codex/recovery-cleanup-safety-tests`, Basis `b04d92d`. Zehn neue Werkzeugtests prüfen die Bereinigung nach simulierter Containeranlage bzw. fehlgeschlagenem Start im unveränderten Restore-Helfer. Eigene Kennzeichnungen, vollständige Befehlsfolge, gezielte IDs, festgehaltener lokaler Docker-Endpunkt und entfernte Signalhandler werden geprüft. Geänderte/nicht lesbare Kennzeichnungen oder fehlgeschlagene Entfernung dürfen keine weiteren Löschaufrufe auslösen. Alle Unterprozesse sind ersetzt; keine echten Ressourcen, Datenbanken oder Provider angesprochen. Kein Produktionscode, keine Abhängigkeit oder Konfiguration geändert.
 
@@ -73,6 +79,8 @@ Limitprüfung am 24.11.2026 vor der begrenzten Zugangsprüfung: reguläre Nutzun
 Erneute Limitprüfung am 24.11.2026 vor den unabhängigen Netzwerk-Werkzeugtests: reguläre Nutzung erlaubt, 97 % im kurzen und 72 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
 
 Limitprüfung am 25.11.2026 vor den unabhängigen Bereinigungsprüfungen: reguläre Nutzung erlaubt, 94 % im kurzen und 61 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
+
+Limitprüfung am 27.11.2026 vor der begrenzten ID-Korrektur: reguläre Nutzung erlaubt, 91 % im kurzen und 27 % im Wochenfenster verbleibend. Keine Credits oder Resets genutzt.
 
 Die aktuelle Laufzeit liefert über den normalen pnpm-Pfad Version 11.25.0; `corepack pnpm` löst die im Repository festgelegte Version 10.34.5 auf. Ignorierter lokaler Wrapper `.cache/recovery-calendar-tools/pnpm.cmd` wird nur für die Prüfprozesse vor PATH gesetzt, damit auch Unterprozesse diese Version nutzen. Keine Paket- oder Lockfileänderung. Build mit mindestens 2 GiB freiem Speicher und `CIRCLE_NODE_TOTAL=3`; vorheriger Wert anschließend wiederhergestellt. Vor weiteren Builds Reserve erneut prüfen. Nur eigene UUID-Proberessourcen und verifizierte temporäre App-Pfade bereinigen; keine Zugangsdaten oder Rohantworten protokollieren.
 

@@ -1,5 +1,7 @@
 # LifeOS – Roadmap
 
+Ergänzung 27.11.2026: Der Restore-Helfer übernimmt Ressourcen-IDs erst nach erfolgreicher Validierung in die Bereinigung. Zehn zusätzliche [Regressionstests](../RECOVERY_RUNBOOK.md#validierte-bereinigungsziele-am-27112026) prüfen ungültige Anlageantworten mit vollständig ersetzten Docker-Aufrufen. Tatsächlicher Restore und Veröffentlichung bleiben offen.
+
 Ergänzung 25.11.2026: Zehn unabhängige [Werkzeugtests der Bereinigungsgrenzen](../RECOVERY_RUNBOOK.md#werkzeugnachweis-der-bereinigungsgrenzen-am-25112026) prüfen die eigene Ressourcenkennzeichnung und gezielte Entfernung nach simulierter Teilanlage bzw. Startfehlern. Vollständig ersetzte Docker-Aufrufe belegen die Skriptentscheidungen; tatsächliche Wiederherstellung und Veröffentlichung bleiben offen.
 
 Ergänzung 24.11.2026: Zwölf unabhängige [Werkzeugtests der Netzwerkvorprüfung](../LOCAL_SUPABASE.md#werkzeugnachweis-der-netzwerkvorprüfung-am-24112026) prüfen lokale Endpunkte, Kontextvorrang, Erhalt bestehender Netzwerke und Prüfung der Loopback-Option mit vollständig simulierten Docker-Antworten. Produktionscode und Konfiguration bleiben unverändert; tatsächlicher Docker-Start, Portprüfung, Restore und Veröffentlichung bleiben offen.

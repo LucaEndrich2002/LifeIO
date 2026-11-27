@@ -211,7 +211,7 @@ export async function withIsolatedDatabase(kind, run) {
         "Networked rehearsal requires Docker 28+ for loopback port isolation",
       );
       phase = "private CLI network creation";
-      network = docker([
+      const createdNetwork = docker([
         "network",
         "create",
         "--driver",
@@ -224,10 +224,15 @@ export async function withIsolatedDatabase(kind, run) {
         `${label}=${name}`,
         name,
       ]).stdout.trim();
-      check(/^[a-f0-9]{64}$/.test(network), "Invalid network ID");
+      check(
+        /^[a-f0-9]{64}$/.test(createdNetwork),
+        `Invalid network ID; inspect only the rehearsal network ${name}.`,
+      );
+      // Cleanup may only retain a fully validated resource ID.
+      network = createdNetwork;
     }
     phase = "isolated container creation";
-    container = docker([
+    const createdContainer = docker([
       "create",
       "--pull=never",
       "--name",
@@ -262,7 +267,11 @@ export async function withIsolatedDatabase(kind, run) {
       "-c",
       "max_connections=30",
     ]).stdout.trim();
-    check(/^[a-f0-9]{64}$/.test(container), "Invalid container ID");
+    check(
+      /^[a-f0-9]{64}$/.test(createdContainer),
+      `Invalid container ID; inspect only the rehearsal container ${name}.`,
+    );
+    container = createdContainer;
     docker(["start", container]);
     phase = "isolated database startup";
     let ready = false;

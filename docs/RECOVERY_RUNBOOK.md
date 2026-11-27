@@ -68,6 +68,14 @@ Zehn Fälle in `pnpm test:tooling` prüfen den echten, unveränderten Helfer mit
 
 Alle Docker-Aufrufe einschließlich der Entfernung sind simuliert. Dies ist kein tatsächlicher Wiederanlauf-/Löschnachweis, keine Prüfung der zusätzlichen Auth-Dienste oder harter Prozessabbrüche und kein Ersatz für die weiterhin blockierte vollständige Restore-Probe. Es wurde keine vorhandene Ressource verändert. Gesamtprüfstand: [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
 
+### Validierte Bereinigungsziele am 27.11.2026
+
+Ein simulierter Fehlerfall zeigte: Eine ungültige Antwort auf Netzwerk-/Containeranlage wurde vor ihrer ID-Prüfung im Bereinigungszustand gespeichert. Nach dem erwarteten Abbruch konnte `finally` den abgewiesenen Wert trotzdem an `inspect` und bei passender Kennzeichnung an `rm` übergeben. Die Eigentumsprüfung blieb aktiv; ein Zugriff auf fremde Ressourcen oder eine tatsächliche Löschung wurde nicht nachgewiesen.
+
+Der Helfer übernimmt jetzt nur vollständig validierte, 64-stellige hexadezimale IDs in den Bereinigungszustand. Ungültige Netzwerkausgabe beendet den Ablauf ohne Containeranlage oder Bereinigungsaufrufe. Bei ungültiger Containerausgabe kann ausschließlich das zuvor validierte eigene Netzwerk nach Kennzeichnungsprüfung entfernt werden. Die Meldung nennt nur den selbst erzeugten Ressourcennamen für eine gezielte manuelle Prüfung, niemals die ungültige Antwort. Eine eventuell trotz fehlerhafter Ausgabe angelegte Ressource bleibt zur Prüfung erhalten; kein Rückgriff auf unvalidierte Namen oder allgemeine Bereinigung.
+
+Zehn zusätzliche simulierte Fälle prüfen jeweils leere Ausgaben, Namen, verkürzte Hexwerte, optionsähnliche Werte und mehrere IDs für Netzwerk und Container. Vor der Korrektur schlugen acht neue Fälle fehl; die beiden Leerwertfälle und zehn bestehenden Bereinigungsfälle bestanden bereits. Nach der Korrektur bestehen alle 20 gezielten Fälle einschließlich vollständiger Befehlsfolge, unveränderter Eigentumsgrenzen, zurückgehaltener Rohwerte und entfernter Signalhandler. Alle Unterprozesse sind ersetzt. Dies belegt die Entscheidung des Helfers, keinen tatsächlichen Docker-/Restore-Erfolg. Pflichtprüfungen und Veröffentlichungsstand: [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
+
 ### Grenzen und Prüfstand
 
 Die Probe prüft den installierten CLI-Ablauf für diese Dateien und einen kontrollierten SQL-Fehler. Sie beweist keine allgemeine atomare Rücknahme mehrerer Dateien, kein Verhalten bei expliziten Transaktionsgrenzen, Stromausfall, Netzwerkabbruch oder gleichzeitigen Migrationen. Der Neustart eines vollständigen Supabase-Projekts, echte Auth-Anmeldung nach unabhängigem Restore, externe Sicherungsablage und produktiver Rückfall bleiben offen. KI-/OpenAI-Live-Tests bleiben ausgesetzt.
