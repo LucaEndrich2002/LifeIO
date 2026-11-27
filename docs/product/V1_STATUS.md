@@ -44,6 +44,8 @@ Der [Wiederanlaufleitfaden und die CLI-Probe](../RECOVERY_RUNBOOK.md) ergänzen 
 
 Das [Inventar zu Logs, Geheimnissen und Anfragegrenzen](../LOGS_SECRETS_LIMITS_STATUS.md) trennt vorhandene lokale Nachweise von offenen Hosting- und Betriebsaufgaben. Ein gefundener Fehlerpfad im lokalen Teststarter wurde abgesichert: ungültige CLI-Werte werden nicht mehr über rohe Parser-/URL-Fehler ausgegeben. Dies ist keine vollständige Produktionshärtung.
 
+Ein [Abhängigkeits-Sicherheitsupdate](../LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-27112026-abhängigkeits-sicherheitsupdate) vom 27.11.2026 schließt die von `pnpm audit` gemeldeten Lücken in Next.js, Zod, sharp und source-map-js; weitere veraltete Pakete ohne Befund bleiben eine spätere Entscheidung.
+
 | Bereich                  | Offener Abschluss / Nachweis                                                                                                                                                                                                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Home-Abnahme             | Fünf unbeeinflusste Erstversuche durchführen, Zeit und Antworten erfassen; bei Missverständnissen korrigieren und erneut abnehmen. Das neue Paket liefert Material, keine Testergebnisse.                                                                                       |

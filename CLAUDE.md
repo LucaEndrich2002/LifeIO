@@ -4,8 +4,9 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 
 ## Stand (27.11.2026)
 
-- Branch `claude/redesign-klarer-kompass` (auf `codex/claude-handoff-20261127`, Code-Basis `d1a8f5e`): komplettes Redesign „Klarer Kompass“ in 16 Commits bis `2b8540a`. Tokens/Schriften (`src/app/globals.css`, `src/app/layout.tsx`), 15 Primitives in `src/components/ui/`, eine `AppShell` (preview/account/auth), alle Screens unter `src/features/*` migriert. Funktion, Texte, Rollen, IDs, Test-IDs und Routen unverändert.
-- Lokal grün: `lint`, `typecheck`, `test` (265), `test:tooling`, `build`, `format:check`, öffentliche E2E 16/16 (1280 px und 375 px, hell/dunkel, CSP).
+- Branch `claude/redesign-klarer-kompass` (auf `codex/claude-handoff-20261127`, Code-Basis `d1a8f5e`): komplettes Redesign „Klarer Kompass“ in 18 Commits bis `ce28cd9`. Tokens/Schriften (`src/app/globals.css`, `src/app/layout.tsx`), 15 Primitives in `src/components/ui/`, eine `AppShell` (preview/account/auth), alle Screens unter `src/features/*` migriert. Funktion, Texte, Rollen, IDs, Test-IDs und Routen unverändert.
+- Branch `claude/security-deps-20261127` (auf dem Redesign-Branch, Commit `761ed69`): `next` 16.3.5 → 16.4.6, `eslint-config-next` 16.4.6, `zod` 4.6.7, transitiv `sharp` 0.35.5 und `source-map-js` 1.2.4. `pnpm audit --prod` vorher 3 kritisch / 5 hoch / 11 mittel / 1 niedrig, danach keine bekannten Lücken. Details: [LOGS_SECRETS_LIMITS_STATUS.md](docs/LOGS_SECRETS_LIMITS_STATUS.md).
+- Lokal grün (beide Branches): `lint`, `typecheck`, `test` (265), `test:tooling`, `build`, `format:check`, öffentliche E2E 16/16 (1280 px und 375 px, hell/dunkel, CSP).
 - Nicht geprüft: Auth-E2E (124 Fälle, braucht Docker/Supabase) und die Restore-Proben. Laufen erst in CI nach einem Push.
 - Nichts gepusht, nichts gemerged. Die acht älteren lokalen Codex-Commits sind ebenfalls unveröffentlicht (Tabelle in CLAUDE_HANDOFF.md).
 
@@ -18,15 +19,16 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 
 ## Offene Punkte
 
-- Push des Branches und CI-Lauf (Auth-E2E) nur mit Zustimmung des Nutzers; danach `mobile-chromium`-Ergebnisse auf Klicks prüfen, die die fixe Bottom-Navigation verdecken könnte.
+- Push beider Branches und CI-Lauf (Auth-E2E) nur mit Zustimmung des Nutzers; danach `mobile-chromium`-Ergebnisse auf Klicks prüfen, die die fixe Bottom-Navigation verdecken könnte.
 - Docker-Engine nicht erreichbar, `gh` abgemeldet, Backup-Ziel offen: Schritte 2–5 in CLAUDE_HANDOFF.md („Konkrete Fortsetzung“) unverändert.
+- Übrige veraltete Pakete ohne Sicherheitsbefund (`lucide-react` 1.82, `@playwright/test` 1.65, ESLint 10, TypeScript 7, Supabase CLI 3, `@types/node` 26) bewusst nicht angehoben; Playwright-Browser gehören zur installierten 1.63.
 - Home-Studie: Aufnahmen unter `.cache/home-study/` zeigen das alte Design; vor einer Durchführung `pnpm test:home:prepare` neu laufen lassen.
 - 768/1024/1440 px am 27.11. manuell im Dev-Server ohne Überlauf geprüft, nicht automatisiert; visuelle Kontrolle der `/account/*`-Seiten offen.
 - Kosmetische Restpunkte des Abschluss-Reviews (z. B. doppeltes `role=status` auf `/account` nach Passwortwechsel, war schon vorher so) sind in DESIGN_SYSTEM.md „Prüfstand“ gelistet.
 
 ## Nächste Schritte (Reihenfolge)
 
-1. Branch pushen, CI abwarten, Auth-E2E-Befunde beheben (Nutzer-Freigabe nötig).
+1. Beide Branches pushen, CI abwarten, Auth-E2E-Befunde beheben (Nutzer-Freigabe nötig).
 2. Handoff-Schritte: Docker datenerhaltend reparieren, GitHub anmelden, `pnpm test:recovery:money` (Kalender-Restore-Nachweis), lokale Inkremente als PRs.
 3. Danach nächster begrenzter V1-Sicherheits-/Betriebsschritt aus V1_STATUS.md; keine späteren Produktphasen.
 
