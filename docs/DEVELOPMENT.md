@@ -12,6 +12,10 @@ pnpm dev
 
 Die Vorschau läuft auf `http://127.0.0.1:3000`. Für Windows PowerShell mit gesperrten `.ps1`-Launchern können die Befehle als `npm.cmd` bzw. `pnpm.cmd` aufgerufen werden; eine Änderung der Execution Policy ist nicht nötig.
 
+Die Schriften Inter und Fraunces werden über `next/font/google` beim Build geladen und vom eigenen Origin ausgeliefert. Der erste Build braucht deshalb Netzwerkzugang; danach liegen sie im Build-Cache. Zur Laufzeit gibt es keine Anfrage an Google (CSP `font-src 'self'`).
+
+Der `webServer` von Playwright ruft `pnpm` auf; `pnpm` muss daher im `PATH` liegen, etwa über den Corepack-Shim.
+
 Die Shell benötigt keine `.env.local`, keine Cloud-Verbindung und keinen Login. Sie speichert keine persönlichen Daten. Nur die Farbschema-Präferenz wird im Browser gespeichert. Auf Home kann zwischen fiktiven Beispieldaten und einer Vorschau ohne Einträge umgeschaltet werden; dieser Ansichtswechsel ist nicht persistent.
 
 Der Kontobereich ist separat: `/auth/login` und `/account` benötigen die lokale Supabase-Konfiguration und speichern nach Anmeldung ein echtes privates Profil. „Mein Konto“ führt von der Vorschau dorthin. Vom gespeicherten Profil führt ein Link zur finanziellen Einrichtung; `/account/onboarding` setzt diese fort, `/account/overview` zeigt nach Abschluss die persönliche Startübersicht. Vor dem Start alle Migrationen mit `pnpm exec supabase migration up --local` anwenden. Details: [AUTH_PROFILE_STATUS.md](AUTH_PROFILE_STATUS.md) und [FINANCIAL_ONBOARDING_STATUS.md](FINANCIAL_ONBOARDING_STATUS.md). E-Mails landen im lokalen Testpostfach auf Port 54324.

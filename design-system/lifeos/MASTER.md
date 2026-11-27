@@ -120,10 +120,15 @@ One `AppShell` with modes `preview | account | auth`. Desktop: 240 px sidebar (`
 
 ## Pre-Delivery Checklist
 
-- [ ] No emojis as icons (Lucide SVG only)
-- [ ] `cursor-pointer` / native semantics on all clickable elements
-- [ ] Hover states with 150–300 ms transitions
-- [ ] Light mode text contrast ≥ 4.5:1 (unit test), dark mode too
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375, 768, 1024, 1440 px without horizontal scroll
+Verified at commit `76c1c45` (27.11.2026); details in `docs/design/DESIGN_SYSTEM.md` („Prüfstand“).
+
+- [x] No emojis as icons (Lucide SVG only) — search in `src`: emojis only in domain test data.
+- [x] `cursor-pointer` / native semantics on all clickable elements — primitives render native `<button>`, `next/link` or `<a>`.
+- [x] Hover states with 150–300 ms transitions — `transition-colors duration-150` on buttons, navigation, SegmentedNav; nothing longer.
+- [x] Light mode text contrast ≥ 4.5:1 (unit test), dark mode too — Vitest `src/app/globals.test.ts`, 21 pairs × light/dark.
+- [x] Focus states visible for keyboard navigation — global `:focus-visible` in `globals.css`; Playwright `shell.spec.ts` skip link.
+- [x] `prefers-reduced-motion` respected — global rule in `globals.css`; skeletons `motion-reduce:animate-none`.
+- [ ] Responsive: 375, 768, 1024, 1440 px without horizontal scroll — Playwright covers 375 px and 1280 px (preview only); 768, 1024, 1440 px open.
+- [ ] Touch targets ≥ 44 px — primitives 44/48 px, bottom nav 56 px; desktop sidebar items ≈ 40 px, not measured.
+- [x] Bottom navigation honors the safe area — `.safe-bottom` (`env(safe-area-inset-bottom)`); not checked on a device.
+- [ ] Private `/account/*` pages visually checked — no local database; covered only by Auth-E2E in CI.
