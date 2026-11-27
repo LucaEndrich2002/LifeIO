@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 import { monthInZone } from "@/domain/money";
 import {
   nextStep,
@@ -9,6 +11,7 @@ import {
 import { OnboardingForm } from "@/features/onboarding/onboarding-form";
 import { FinancialSummary } from "@/features/onboarding/financial-summary";
 import { OnboardingTasksSummary } from "@/features/onboarding/onboarding-tasks-summary";
+import { cn } from "@/lib/utils";
 import { loadOnboarding } from "@/server/onboarding";
 
 const titles = {
@@ -38,18 +41,12 @@ export async function OnboardingScreen({ step }: { step: OnboardingStep }) {
   if (index > available)
     redirect(`/account/onboarding/${onboardingSteps[available]}`);
   return (
-    <div className="space-y-7">
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          Dein LifeOS · Schritt {index + 1} von {onboardingSteps.length}
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {titles[step]}
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          {descriptions[step]}
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        eyebrow={`Dein LifeOS · Schritt ${index + 1} von ${onboardingSteps.length}`}
+        title={titles[step]}
+        description={descriptions[step]}
+      />
       <nav aria-label="Einrichtungsschritte">
         <ol className="grid grid-cols-2 gap-2">
           {onboardingSteps.map((item, position) => (
@@ -58,7 +55,12 @@ export async function OnboardingScreen({ step }: { step: OnboardingStep }) {
                 <Link
                   href={`/account/onboarding/${item}`}
                   aria-current={item === step ? "step" : undefined}
-                  className={`flex min-h-11 items-center rounded-xl border px-3 text-xs font-medium ${item === step ? "border-primary bg-accent text-primary" : "text-muted-foreground"}`}
+                  className={cn(
+                    "flex min-h-11 items-center rounded-md border px-3 text-xs font-semibold transition-colors duration-150",
+                    item === step
+                      ? "border-transparent bg-accent text-accent-foreground"
+                      : "border-input-border text-muted-foreground hover:bg-muted",
+                  )}
                 >
                   {position + 1}.{" "}
                   {
@@ -120,12 +122,9 @@ export async function OnboardingScreen({ step }: { step: OnboardingStep }) {
           monthly: data.goal?.monthly_minor ?? null,
         }}
       />
-      <Link
-        href="/account"
-        className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline"
-      >
+      <TextLink href="/account" tone="muted">
         Zum Profil · später weitermachen
-      </Link>
+      </TextLink>
     </div>
   );
 }
