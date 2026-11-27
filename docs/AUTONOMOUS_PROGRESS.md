@@ -2,6 +2,8 @@
 
 Stand: 27.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
 
+Übergabe an Claude: [CLAUDE_HANDOFF.md](CLAUDE_HANDOFF.md), Dokumentationsbranch `codex/claude-handoff-20261127` auf dem geprüften Code `d1a8f5e`. Enthält lokale Commits, Prüfgrenzen, nächste Schritte sowie Repository-/Log-/PR-/Docker-Datenpfade. Nur Dokumentation; bestehender Automationsauftrag unverändert.
+
 ## Aktueller begrenzter Schritt
 
 Branch `codex/recovery-validated-cleanup-ids`, Basis `522f0f6`. Simuliert reproduziert: Ungültige Netzwerk-/Container-IDs gelangten trotz Validierungsfehler in die anschließende Bereinigung; die Kennzeichnungsprüfung blieb dabei aktiv. Der Helfer speichert jetzt nur validierte IDs als Bereinigungsziel. Eine Fehlermeldung nennt den selbst erzeugten Namen zur gezielten Prüfung, keine Rohantwort. Zehn neue Grenzfälle: vor Korrektur acht fehlgeschlagen, danach alle 20 gezielten Bereinigungsfälle bestanden. Keine echten Ressourcen oder Datenbanken angesprochen. Details und Grenzen: [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md#validierte-bereinigungsziele-am-27112026).
