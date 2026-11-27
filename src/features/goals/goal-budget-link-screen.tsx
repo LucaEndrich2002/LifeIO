@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/field";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 import { linkedBudgetSchema, linkPageSchema } from "@/domain/goal-budget-links";
 import {
   monthInZone,
@@ -72,42 +76,42 @@ export async function GoalBudgetLinkScreen({
     budget = await loadLinkBudget(account, result.data.budget_id);
   }
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        {id === "new"
-          ? "Monatsbudget verknüpfen"
-          : "Budget-Verknüpfung entfernen"}
-      </h1>
-      <p className="break-words text-sm">Ziel: {goal.name}</p>
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        title={
+          id === "new"
+            ? "Monatsbudget verknüpfen"
+            : "Budget-Verknüpfung entfernen"
+        }
+        description={<span className="break-words">Ziel: {goal.name}</span>}
+      />
       <p className="text-sm text-muted-foreground">
         Die Verknüpfung ordnet das Monatsbudget deiner Planung zu. Sie verändert
         keine Beträge und reserviert kein Geld.
       </p>
       {id === "new" && (
         <form method="get" className="space-y-3">
-          <label htmlFor="budget-month" className="block text-sm font-medium">
-            Budgetmonat
-          </label>
-          <input
-            id="budget-month"
-            name="month"
-            type="month"
-            min="2000-01"
-            max="2100-12"
-            defaultValue={selected.data}
-            required
-            className="min-h-12 w-full min-w-0 rounded-xl border bg-background px-3 text-base"
-          />
-          <button className="min-h-11 rounded-xl border px-4 text-sm">
-            Budget suchen
-          </button>
+          <Field id="budget-month" label="Budgetmonat">
+            {(control) => (
+              <Input
+                {...control}
+                name="month"
+                type="month"
+                min="2000-01"
+                max="2100-12"
+                defaultValue={selected.data}
+                required
+              />
+            )}
+          </Field>
+          <Button variant="secondary">Budget suchen</Button>
         </form>
       )}
       {budget ? (
         <>
-          <div className="space-y-2 rounded-xl border p-4">
+          <div className="space-y-2 rounded-lg border bg-card p-4">
             <h2 className="break-words font-semibold">{budget.name}</h2>
-            <p className="text-sm">
+            <p className="text-sm text-muted-foreground tabular-nums">
               {monthLabel(budget.month)} · Monatslimit{" "}
               {formatEuro(budget.amount_minor)}
             </p>
@@ -117,12 +121,9 @@ export async function GoalBudgetLinkScreen({
               <p role="status" className="text-sm">
                 Dieses Monatsbudget ist bereits mit dem Ziel verknüpft.
               </p>
-              <a
-                href={`/account/goals/${goalId}#budgets`}
-                className="inline-flex min-h-11 items-center text-sm underline"
-              >
+              <TextLink href={`/account/goals/${goalId}#budgets`} reload>
                 Zum Ziel
-              </a>
+              </TextLink>
             </>
           ) : (
             <GoalBudgetLinkForm
@@ -138,25 +139,21 @@ export async function GoalBudgetLinkScreen({
           )}
         </>
       ) : (
-        <div className="space-y-3 rounded-xl border p-4 text-sm">
+        <Card className="gap-3 text-sm">
           <p>
             Für {monthLabel(`${selected.data}-01`)} hast du noch kein
             Monatsbudget angelegt. Wähle einen anderen Monat oder lege zuerst
             ein Budget an.
           </p>
-          <Link
-            href={`/account/money/budget/new?month=${selected.data}`}
-            className="inline-flex min-h-11 items-center underline"
-          >
-            Monatsbudget anlegen
-          </Link>
-          <a
-            href={`/account/goals/${goalId}#budgets`}
-            className="flex min-h-11 items-center underline"
-          >
-            Zurück zum Ziel
-          </a>
-        </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            <TextLink href={`/account/money/budget/new?month=${selected.data}`}>
+              Monatsbudget anlegen
+            </TextLink>
+            <TextLink href={`/account/goals/${goalId}#budgets`} reload>
+              Zurück zum Ziel
+            </TextLink>
+          </div>
+        </Card>
       )}
     </div>
   );

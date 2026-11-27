@@ -1,9 +1,14 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
 import { Progress } from "@/components/ui/progress";
+import { Stat } from "@/components/ui/stat";
+import { TextLink } from "@/components/ui/text-link";
 import { goalProgress } from "@/domain/goals";
 import { milestonePageSchema } from "@/domain/milestones";
 import {
@@ -130,21 +135,21 @@ export async function GoalScreen({
       initial.cancelledAmount = entry.amount_minor;
     }
     return (
-      <div className="space-y-6">
-        <h1 className="text-3xl font-semibold">
-          {!goal
-            ? "Sparziel anlegen"
-            : editing
-              ? "Sparziel bearbeiten"
-              : deposit
-                ? "Einzahlung erfassen"
-                : "Einzahlung stornieren"}
-        </h1>
-        {goal && (
-          <p className="break-words text-sm text-muted-foreground">
-            {goal.name}
-          </p>
-        )}
+      <div className="mx-auto w-full max-w-2xl space-y-8">
+        <PageHeader
+          title={
+            !goal
+              ? "Sparziel anlegen"
+              : editing
+                ? "Sparziel bearbeiten"
+                : deposit
+                  ? "Einzahlung erfassen"
+                  : "Einzahlung stornieren"
+          }
+          description={
+            goal ? <span className="break-words">{goal.name}</span> : undefined
+          }
+        />
         <GoalForm
           key={`${id}-${initial.operation}-${initial.entry_id}`}
           initial={initial}
@@ -156,74 +161,57 @@ export async function GoalScreen({
   const milestones = await loadMilestones(supabase, id, milestonePage.data);
   const progress = goalProgress(goal.target_minor, balance);
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          Sparziel · EUR
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader eyebrow="Sparziel · EUR" title={goal.name} />
+      <Card className="gap-4">
+        <CardTitle>Dein tatsächlicher Sparstand</CardTitle>
+        <Stat
+          label="Sparstand"
+          value={formatEuro(balance)}
+          testId="goal-balance"
+        />
+        <p className="text-sm text-muted-foreground tabular-nums">
+          von {formatEuro(goal.target_minor)} Zielbetrag
         </p>
-        <h1 className="break-words text-3xl font-semibold">{goal.name}</h1>
-      </div>
-      <Card>
-        <CardContent className="space-y-4">
-          <h2 className="font-semibold">Dein tatsächlicher Sparstand</h2>
-          <p
-            data-testid="goal-balance"
-            className="break-words text-2xl font-semibold tabular-nums"
-          >
-            {formatEuro(balance)}
-          </p>
-          <p className="text-sm">
-            von {formatEuro(goal.target_minor)} Zielbetrag
-          </p>
-          <Progress
-            label={`Fortschritt für ${goal.name}`}
-            value={progress.progress}
-          />
+        <Progress
+          label={`Fortschritt für ${goal.name}`}
+          value={progress.progress}
+        />
+        <div className="flex flex-wrap items-center gap-3">
           <p data-testid="goal-progress" className="text-sm">
             {BigInt(progress.percent).toLocaleString("de-DE")} % erreicht
           </p>
-          {progress.reached && (
-            <p className="font-medium text-primary">Ziel erreicht</p>
-          )}
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Startguthaben {formatEuro(goal.current_minor)} plus erfasste, nicht
-            stornierte Einzahlungen. Geplante Sparraten verändern diesen Stand
-            nicht automatisch. Prozentwerte sind gerundet.
-          </p>
-        </CardContent>
+          {progress.reached && <Badge tone="success">Ziel erreicht</Badge>}
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Startguthaben {formatEuro(goal.current_minor)} plus erfasste, nicht
+          stornierte Einzahlungen. Geplante Sparraten verändern diesen Stand
+          nicht automatisch. Prozentwerte sind gerundet.
+        </p>
       </Card>
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href={`/account/goals/${id}?deposit=1`}
-          className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
-        >
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <ButtonLink href={`/account/goals/${id}?deposit=1`}>
           Einzahlung erfassen
-        </Link>
-        <Link
-          href={`/account/goals/${id}?edit=1`}
-          className="inline-flex min-h-11 items-center px-2 text-sm underline"
-        >
+        </ButtonLink>
+        <TextLink href={`/account/goals/${id}?edit=1`}>
           Sparziel bearbeiten
-        </Link>
+        </TextLink>
       </div>
       <GoalForecastCard
         data={data}
         today={today}
         timeZone={profile.time_zone}
       />
-      <Link
-        href={`/account/ai/goals/${id}`}
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
+      <TextLink href={`/account/ai/goals/${id}`}>
         Sparprognose mit Life AI verstehen
-      </Link>
+      </TextLink>
       <MilestonesSection
         goalId={id}
         data={milestones}
         page={milestonePage.data}
       />
-      <section className="space-y-3 rounded-xl border p-5">
-        <h2 className="font-semibold">Geplante Sparraten</h2>
+      <Card className="gap-3">
+        <CardTitle>Geplante Sparraten</CardTitle>
         <p className="text-sm">
           Zuletzt geplant: {formatEuro(latest!.amount_minor)} monatlich ab{" "}
           {monthLabel(latest!.month)}.
@@ -235,7 +223,7 @@ export async function GoalScreen({
           abgezogen.
         </p>
         <details>
-          <summary className="min-h-11 cursor-pointer py-3 text-sm underline">
+          <summary className="min-h-11 cursor-pointer rounded-sm py-3 text-sm underline decoration-1 underline-offset-4 hover:decoration-2">
             Verlauf der Sparraten
           </summary>
           <ul className="space-y-3 text-sm">
@@ -247,15 +235,17 @@ export async function GoalScreen({
             ))}
           </ul>
         </details>
-      </section>
+      </Card>
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Deine Einzahlungen</h2>
+        <h2 className="text-lg font-semibold tracking-tight">
+          Deine Einzahlungen
+        </h2>
         {entries.length ? (
           <ul className="space-y-3">
             {entries.map((entry) => (
               <li
                 key={entry.id}
-                className="space-y-2 rounded-xl border p-4 text-sm"
+                className="space-y-2 rounded-lg border bg-card p-4 text-sm"
               >
                 <p className="font-medium tabular-nums">
                   {formatEuro(entry.amount_minor)} · {entry.paid_on}
@@ -266,50 +256,31 @@ export async function GoalScreen({
                     Storniert · zählt nicht zum Sparstand
                   </p>
                 ) : (
-                  <Link
+                  <TextLink
                     href={`/account/goals/${id}?cancel=${entry.id}`}
                     aria-label={`Einzahlung vom ${entry.paid_on} über ${formatEuro(entry.amount_minor)} stornieren`}
-                    className="inline-flex min-h-11 items-center underline"
+                    tone="destructive"
                   >
                     Stornieren
-                  </Link>
+                  </TextLink>
                 )}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="rounded-xl border p-5 text-sm text-muted-foreground">
+          <p className="rounded-lg border bg-card p-5 text-sm text-muted-foreground">
             {count
               ? "Auf dieser Seite gibt es keine Einzahlungen."
               : "Du hast noch keine Einzahlungen erfasst. Dein Startguthaben ist bereits berücksichtigt."}
           </p>
         )}
-        {(count > 25 || page > 0) && (
-          <nav
-            aria-label="Einzahlungen Seiten"
-            className="flex flex-wrap gap-5 text-sm"
-          >
-            {page > 0 && (
-              <Link
-                className="inline-flex min-h-11 items-center underline"
-                href={`/account/goals/${id}?page=${page - 1}`}
-              >
-                Vorherige Seite
-              </Link>
-            )}
-            <span className="py-3">
-              Seite {page + 1} · {count} Einträge
-            </span>
-            {(page + 1) * 25 < count && (
-              <Link
-                className="inline-flex min-h-11 items-center underline"
-                href={`/account/goals/${id}?page=${page + 1}`}
-              >
-                Nächste Seite
-              </Link>
-            )}
-          </nav>
-        )}
+        <Pagination
+          label="Einzahlungen Seiten"
+          page={page}
+          count={count}
+          unit="Einträge"
+          href={(value) => `/account/goals/${id}?page=${value}`}
+        />
       </section>
       <GoalBudgetsSection
         account={account}
@@ -317,19 +288,9 @@ export async function GoalScreen({
         page={budgetPage.data}
       />
       <GoalPlanEntry goalId={id} />
-      <div className="flex flex-wrap gap-5 text-sm">
-        <Link
-          href="/account/goals"
-          className="inline-flex min-h-11 items-center underline"
-        >
-          Alle Sparziele
-        </Link>
-        <Link
-          href="/account/money"
-          className="inline-flex min-h-11 items-center underline"
-        >
-          Zur Finanzübersicht
-        </Link>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <TextLink href="/account/goals">Alle Sparziele</TextLink>
+        <TextLink href="/account/money">Zur Finanzübersicht</TextLink>
       </div>
     </div>
   );
