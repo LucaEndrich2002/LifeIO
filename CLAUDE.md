@@ -11,10 +11,10 @@ Branch-Stapel über PR #45 (`codex/recovery-task-completion`); `main` enthält n
 | `codex/claude-handoff-20261127`   | 13 Codex-Commits nach #45 (`4109858`–`8000444`)                                                                                                                                                        | gepusht, [CI grün](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46153299329), kein PR |
 | `claude/redesign-klarer-kompass`  | Redesign „Klarer Kompass“ bis `97fb8b7`; 404 mit eigener `main`-Landmark                                                                                                                               | gepusht, [CI grün](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974648), kein PR |
 | `claude/security-deps-20261127`   | `next` 16.4.6, `zod` 4.6.7, `vite` 8.4.0, `vitest` 5.1.2; `baefa8d` = 404-Fix; Doku bis `fb35c8c`                                                                                                      | gepusht, [CI grün](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46117092839), kein PR |
-| `claude/v1-restarbeiten-20261128` | Kontolöschung, Fix Vorab-Registrierung, globale Fehlerseite, `/_next/image` aus, Statuszeile, Breiten-Tests, CI-Job `audit`, Doku-Paket (Plan: `docs/superpowers/plans/2026-11-28-v1-restarbeiten.md`) | **nur lokal**, CI nie gelaufen                                                                  |
+| `claude/v1-restarbeiten-20261128` | Kontolöschung, Fix Vorab-Registrierung, globale Fehlerseite, `/_next/image` aus, Statuszeile, Breiten-Tests, CI-Job `audit`, Doku-Paket (Plan: `docs/superpowers/plans/2026-11-28-v1-restarbeiten.md`) | gepusht, [CI grün](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296), kein PR |
 
 - Lokal grün auf `claude/v1-restarbeiten-20261128`: `format:check`, `lint`, `typecheck`, `test` (282), `test:tooling` (72), `build`, öffentliche E2E 19 (+1 nur Desktop).
-- Nur in CI prüfbar und für den neuen Branch **ausstehend**: `tests/integration/account-deletion.test.ts` (inkl. ob `delete_own_account()` `auth.users` löschen darf), Allowlist in `tests/integration/security-posture.test.ts`, neue Auth-E2E (Kontolöschung, Vorab-Registrierung, Statuszeile, `layout-widths.spec.ts`), geänderter Registrierungsablauf (Bestätigung fragt jetzt das Passwort ab).
+- CI auf `df5eb83` grün (alle 31 Schritte und `audit`): `tests/integration/account-deletion.test.ts` (die Funktion darf `auth.users` löschen, alle 15 Tabellen leer), Allowlist in `tests/integration/security-posture.test.ts`, Restore-, Migrations- und Auth-Restore-Proben, Auth-E2E mit Kontolöschung, Vorab-Registrierung, Statuszeile, Registrierung mit Passwort und `layout-widths.spec.ts`. Die zwei Läufe davor scheiterten an Testfehlern: `ownedRows` zählte über den Service-Schlüssel, jetzt über `psql` wie die übrigen Fixtures (`2cb9cba`); die Restore-Probe erwartete 28 statt 29 Funktionen (`df5eb83`).
 - Sicherheitsprüfung (statisch, mit Gegenprüfung) und Code-Review: [SECURITY_REVIEW_STATUS.md](docs/SECURITY_REVIEW_STATUS.md). B1 behoben, B2–B5 offen, B6 angenommen. Secret-Scan der Historie: nichts committet; die ignorierte `.env.local` enthält einen echten OpenAI-Schlüssel ([LOGS_SECRETS_LIMITS_STATUS.md](docs/LOGS_SECRETS_LIMITS_STATUS.md)).
 - Neue Doku: [DATA_FLOWS.md](docs/DATA_FLOWS.md), [RETENTION_DELETION_DRAFT.md](docs/RETENTION_DELETION_DRAFT.md) (Entwurf, Entscheidungen offen), [V1_ACCEPTANCE.md](docs/V1_ACCEPTANCE.md), [PRODUCTION_RECOVERY_DRAFT.md](docs/PRODUCTION_RECOVERY_DRAFT.md) (Entwurf, nicht erprobt). PR-Texte für alle vier Branches liegen außerhalb des Repos in `D:\Luca\PR-Texte`.
 
@@ -30,15 +30,14 @@ Branch-Stapel über PR #45 (`codex/recovery-task-completion`); `main` enthält n
 ## Offene Punkte
 
 - Vollständige Restliste (67 Punkte, mit Zuständigkeit): `D:\Luca\Restarbeiten-V1.md`; fortgeschrieben in [V1_STATUS.md](docs/product/V1_STATUS.md).
-- Braucht den Nutzer: Push/PRs/Merges (`gh` abgemeldet), Docker-Sicherungsziel und Reparatur, Codex-Automation pausieren oder abgrenzen, KI in der Beta ja/nein (+ OpenAI-Guthaben), Produktentscheidungen (O02, O07 Region/Empfänger, O08, Beta-Zugang, Browser, Funktionsgrenzen), Aufbewahrung, Hosting-Konten, Testpersonen.
+- Braucht den Nutzer: weitere Pushes, PRs und Merges (`gh` abgemeldet), Docker-Sicherungsziel und Reparatur, Codex-Automation pausieren oder abgrenzen, KI in der Beta ja/nein (+ OpenAI-Guthaben), Produktentscheidungen (O02, O07 Region/Empfänger, O08, Beta-Zugang, Browser, Funktionsgrenzen), Aufbewahrung, Hosting-Konten, Testpersonen.
 - Ohne Nutzer, aber mit Datenbank: Sitzungsnachweise (abgelaufene Tokens, alte Refresh-Tokens, Schlüsselrotation), restliche Restore-Lücken, B4/B5, Wiederherstellungscode als Bestätigungsweg (siehe B1-Restrisiko), doppeltes `role=status` auf `/account/notifications`.
 - Sichtprüfung der Konto-Seiten über CI-Screenshots (Artefakt `playwright-report`, 7 Tage); Safe-Area auf einem iPhone.
 
 ## Nächste Schritte (Reihenfolge)
 
-1. Mit Zustimmung `claude/v1-restarbeiten-20261128` pushen und CI abwarten; Befunde der datenbankabhängigen Tests beheben.
-2. PRs für die vier Branches eröffnen (Texte in `D:\Luca\PR-Texte`), danach den Stapel in Reihenfolge integrieren und `main` voll prüfen.
-3. Nutzerentscheidungen aus „Offene Punkte“ einholen, dann Hosting und Beta laut V1_STATUS.md.
+1. PRs für die vier Branches eröffnen (Texte in `D:\Luca\PR-Texte`), danach den Stapel in Reihenfolge integrieren und `main` voll prüfen.
+2. Nutzerentscheidungen aus „Offene Punkte“ einholen, dann Hosting und Beta laut V1_STATUS.md.
 
 ## Starten
 

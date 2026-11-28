@@ -1,6 +1,6 @@
 # LifeOS – Datenflüsse und Datenschutz
 
-Stand: 28.11.2026. Beschreibung der personenbezogenen und finanziellen Datenflüsse, ausschließlich aus Code und Repository-Dokumenten abgeleitet (Branch `claude/v1-restarbeiten-20261128`, Commit `efe66bb`, lokal, nicht gepusht). Keine Datenschutzerklärung, keine rechtliche Bewertung, keine Beta-Freigabe. Es gibt weder ein Supabase-Cloud-Projekt noch ein Deployment; Aussagen zum Betrieb betreffen die lokale Umgebung. Was von einer offenen Entscheidung abhängt, ist mit **Offen** markiert.
+Stand: 28.11.2026. Beschreibung der personenbezogenen und finanziellen Datenflüsse, ausschließlich aus Code und Repository-Dokumenten abgeleitet (Branch `claude/v1-restarbeiten-20261128`, Commit `efe66bb`; der Branch liegt seit dem 28.11.2026 auf GitHub). Keine Datenschutzerklärung, keine rechtliche Bewertung, keine Beta-Freigabe. Es gibt weder ein Supabase-Cloud-Projekt noch ein Deployment; Aussagen zum Betrieb betreffen die lokale Umgebung. Was von einer offenen Entscheidung abhängt, ist mit **Offen** markiert.
 
 ## Überblick
 
@@ -118,7 +118,7 @@ Eine Anfrage verlässt den Server nur, wenn alle Bedingungen in dieser Reihenfol
 
 ### Kontolöschung
 
-Seit Commit `c1196b4` vom 28.11.2026 (nur lokal):
+Seit Commit `c1196b4` vom 28.11.2026:
 
 - Ablauf: Karte „Konto löschen“ auf `/account`, Server Action `deleteAccount` (`src/server/auth-actions.ts:169-201`). Das aktuelle Passwort wird über eine erneute Anmeldung geprüft. Danach ruft die Action `delete_own_account()` auf (`supabase/migrations/20261128090000_account_deletion.sql`): `security definer`, ohne Argumente, löscht nur den eigenen Eintrag in `auth.users`. `profiles` und `ai_request_limits` verweisen mit `on delete cascade` auf `auth.users`; alle übrigen Tabellen hängen per Kaskade an `profiles` oder an Zielen, Aufgaben, Terminen, Budgets und Rückblicken des Kontos. Abschließend lokale Abmeldung und Hinweis auf der Anmeldeseite.
 - Nachweis: `tests/integration/account-deletion.test.ts` prüft, dass für das Konto alle 15 Tabellen leer sind, der Auth-Nutzer fehlt und ein zweites Konto unverändert bleibt. Vor der Löschung hat das Testkonto nur Zeilen in `profiles`, `onboarding`, `incomes`, `expenses`, `goals`, `goal_rates` und `tasks`. Die Kaskade über `budgets`, `calendar_events`, `entity_links`, `goal_contributions`, `goal_milestones`, `notifications`, `weekly_reviews` und `ai_request_limits` ist nur aus dem Schema abgeleitet. `tests/auth-e2e/account.spec.ts` deckt die Oberfläche ab. Beide Tests brauchen Docker. Lokal ist Docker nicht verfügbar; die Tests laufen erst in CI nach einem Push, den der Nutzer noch nicht freigegeben hat. Die Löschung ist am 28.11.2026 also nicht ausgeführt nachgewiesen.
@@ -146,7 +146,7 @@ Es gibt keine automatischen Fristen und keine Bereinigungsjobs. Zeilen mit `remo
 
 ## Was die App Nutzern heute technisch bietet
 
-- Löschung des Kontos mit allen Anwendungsdaten (lokal umgesetzt, Datenbanktest noch nicht gelaufen).
+- Löschung des Kontos mit allen Anwendungsdaten (umgesetzt; Datenbank- und Browsertest am 28.11.2026 in CI bestanden).
 - Änderung von Profil und den meisten Einträgen; die E-Mail-Adresse ist nicht änderbar.
 - Keine Funktion für Auskunft oder Datenexport.
 - KI-Freigabe nur je Anfrage; keine dauerhafte Einwilligung gespeichert.
@@ -166,4 +166,4 @@ Es gibt keine automatischen Fristen und keine Bereinigungsjobs. Zeilen mit `remo
 
 ## Prüfstand
 
-Code- und Dokumentenlesung am 28.11.2026 auf Commit `efe66bb`. Keine laufende Datenbank, kein Docker, keine Netzwerkaufrufe, keine echten Provider. Aussagen zu Bibliotheksstandards stammen aus `@supabase/ssr` 0.12.7, `@supabase/auth-js` 2.116.0 und `next-themes` 0.4.6 in `node_modules`. Die Angaben zu Supabase-internen Auth-Tabellen sind außer `auth.sessions` ([RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):12) nicht aus dem Repository belegt. Nichts davon ist gemessen. Datenbankabhängige Tests (Integration, Auth-E2E, Restore-Proben) laufen nur in CI; für diesen Branch liegt noch kein CI-Lauf vor.
+Code- und Dokumentenlesung am 28.11.2026 auf Commit `efe66bb`. Keine laufende Datenbank, kein Docker, keine Netzwerkaufrufe, keine echten Provider. Aussagen zu Bibliotheksstandards stammen aus `@supabase/ssr` 0.12.7, `@supabase/auth-js` 2.116.0 und `next-themes` 0.4.6 in `node_modules`. Die Angaben zu Supabase-internen Auth-Tabellen sind außer `auth.sessions` ([RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):12) nicht aus dem Repository belegt. Nichts davon ist gemessen. Datenbankabhängige Tests (Integration, Auth-E2E, Restore-Proben) laufen nur in CI; für diesen Branch bestanden sie am 28.11.2026 auf `df5eb83` ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)).

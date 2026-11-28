@@ -2,9 +2,9 @@
 
 Stand: 28.11.2026. **Entwurf zur Entscheidung, nicht beschlossen.** Teil 1 beschreibt den heutigen Stand aus Migrationen und Code. Teil 2 macht Vorschläge mit Optionen. Teil 3 listet die offenen Entscheidungen. Alle Fristen in Teil 2 sind Vorschläge. Sie gelten erst, wenn der Nutzer sie beschließt. Dieses Dokument ist keine Rechtsberatung. Ob eine rechtliche Prüfung nötig ist, entscheidet der Nutzer.
 
-Grundlage ist der Branch `claude/v1-restarbeiten-20261128` (lokal, nicht gepusht). Bezug: [V1_STATUS.md](product/V1_STATUS.md) Zeile 68 (Zeile „Datenschutz und Löschung“), [PRD.md](product/PRD.md) Zeile 242, [NOTIFICATIONS_STATUS.md](NOTIFICATIONS_STATUS.md) Zeile 32, [CALENDAR_STATUS.md](CALENDAR_STATUS.md) Zeile 18, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md) Zeile 52.
+Grundlage ist der Branch `claude/v1-restarbeiten-20261128` (seit dem 28.11.2026 auf GitHub). Bezug: [V1_STATUS.md](product/V1_STATUS.md) Zeile 68 (Zeile „Datenschutz und Löschung“), [PRD.md](product/PRD.md) Zeile 242, [NOTIFICATIONS_STATUS.md](NOTIFICATIONS_STATUS.md) Zeile 32, [CALENDAR_STATUS.md](CALENDAR_STATUS.md) Zeile 18, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md) Zeile 52.
 
-**Prüfstand dieses Entwurfs:** Die Aussagen in Teil 1 stammen aus dem Lesen von SQL und Code. Für dieses Dokument lief keine Datenbank. Die Kontolöschung hat einen Integrationstest und einen Auth-Browsertest. Beide brauchen Docker. Docker ist lokal nicht verfügbar. Die Tests laufen erst in CI nach einem Push, und den hat der Nutzer noch nicht freigegeben. Die Kaskade ist damit am Schema belegt, aber noch nicht durch einen Testlauf.
+**Prüfstand dieses Entwurfs:** Die Aussagen in Teil 1 stammen aus dem Lesen von SQL und Code. Für dieses Dokument lief keine Datenbank. Die Kontolöschung hat einen Integrationstest und einen Auth-Browsertest. Beide brauchen Docker. Docker ist lokal nicht verfügbar. Beide bestanden am 28.11.2026 in CI ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)). Die Kaskade ist damit am Schema und durch einen Testlauf auf dem lokalen Supabase-Stack belegt; in einer Cloud-Umgebung ist sie noch nicht geprüft.
 
 ## Teil 1: Heute
 
@@ -19,7 +19,7 @@ Seit Commit `c1196b4` können Nutzer ihr Konto selbst löschen.
 - **Zeitpunkt:** sofort. Es gibt keine Karenzzeit, keine Wiederherstellung und keine Bestätigungs-E-Mail.
 - **Zusage in der Oberfläche:** „sofort und endgültig“ (`profile-screen.tsx:93-94`) und „Dein Konto und alle deine Daten wurden gelöscht.“ (`src/features/auth/auth-screen.tsx:81`). Für die App-Datenbank stimmt das. Für Sicherungen und externe Logs gilt es nicht (siehe unten).
 - **Andere Geräte:** Die Sitzungen hängen am Auth-Nutzer. Ein bereits ausgestelltes Zugriffstoken bleibt formal bis zu 3600 s gültig (`supabase/config.toml:40`, nur lokale Konfiguration; der Wert in der Zielumgebung ist offen). Es findet dann keine Daten mehr. Ein neues Profil scheitert am Fremdschlüssel auf `auth.users`. Dieses Verhalten ist abgeleitet, nicht getestet.
-- **Tests:** `tests/integration/account-deletion.test.ts` zählt nach der Löschung alle 15 Anwendungstabellen (`tests/supabase/fixtures.ts:57-73`) und prüft den Auth-Nutzer. Ein zweites Konto muss unverändert bleiben. `tests/auth-e2e/account.spec.ts:262` prüft den Ablauf im Browser. Beide sind DB-abhängig und noch nicht gelaufen (siehe Prüfstand). Unit-Tests für Schema und Formular laufen lokal (`src/domain/auth.test.ts`, `src/features/profile/delete-account-form.test.tsx`).
+- **Tests:** `tests/integration/account-deletion.test.ts` zählt nach der Löschung alle 15 Anwendungstabellen (`tests/supabase/fixtures.ts:57-73`) und prüft den Auth-Nutzer. Ein zweites Konto muss unverändert bleiben. `tests/auth-e2e/account.spec.ts:262` prüft den Ablauf im Browser. Beide sind DB-abhängig und bestanden am 28.11.2026 in CI (siehe Prüfstand). Unit-Tests für Schema und Formular laufen lokal (`src/domain/auth.test.ts`, `src/features/profile/delete-account-form.test.tsx`).
 
 ### Datenkategorien in der App-Datenbank
 
@@ -194,6 +194,6 @@ Empfehlung: `pg_cron`, falls verfügbar. Jede Bereinigungsfunktion bekommt einen
 - [ ] V9 Auskunft und Export: manuell oder Funktion in der App. Format.
 - [ ] V10 Ausführung: `pg_cron`, GitHub Actions oder Vercel Cron.
 - [ ] V11 Löschzeitpunkt der J05-Protokolle mit den Beteiligten.
-- [ ] Push von `claude/v1-restarbeiten-20261128` freigeben, damit Integrations- und Auth-Browsertests der Kontolöschung in CI laufen.
+- [x] Push von `claude/v1-restarbeiten-20261128` freigegeben (28.11.2026); Integrations- und Auth-Browsertests der Kontolöschung bestanden in CI.
 
 Nach den Entscheidungen folgen Migrationen und Tests für die gewählten Fristen, die Textergänzung in der Löschkarte, der Restore-Schritt im Runbook und die Datenschutzhinweise.

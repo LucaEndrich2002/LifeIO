@@ -1,6 +1,6 @@
 # LifeOS – Sicherheitsprüfung der Server Actions und Datenbankfunktionen
 
-Stand: 28.11.2026. Statische Prüfung auf Branch `claude/v1-restarbeiten-20261128`. Ohne laufende Datenbank und ohne Laufzeittests; keine vollständige Sicherheits- oder Beta-Freigabe.
+Stand: 28.11.2026. Statische Prüfung auf Branch `claude/v1-restarbeiten-20261128`. Ohne laufende Datenbank und ohne Laufzeittests; keine vollständige Sicherheits- oder Beta-Freigabe. Die datenbankabhängigen Nachweise der Korrekturen bestanden danach in CI ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)).
 
 ## Ergebnis
 
@@ -8,14 +8,14 @@ Die Prüfung ergab sechs Befunde. Einen bestätigten beide Skeptiker: Eine Vorab
 
 Im Inventar fand keiner der sechs Prüfer eine Server Action, Datenbankfunktion oder Policy, die Zeilen eines anderen Kontos liest oder ändert. Alle Aktionen mit Nutzerdaten prüfen die Identität serverseitig mit `getUser()`. Alle per RPC aufrufbaren `security definer`-Funktionen leiten den Eigentümer aus `auth.uid()` ab und nehmen keine Eigentümer-ID entgegen; die drei Triggerfunktionen arbeiten nur mit `NEW.user_id`.
 
-| Nr. | Befund                                                                                         | Einstufung | Skeptiker „real“ | Status                                              |
-| --- | ---------------------------------------------------------------------------------------------- | ---------- | ---------------- | --------------------------------------------------- |
-| B1  | Vorab-Registrierung behält das Passwort des Angreifers                                         | mittel     | 2 von 2          | behoben in `9fbecb7`/`db0838f`, Auth-E2E ausstehend |
-| B2  | Auth-Aufrufe laufen über die Server-IP; Supabase-Grenzen je IP werden ein gemeinsamer Topf     | mittel     | 1 von 2          | offen, Hosting/Anfragegrenzen                       |
-| B3  | Passwortänderung ohne aktuelles Passwort; Session-Cookies ohne `HttpOnly`, 400 Tage            | niedrig    | 1 von 2          | offen, Härtung                                      |
-| B4  | `mutate_money` löscht hart; eine wiederholte Anlage stellt einen gelöschten Eintrag wieder her | niedrig    | 1 von 2          | offen                                               |
-| B5  | Datenbank akzeptiert Kalender-Zeitzonen, die das Leseschema der App ablehnt                    | niedrig    | 1 von 2          | offen                                               |
-| B6  | KI-Ausgabeprüfung blockiert nur Ziffern                                                        | niedrig    | 0 von 2          | als Restrisiko angenommen                           |
+| Nr. | Befund                                                                                         | Einstufung | Skeptiker „real“ | Status                                                   |
+| --- | ---------------------------------------------------------------------------------------------- | ---------- | ---------------- | -------------------------------------------------------- |
+| B1  | Vorab-Registrierung behält das Passwort des Angreifers                                         | mittel     | 2 von 2          | behoben in `9fbecb7`/`db0838f`, Auth-E2E in CI bestanden |
+| B2  | Auth-Aufrufe laufen über die Server-IP; Supabase-Grenzen je IP werden ein gemeinsamer Topf     | mittel     | 1 von 2          | offen, Hosting/Anfragegrenzen                            |
+| B3  | Passwortänderung ohne aktuelles Passwort; Session-Cookies ohne `HttpOnly`, 400 Tage            | niedrig    | 1 von 2          | offen, Härtung                                           |
+| B4  | `mutate_money` löscht hart; eine wiederholte Anlage stellt einen gelöschten Eintrag wieder her | niedrig    | 1 von 2          | offen                                                    |
+| B5  | Datenbank akzeptiert Kalender-Zeitzonen, die das Leseschema der App ablehnt                    | niedrig    | 1 von 2          | offen                                                    |
+| B6  | KI-Ausgabeprüfung blockiert nur Ziffern                                                        | niedrig    | 0 von 2          | als Restrisiko angenommen                                |
 
 ## Umfang
 
@@ -136,7 +136,7 @@ Stelle: `src/server/auth-actions.ts:63` (`confirmEmail`). Einstufung mittel. Ske
 - Scheitert das Setzen, behält die Aktion die frische Session und leitet direkt auf `/account/password`, damit die Person sofort ein eigenes Passwort festlegt (`:89`–`:90`, seit `db0838f`). Die erste Fassung meldete hier ab; das ließ das frühere Passwort bestehen (Befund des Code-Reviews, siehe unten).
 - Der Angreifer hatte vorher keine Session, weil sich unbestätigte Adressen nicht anmelden können.
 
-**Nachweis.** Unit-Tests `src/server/auth-actions.test.ts` (vier Fälle zu `confirmEmail`: Passwort gesetzt, unverändertes Passwort, Weiterleitung zum Passwort statt Abmeldung bei Fehlschlag, kein `verifyOtp` bei ungültigem Passwort) und `src/features/auth/auth-form.test.tsx`; am 28.11.2026 lokal bestanden. Die Browser-Regression `tests/auth-e2e/account.spec.ts:312` spielt den Angriff durch: Angreifer registriert, Person registriert und bestätigt, Angreifer-Passwort abgewiesen, eigenes Passwort angenommen. Sie läuft nur in CI mit Docker und ist noch nicht gelaufen, weil der Branch nicht gepusht ist. Dasselbe gilt für den angepassten Registrierungstest (`:80`).
+**Nachweis.** Unit-Tests `src/server/auth-actions.test.ts` (vier Fälle zu `confirmEmail`: Passwort gesetzt, unverändertes Passwort, Weiterleitung zum Passwort statt Abmeldung bei Fehlschlag, kein `verifyOtp` bei ungültigem Passwort) und `src/features/auth/auth-form.test.tsx`; am 28.11.2026 lokal bestanden. Die Browser-Regression `tests/auth-e2e/account.spec.ts:310` spielt den Angriff durch: Angreifer registriert, Person registriert und bestätigt, Angreifer-Passwort abgewiesen, eigenes Passwort angenommen. Sie läuft nur in CI mit Docker und bestand dort am 28.11.2026 auf `df5eb83` ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)), ebenso der angepasste Registrierungstest (`:80`).
 
 **Restrisiko.** Scheitert `updateUser` nach erfolgreicher Code-Prüfung und verlässt die Person `/account/password` ohne neues Passwort, bleibt das frühere Passwort gültig. Gleiches gilt laut Code-Review für einen Wiederherstellungscode: Er bestätigt nach dem Verhalten von Supabase Auth auch ein unbestätigtes Konto, und `verifyRecovery` leitet auf `/account/password`, ohne die Änderung zu erzwingen (`src/server/auth-actions.ts:134`). Nicht behoben, Folgearbeit. In Supabase Cloud ist der Ablauf nach dem Einrichten erneut im Browser zu prüfen.
 
@@ -259,7 +259,7 @@ Eingeführt mit `c1196b4` in `supabase/migrations/20261128090000_account_deletio
 | Fehler        | Feste Texte in der Server Action.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Server Action | `deleteAccount` (`src/server/auth-actions.ts:169`): Passwort und Bestätigung; `getUser()`; erneute Anmeldung mit dem aktuellen Passwort, die Nutzer-ID muss übereinstimmen (`:179`–`:198`). Nur `invalid_credentials` gilt als falsches Passwort; andere Auth-Fehler ergeben die allgemeine Meldung. Erst dann das RPC, danach lokale Abmeldung und Redirect `/auth/login?notice=account-deleted`.                                                                                                                                                                                                        |
 
-**Nachweise.** Lokal bestanden am 28.11.2026: `src/domain/auth.test.ts`, `src/features/profile/delete-account-form.test.tsx` und drei Fälle zu `deleteAccount` in `src/server/auth-actions.test.ts`. Datenbankabhängig und noch nicht gelaufen: `tests/integration/account-deletion.test.ts` (anonymer Aufruf abgewiesen; Wiederherstellungs-Session abgewiesen; alle 15 Tabellen des Kontos leer; anderes Konto unverändert), der Allowlist-Eintrag in `tests/integration/security-posture.test.ts:35` und der Browserablauf `tests/auth-e2e/account.spec.ts:262`. Sie laufen erst in CI nach einem Push.
+**Nachweise.** Lokal bestanden am 28.11.2026: `src/domain/auth.test.ts`, `src/features/profile/delete-account-form.test.tsx` und drei Fälle zu `deleteAccount` in `src/server/auth-actions.test.ts`. Datenbankabhängig, am 28.11.2026 in CI bestanden ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)): `tests/integration/account-deletion.test.ts` (anonymer Aufruf abgewiesen; Wiederherstellungs-Session abgewiesen; alle 15 Tabellen des Kontos leer; anderes Konto unverändert), der Allowlist-Eintrag in `tests/integration/security-posture.test.ts:35` und der Browserablauf `tests/auth-e2e/account.spec.ts:262`. Der erste CI-Lauf scheiterte am Testhelfer `ownedRows`, der Zeilen über den Service-Schlüssel zählte; seit `2cb9cba` zählt er über `psql` wie die übrigen Fixtures.
 
 **Restrisiken.**
 
@@ -267,7 +267,7 @@ Eingeführt mit `c1196b4` in `supabase/migrations/20261128090000_account_deletio
 - Die erneute Anmeldung zählt zum gemeinsamen Topf aus B2.
 - Scheitert das RPC nach der erneuten Anmeldung, bleibt die vorherige Session gültig, steht aber in keinem Cookie mehr (niedrig, Code-Review).
 - Ein serverseitiger Fehler zur Einwilligung (`errors.confirm`) wird nicht angezeigt; erreichbar nur, wenn die Browser-Validierung (`required`) umgangen wird.
-- Ob die Funktion `auth.users` löschen darf, belegt erst `tests/integration/account-deletion.test.ts`. Der Test braucht Docker und ist noch nicht gelaufen; er läuft erst in CI nach einem Push. In Supabase Cloud ist das nach dem Einrichten erneut zu prüfen.
+- Dass die Funktion `auth.users` löschen darf, belegt `tests/integration/account-deletion.test.ts` auf dem lokalen Supabase-Stack in CI (28.11.2026). In Supabase Cloud ist das nach dem Einrichten erneut zu prüfen.
 - Daten in Sicherungen bleiben bis zu deren Ablauf erhalten. Das gehört zum Aufbewahrungs- und Löschkonzept.
 
 ## Code-Review des Branches

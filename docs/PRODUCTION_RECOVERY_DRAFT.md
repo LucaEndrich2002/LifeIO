@@ -14,7 +14,7 @@ Kennzeichnung:
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Weder Projekt noch Deployment eingerichtet. **[Konto]**              |
 | Codebasis     | `main` enthält nur den Initial-Commit. Der Arbeitsstand liegt in gestapelten Branches, PRs #1–#45 sind offen. Ein produktiver Deploy setzt die Integration voraus. **[Entscheidung]** |
-| Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Diese Datei ist nur lokal; ihre Datenbanktests laufen erst nach einem freigegebenen Push in CI.        |
+| Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Ihre Datenbanktests und die Restore-Proben bestanden am 28.11.2026 in CI.                              |
 | Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                   |
 | Nicht erprobt | Deploy, App-Rückfall, Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung; Auth-Konfiguration eines Cloud-Projekts.    |
 
@@ -139,7 +139,7 @@ Der Commit, der deployt oder zurückgeholt wird, braucht einen grünen vollstän
 | `pnpm test:recovery:money`                        | :68–69 | Money-, Budget-, Link-, Aufgaben- und Terminabläufe am Restore-Ziel       |
 | `pnpm test:auth`                                  | :70    | Private Browserabläufe der regulären Testumgebung                         |
 
-Die Restore-, Migrations- und Auth-Restore-Proben laufen gegen eigene, kurzlebige Container. `pnpm test:integration` und `pnpm test:auth` laufen gegen den lokalen Supabase-Stack, in CI frisch gestartet (`.github/workflows/ci.yml:44–45`). Alle nehmen nur Loopback-Ziele an und lassen sich nicht auf Produktion richten (z. B. `tests/supabase/fixtures.ts:18–19`, `playwright.auth.config.ts:17`). Sie belegen das Verfahren mit fiktiven Daten, nicht den Zustand einer Produktionsdatenbank. Lokal fehlt derzeit Docker; die Datenbankproben laufen nur in CI. Für diesen Branch sind sie erst nach einem freigegebenen Push nachgewiesen.
+Die Restore-, Migrations- und Auth-Restore-Proben laufen gegen eigene, kurzlebige Container. `pnpm test:integration` und `pnpm test:auth` laufen gegen den lokalen Supabase-Stack, in CI frisch gestartet (`.github/workflows/ci.yml:44–45`). Alle nehmen nur Loopback-Ziele an und lassen sich nicht auf Produktion richten (z. B. `tests/supabase/fixtures.ts:18–19`, `playwright.auth.config.ts:17`). Sie belegen das Verfahren mit fiktiven Daten, nicht den Zustand einer Produktionsdatenbank. Lokal fehlt derzeit Docker; die Datenbankproben laufen nur in CI. Für diesen Branch bestanden sie am 28.11.2026 in CI ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)).
 
 ### Nach dem Eingriff in Produktion (manuell) **[Konto]**
 
