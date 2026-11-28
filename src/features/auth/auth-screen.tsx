@@ -38,7 +38,7 @@ const screens = {
   confirm: {
     title: "Bestätige deine E-Mail.",
     description:
-      "Wenn die Registrierung möglich war, findest du einen sechsstelligen Code in deinem Postfach. Er gilt eine Stunde und kann einmal verwendet werden.",
+      "Wenn die Registrierung möglich war, findest du einen sechsstelligen Code in deinem Postfach. Er gilt eine Stunde und kann einmal verwendet werden. Zur Sicherheit gibst du dazu dein Passwort ein.",
     submitLabel: "E-Mail bestätigen",
     action: confirmEmail,
   },

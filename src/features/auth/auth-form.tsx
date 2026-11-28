@@ -31,14 +31,15 @@ export function AuthForm({
           },
         ]
       : []),
-    ...(["login", "signup", "password"].includes(mode)
+    ...(["login", "signup", "password", "confirm"].includes(mode)
       ? [
           {
             name: "password" as const,
             label: mode === "password" ? "Neues Passwort" : "Passwort",
             type: "password",
-            autoComplete:
-              mode === "login" ? "current-password" : "new-password",
+            autoComplete: ["login", "confirm"].includes(mode)
+              ? "current-password"
+              : "new-password",
             maxLength: 128,
           },
         ]
@@ -63,9 +64,11 @@ export function AuthForm({
           id={field.name}
           label={field.label}
           help={
-            field.name === "password" && mode !== "login"
-              ? "12 bis 128 Zeichen. Ein Passwortmanager hilft dir dabei."
-              : undefined
+            field.name !== "password" || mode === "login"
+              ? undefined
+              : mode === "confirm"
+                ? "Das Passwort, das du bei der Registrierung gewählt hast."
+                : "12 bis 128 Zeichen. Ein Passwortmanager hilft dir dabei."
           }
           helpId="password-help"
           error={state.errors?.[field.name]}

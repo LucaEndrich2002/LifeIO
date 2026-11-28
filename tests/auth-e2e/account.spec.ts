@@ -96,6 +96,9 @@ test("registration, email confirmation, profile persistence and logout", async (
     await page.goto("/auth/confirm");
     await page.getByLabel("E-Mail-Adresse").fill(credentials.email);
     await page
+      .getByLabel("Passwort", { exact: true })
+      .fill(credentials.password);
+    await page
       .getByLabel("Bestätigungscode")
       .fill(await mailCode(credentials.email, "Bestätige dein LifeOS-Konto"));
     await page
@@ -303,5 +306,53 @@ test("users delete their account and all data after confirming their password", 
     );
   } finally {
     if (!deleted) await removeFixture(fixture.id);
+  }
+});
+
+test("a pre-registration of someone else's address does not keep access", async ({
+  page,
+}) => {
+  const victim = fixtureCredentials();
+  const attackerPassword = `${victim.password}-attacker`;
+  const signUp = async (password: string) => {
+    await page.goto("/auth/signup");
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(password);
+    await page
+      .getByRole("button", { name: "Konto erstellen", exact: true })
+      .click();
+    await expect(page).toHaveURL("/auth/confirm");
+  };
+  const signIn = async (password: string) => {
+    await page.goto("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+  };
+  try {
+    await signUp(attackerPassword);
+    // Auth sends at most one confirmation mail per second (max_frequency).
+    await page.waitForTimeout(1100);
+    await signUp(victim.password);
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(victim.password);
+    await page
+      .getByLabel("Bestätigungscode")
+      .fill(await mailCode(victim.email, "Bestätige dein LifeOS-Konto"));
+    await page
+      .getByRole("button", { name: "E-Mail bestätigen", exact: true })
+      .click();
+    await expect(page).toHaveURL("/account");
+    await page.getByRole("button", { name: "Abmelden", exact: true }).click();
+    await expect(page).toHaveURL("/auth/login");
+
+    await signIn(attackerPassword);
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Anmeldung fehlgeschlagen",
+    );
+    await signIn(victim.password);
+    await expect(page).toHaveURL("/account");
+  } finally {
+    await removeFixtureByEmail(victim.email);
   }
 });

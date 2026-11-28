@@ -8,6 +8,7 @@ import {
   emailFormSchema,
   loginSchema,
   newPasswordSchema,
+  signupConfirmationSchema,
   signupSchema,
   verificationSchema,
 } from "@/domain/auth";
@@ -63,11 +64,12 @@ export async function confirmEmail(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const input = verificationSchema.safeParse(Object.fromEntries(form));
+  const input = signupConfirmationSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({
-    ...input.data,
+    email: input.data.email,
+    token: input.data.token,
     type: "signup",
   });
   if (error)
@@ -76,6 +78,20 @@ export async function confirmEmail(
       message:
         "Der Code ist ungültig oder abgelaufen. Prüfe auch die E-Mail-Adresse.",
     };
+  // The code proves the address, not who chose the password: Auth keeps the
+  // password of an earlier unconfirmed sign-up. Setting the one entered now
+  // locks out anyone who pre-registered this address.
+  const update = await supabase.auth.updateUser({
+    password: input.data.password,
+  });
+  if (update.error && update.error.code !== "same_password") {
+    await supabase.auth.signOut({ scope: "local" });
+    return {
+      status: "error",
+      message:
+        "Deine E-Mail-Adresse ist bestätigt, aber das Passwort konnte nicht gesetzt werden. Lege über „Passwort vergessen?“ ein neues fest.",
+    };
+  }
   redirect("/account");
 }
 

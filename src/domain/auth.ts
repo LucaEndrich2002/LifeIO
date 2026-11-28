@@ -33,3 +33,6 @@ export const verificationSchema = z.object({
     .regex(/^\d{6}$/, "Gib den sechsstelligen Code aus der E-Mail ein."),
 });
 export const newPasswordSchema = z.object({ password: passwordSchema });
+export const signupConfirmationSchema = verificationSchema.extend({
+  password: passwordSchema,
+});
