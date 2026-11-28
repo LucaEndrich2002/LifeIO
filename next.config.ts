@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // next/image is unused; this turns the /_next/image optimizer off (404).
+  images: { unoptimized: true },
   async headers() {
     return [
       {

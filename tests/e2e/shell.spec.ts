@@ -103,3 +103,11 @@ test("unknown routes return an actual 404 with a working way home", async ({
   await page.getByRole("link", { name: "Zur Startseite", exact: true }).click();
   await expect(page).toHaveURL("/");
 });
+
+test("the unused image optimizer endpoint is switched off", async ({
+  request,
+}) => {
+  // next/image is not used; without `images.unoptimized` this answers 400.
+  const response = await request.get("/_next/image");
+  expect(response.status()).toBe(404);
+});
