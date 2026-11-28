@@ -51,7 +51,7 @@ Quelle der Wahrheit ist `src/app/globals.css` (`:root` hell, `.dark` dunkel, Tai
 - **Auth:** zentrierte Spalte, Marke und Theme-Umschalter oben, keine Navigation.
 - **Skip-Link** „Zum Inhalt springen“ ist in allen Modi das erste fokussierbare Element.
 - **Fußzeile:** Vorschau mit dem Hinweis, dass keine persönlichen Daten gespeichert werden; Konto und Auth mit dem Link „Zur Dashboard-Vorschau“.
-- **404** (`src/app/not-found.tsx`) rendert weder Shell noch `main`, damit es im Konto-Layout keine zweite `main`-Landmark gibt. Die Fehlerseite rendert innerhalb des jeweiligen Layouts ohne eigene Shell. Die Shell enthält keinen „Abmelden“-Button; dieser bleibt Teil der Seiten.
+- **404** (`src/app/not-found.tsx`) rendert ohne Shell, aber mit eigener `main`-Landmark. Die Root-`not-found` ersetzt bei `notFound()` auch das Konto-Layout samt Shell (Next-Verhalten; vor dem Redesign gab es deshalb nie zwei Landmarks), und Restore-Skripte sowie Auth-E2E prüfen 404-Seiten über `getByRole("main")`. Die erste Fassung ohne `main` ließ CI am 28.11.2026 in `pnpm test:recovery:money` scheitern; `src/app/not-found.test.tsx` sichert die Landmark. Die Fehlerseite rendert innerhalb des jeweiligen Layouts ohne eigene Shell. Die Shell enthält keinen „Abmelden“-Button; dieser bleibt Teil der Seiten.
 
 ## Primitives
 

@@ -13,7 +13,7 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 ## Entscheidungen
 
 - Design A „Klarer Kompass“ (aus drei Vorschlägen): Papierweiß `#F7F5F0`, Tinte `#1C2321`, Tiefgrün `#1F5C45`, Bedeutungsfarben success/warning/destructive mit Soft-Flächen, Radius 12 px, keine Schatten; Fraunces (Titel, Kennzahlen) + Inter über `next/font/google`, beim Build selbst gehostet. Quelle: [DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md), [MASTER.md](design-system/lifeos/MASTER.md), Spec `docs/superpowers/specs/2026-11-27-redesign-klarer-kompass-design.md` (Anhang = Testvertrag), Plan `docs/superpowers/plans/2026-11-27-redesign-klarer-kompass.md`.
-- Inhaltsbreiten: `max-w-6xl` Dashboards, `max-w-4xl` Listen, `max-w-2xl` Formulare. 404 rendert ohne Shell und ohne `main`. Kontraste werden durch `src/app/globals.test.ts` geprüft.
+- Inhaltsbreiten: `max-w-6xl` Dashboards, `max-w-4xl` Listen, `max-w-2xl` Formulare. 404 rendert ohne Shell, aber mit eigener `main`-Landmark: Die Root-`not-found` ersetzt bei `notFound()` auch das Konto-Layout, eine zweite `main` entsteht nicht; Restore-Skripte und Auth-E2E prüfen 404-Seiten über `getByRole("main")` (CI-Befund 28.11.2026). Kontraste werden durch `src/app/globals.test.ts` geprüft.
 - Arbeitskopie ist `C:\Users\lucae\LifeIO` (NTFS). `D:\Luca\LifeIO` ist eine FAT32-Kopie mit defektem `node_modules`: dort nicht installieren oder bauen, nur per `git fetch` spiegeln.
 - Keine neue Abhängigkeit. Primitives statt Einzelklassen; keine Roh-Hexwerte, keine `[arbitrary]`-Werte außer in `globals.css`-Utilities.
 
