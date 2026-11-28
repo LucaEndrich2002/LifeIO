@@ -1,16 +1,18 @@
 # LifeOS – Roadmap
 
+Ergänzung 28.11.2026: Der Kalender-Restore-Nachweis (`scripts/recovery-calendar-edit.mjs` in `pnpm test:recovery:money`) bestand in CI auf `claude/redesign-klarer-kompass` ([46114974648](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974648)) und `claude/security-deps-20261127` ([46114974630](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974630)). Lokal bleibt er blockiert, weil die Docker-Engine nicht erreichbar ist. Beide Branches enthalten das Redesign „Klarer Kompass“, der zweite zusätzlich das Abhängigkeits-Sicherheitsupdate. Der Branch `codex/claude-handoff-20261127` mit den 13 Codex-Commits nach PR #45 liegt seit dem 28.11.2026 auf GitHub, CI-Lauf [46153299329](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46153299329) grün. Für alle drei Branches fehlen PRs. Der lokale Branch `claude/v1-restarbeiten-20261128` ergänzt Kontolöschung, globale Fehlerseite, abgeschaltete Bildoptimierung und einen Schutz gegen Vorab-Registrierungen. Integrationstests, Auth-E2E und Restore-Proben dafür laufen erst nach einem freigegebenen Push in CI. Offene V1-Arbeit: [V1_STATUS.md](V1_STATUS.md).
+
 Ergänzung 27.11.2026: Der Restore-Helfer übernimmt Ressourcen-IDs erst nach erfolgreicher Validierung in die Bereinigung. Zehn zusätzliche [Regressionstests](../RECOVERY_RUNBOOK.md#validierte-bereinigungsziele-am-27112026) prüfen ungültige Anlageantworten mit vollständig ersetzten Docker-Aufrufen. Tatsächlicher Restore und Veröffentlichung bleiben offen.
 
 Ergänzung 25.11.2026: Zehn unabhängige [Werkzeugtests der Bereinigungsgrenzen](../RECOVERY_RUNBOOK.md#werkzeugnachweis-der-bereinigungsgrenzen-am-25112026) prüfen die eigene Ressourcenkennzeichnung und gezielte Entfernung nach simulierter Teilanlage bzw. Startfehlern. Vollständig ersetzte Docker-Aufrufe belegen die Skriptentscheidungen; tatsächliche Wiederherstellung und Veröffentlichung bleiben offen.
 
 Ergänzung 24.11.2026: Zwölf unabhängige [Werkzeugtests der Netzwerkvorprüfung](../LOCAL_SUPABASE.md#werkzeugnachweis-der-netzwerkvorprüfung-am-24112026) prüfen lokale Endpunkte, Kontextvorrang, Erhalt bestehender Netzwerke und Prüfung der Loopback-Option mit vollständig simulierten Docker-Antworten. Produktionscode und Konfiguration bleiben unverändert; tatsächlicher Docker-Start, Portprüfung, Restore und Veröffentlichung bleiben offen.
 
-Ergänzung 23.11.2026: Der [lokale Voraussetzungscheck](../LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-23112026-lokaler-voraussetzungscheck) gibt ungültige Argumente nicht mehr über rohe Parserfehler aus. Acht Werkzeugfälle prüfen Fehlergrenze und erhaltene Diagnoseoptionen unabhängig von Docker; tatsächlicher Gesamtprüfstand im Fortsetzungsstand. Die blockierte Restore-/Kalenderprüfung und der Onlinebetrieb bleiben offen.
+Ergänzung 23.11.2026: Der [lokale Voraussetzungscheck](../LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-23112026-lokaler-voraussetzungscheck) gibt ungültige Argumente nicht mehr über rohe Parserfehler aus. Acht Werkzeugfälle prüfen Fehlergrenze und erhaltene Diagnoseoptionen unabhängig von Docker; tatsächlicher Gesamtprüfstand im Fortsetzungsstand. Die damals blockierte Restore-/Kalenderprüfung (am 28.11.2026 in CI bestanden) und der Onlinebetrieb bleiben offen.
 
-Ergänzung 19.11.2026: Die [Vorprüfung isolierter Wiederanlaufproben](../RECOVERY_RUNBOOK.md#abbruch-vor-der-isolierten-probe) unterscheidet lokale Docker-Voraussetzungen mit festen, geheimnisfreien Fehlermeldungen. Zwölf zusätzliche Werkzeugfälle sind unabhängig von Docker ausführbar. Die tatsächliche Restore-/Kalenderprüfung bleibt durch die lokale Engine blockiert; daraus folgt kein neuer Restore- oder CI-Nachweis.
+Ergänzung 19.11.2026: Die [Vorprüfung isolierter Wiederanlaufproben](../RECOVERY_RUNBOOK.md#abbruch-vor-der-isolierten-probe) unterscheidet lokale Docker-Voraussetzungen mit festen, geheimnisfreien Fehlermeldungen. Zwölf zusätzliche Werkzeugfälle sind unabhängig von Docker ausführbar. Die tatsächliche Restore-/Kalenderprüfung blieb lokal durch die Engine blockiert; daraus folgte kein neuer Restore- oder CI-Nachweis. In CI bestand sie am 28.11.2026.
 
-Ergänzung 16.11.2026: Ein weiterer [Plan-Restore-Prüfschritt](../RECOVERY_PLAN_LINKS_STATUS.md) für Terminbearbeitung, Zeitzonenwechsel, exklusives Mitternachtsende und erhaltene Zielverknüpfungen ist vorbereitet. Die Ausführung ist durch die lokale Docker-Installation blockiert; noch kein bestandener Restore- oder CI-Nachweis für diesen Schritt.
+Ergänzung 16.11.2026: Ein weiterer [Plan-Restore-Prüfschritt](../RECOVERY_PLAN_LINKS_STATUS.md) für Terminbearbeitung, Zeitzonenwechsel, exklusives Mitternachtsende und erhaltene Zielverknüpfungen ist vorbereitet. Die Ausführung war durch die lokale Docker-Installation blockiert. Nachtrag: In CI am 28.11.2026 bestanden, siehe Ergänzung 28.11.2026.
 
 Ergänzung 15.11.2026: Ein begrenzter [Plan-Restore-Nachweis](../RECOVERY_PLAN_LINKS_STATUS.md) ergänzt Aufgabenabschluss und Wiederöffnen per Tastatur, gespeicherte Statusansichten und erhaltene Verknüpfungen zu beiden Zielarten bei unveränderten übrigen Daten. Tatsächlicher Prüfstand im Bericht; weitere Plan-Schreibabläufe bleiben offen.
 
@@ -48,9 +50,9 @@ Ergänzung 16.10.2026: Das [Home-Testpaket für J05](../HOME_COMPREHENSION_TEST.
 
 Aktuell (12.10.2026): In-App-Benachrichtigungen nach R14 ergänzen eine eigene Hinweisliste mit vier festgelegten Auslösern, dauerhaftem Lesestatus, Quellenlinks und Duplikatschutz. Auswertung erfolgt ausdrücklich auf Klick; O05 ist für V1 konkretisiert. Umfang und Prüfstand: [NOTIFICATIONS_STATUS.md](../NOTIFICATIONS_STATUS.md). Zusammen mit R13 ist der funktionale Umfang von Phase 9 implementiert. Der verbleibende V1-Umfang steht in [V1_STATUS.md](V1_STATUS.md).
 
-Stand: 12.10.2026
+Stand: 28.11.2026. Der Abschnitt „Aktueller Stand“ wurde zuletzt am 12.10.2026 inhaltlich ergänzt; ausgenommen ist der Docker-Hinweis vom 28.11.2026. Spätere Schritte stehen in den datierten Ergänzungen oben.
 
-Quellen: [README](../../README.md), Abschnitte 9, 10 und 21, sowie [PRD](PRD.md). Diese Roadmap beschreibt die Reihenfolge und Abnahmebedingungen, keine bereits implementierten Funktionen.
+Quellen: [README](../../README.md), Abschnitte 9, 10 und 21, sowie [PRD](PRD.md). Diese Roadmap beschreibt Reihenfolge und Abnahmebedingungen. Implementierte Funktionen nennen „Aktueller Stand“ und die Ergänzungen; offene Arbeit steht in [V1_STATUS.md](V1_STATUS.md).
 
 ## Aktueller Stand
 
@@ -100,7 +102,7 @@ Quellen: [README](../../README.md), Abschnitte 9, 10 und 21, sowie [PRD](PRD.md)
 - Das lokale Projektfundament ist implementiert: Next.js-App, pnpm-Lockfile, Lint/Typecheck/Tests/Build, Formatter und GitHub-Actions-Workflow. Der Foundation-Commit liegt im vom Nutzer vorgegebenen GitHub-Repository auf `main`; der Dashboard-Task verwendet `codex/dashboard-and-ci`.
 - Die responsive Shell für Home, Money, Plan, Goals und AI mit Light/Dark Mode enthält den statischen Dashboard-Prototyp aus Phase 2. Alle dortigen Beispieldaten sind sichtbar als fiktiv gekennzeichnet. Echte persönliche Daten befinden sich im geschützten Kontobereich einschließlich der finanziellen Startübersicht.
 - `AGENTS.md` und `CLAUDE.md` wurden aus der README abgeleitet; Architektur, Datenmodell, Designgrundlage und lokale Einrichtung sind dokumentiert.
-- Die lokale Supabase-Umgebung läuft unter Docker Desktop und WSL 2. Dienstzustand, Wiederanlauf, öffentliche Verbindungskonfiguration und ausschließlich lokale Ports sind geprüft. Ein Docker-Desktop-Startfehler samt angewendetem Workaround ist dokumentiert.
+- Die lokale Supabase-Umgebung ist für Docker Desktop und WSL 2 eingerichtet. Dienstzustand, Wiederanlauf, öffentliche Verbindungskonfiguration und ausschließlich lokale Ports wurden bei der Einrichtung geprüft. Ein Docker-Desktop-Startfehler samt angewendetem Workaround ist dokumentiert. Seit dem 16.11.2026 ist die lokale Docker-Engine nicht erreichbar (Stand 28.11.2026 unverändert); Datenbanktests laufen derzeit nur in CI. Details: [LOCAL_SUPABASE.md](../LOCAL_SUPABASE.md#startblockade-und-datensicherung-am-20112026).
 - GitHub ist angebunden und Actions wurde ausgelöst; der konkrete Prüfstand steht in [DASHBOARD_STATUS.md](../DASHBOARD_STATUS.md). Supabase Cloud bleibt offen. Details zur lokalen Einrichtung stehen in [DEVELOPMENT.md](../DEVELOPMENT.md) und [LOCAL_SUPABASE.md](../LOCAL_SUPABASE.md).
 
 ## Entwicklungsphasen
