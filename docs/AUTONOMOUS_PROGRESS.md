@@ -4,7 +4,7 @@ Stand: 27.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine
 
 Übergabe an Claude: [CLAUDE_HANDOFF.md](CLAUDE_HANDOFF.md), Dokumentationsbranch `codex/claude-handoff-20261127` auf dem geprüften Code `d1a8f5e`. Enthält lokale Commits, Prüfgrenzen, nächste Schritte sowie Repository-/Log-/PR-/Docker-Datenpfade. Nur Dokumentation; bestehender Automationsauftrag unverändert.
 
-Claude-Stand seit dem 27.11.2026 (lokale Branches `claude/redesign-klarer-kompass` und `claude/security-deps-20261127`, ungepusht): [CLAUDE.md](../CLAUDE.md). Das Abhängigkeits-Sicherheitsupdate dort nicht erneut ausführen.
+Claude-Stand seit dem 27.11.2026 (Branches `claude/redesign-klarer-kompass` und `claude/security-deps-20261127`, seit dem 28.11.2026 auf GitHub, keine PRs): [CLAUDE.md](../CLAUDE.md). Das Abhängigkeits-Sicherheitsupdate dort nicht erneut ausführen.
 
 ## Aktueller begrenzter Schritt
 

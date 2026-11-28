@@ -17,7 +17,7 @@ Diese Übergabe ändert den bestehenden Automationsauftrag `lifeos-selbst-ndig-w
 - GitHub-Repository: [LucaEndrich2002/LifeIO](https://github.com/LucaEndrich2002/LifeIO).
 - Letzter veröffentlichter, hier dokumentierter Abschluss: [PR #45](https://github.com/LucaEndrich2002/LifeIO/pull/45), Kopf `0a6f121dbd52b5a82059b2334fe0335fcf45d397`. Beim letzten belegten Stand offen und prüfbereit; in dieser Übergabe wurde der Remote-Status nicht erneut abgefragt.
 - PR #45 belegt Aufgabenabschluss/Wiederöffnen nach Restore. Beide CI-Läufe [43766027271](https://github.com/LucaEndrich2002/LifeIO/actions/runs/43766027271) und [43766021704](https://github.com/LucaEndrich2002/LifeIO/actions/runs/43766021704) bestanden am genannten Kopf alle 31 Schritte einschließlich 124 Auth-Browserfällen und der zusätzlichen Restore-Fälle.
-- Die folgenden Commits sind **lokal vorhanden, noch nicht gepusht oder als neue PRs veröffentlicht**. Ein frischer GitHub-Klon enthält diese Arbeit daher nicht.
+- Die folgenden Commits waren bis zum 27.11.2026 nur lokal vorhanden. Seit dem 28.11.2026 liegen sie als Vorgeschichte der gepushten Branches `claude/redesign-klarer-kompass` und `claude/security-deps-20261127` auf GitHub (siehe [CLAUDE.md](../CLAUDE.md)); eigene Branches oder PRs gibt es dafür weiterhin nicht.
 
 | Reihenfolge | Commit               | Branch / Inhalt                                                                                                    |
 | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------ |

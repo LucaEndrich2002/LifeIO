@@ -104,9 +104,9 @@ Lokal geprüft am 27.11.2026 auf Commit `76c1c45`:
 
 Offen:
 
-- Die 124 Auth-E2E-Fälle benötigen Docker und die lokale Supabase; sie laufen nach einem Push in CI.
+- Die 124 Auth-E2E-Fälle (Docker/Supabase) bestanden am 28.11.2026 in CI auf beiden Branches, nachdem die 404-Seite ihre `main`-Landmark zurückbekommen hatte ([Lauf](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974648)).
 - Restore-Proben wurden lokal nicht ausgeführt.
-- Sichtprüfung der privaten Seiten unter `/account/*`: lokal keine Datenbank, daher nur über Auth-E2E in CI abgedeckt.
+- Sichtprüfung der privaten Seiten unter `/account/*`: lokal keine Datenbank; Auth-E2E in CI am 28.11.2026 bestanden, eine visuelle Kontrolle steht aus.
 - Die Aufnahmen der Home-Studie zeigen das alte Design: [HOME_COMPREHENSION_TEST.md](../HOME_COMPREHENSION_TEST.md).
 
 ## Pre-Delivery-Checkliste
@@ -123,4 +123,4 @@ Nach `references/pro-rules.md` des ui-ux-pro-max-Skills.
 | 375/768/1024/1440 px ohne horizontalen Überlauf | erfüllt | Playwright prüft 375 px und 1280 px (Vorschau, hell/dunkel); 768, 1024 und 1440 px am 27.11.2026 im Dev-Server auf /, /money, /plan, /goals, /ai und /auth/login ohne horizontalen Überlauf geprüft (scrollWidth ≤ clientWidth), nicht automatisiert |
 | Touch-Ziele ≥ 44 px                             | erfüllt | `min-h-11`/`min-h-14` in `app-navigation.tsx`; Prüfung im Dev-Server                                                                                                                                                                                 |
 | Safe-Area der Bottom-Navigation                 | erfüllt | Code: `.safe-bottom` = `env(safe-area-inset-bottom)` an der Bottom-Navigation; nicht auf einem Gerät geprüft                                                                                                                                         |
-| Sichtprüfung der privaten Seiten                | offen   | Lokal keine Datenbank; Auth-E2E in CI                                                                                                                                                                                                                |
+| Sichtprüfung der privaten Seiten                | offen   | Lokal keine Datenbank; Auth-E2E in CI am 28.11.2026 bestanden, Sichtprüfung offen                                                                                                                                                                    |
