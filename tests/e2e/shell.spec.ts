@@ -111,3 +111,25 @@ test("the unused image optimizer endpoint is switched off", async ({
   const response = await request.get("/_next/image");
   expect(response.status()).toBe(404);
 });
+
+test("public pages fit tablet, sidebar and wide desktop widths", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "desktop-chromium",
+    "widths are set explicitly",
+  );
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/money", "/plan", "/goals", "/ai"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+        `${path} at ${width}px`,
+      ).toBe(true);
+    }
+  }
+});
