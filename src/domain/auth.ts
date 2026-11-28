@@ -19,6 +19,13 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Bitte gib dein Passwort ein.").max(128),
 });
 export const emailFormSchema = z.object({ email: emailSchema });
+export const deleteAccountSchema = z.object({
+  password: loginSchema.shape.password,
+  confirm: z.literal(
+    "on",
+    "Bitte bestätige, dass du dein Konto löschen willst.",
+  ),
+});
 export const verificationSchema = z.object({
   email: emailSchema,
   token: z

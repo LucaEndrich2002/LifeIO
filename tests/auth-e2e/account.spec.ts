@@ -4,9 +4,11 @@ import {
   createFixture,
   fixtureCredentials,
   mailCode,
+  ownedRows,
   removeFixture,
   removeFixtureByEmail,
 } from "../supabase/fixtures";
+import { createPlanFixture } from "../supabase/plan-fixtures";
 
 test("a stale session is refreshed without losing the signed-in account", async ({
   page,
@@ -252,4 +254,54 @@ test("anonymous and forged-session requests cannot read private data", async ({
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test("users delete their account and all data after confirming their password", async ({
+  page,
+}) => {
+  const fixture = await createPlanFixture();
+  let deleted = false;
+  try {
+    await page.goto("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(fixture.password);
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await expect(page).toHaveURL("/account");
+
+    const consent = page.getByRole("checkbox", { name: /endgültig gelöscht/ });
+    const remove = page.getByRole("button", {
+      name: "Konto endgültig löschen",
+    });
+    await page.getByLabel("Aktuelles Passwort").fill(`${fixture.password}-x`);
+    await consent.check();
+    await remove.click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Dein Konto wurde nicht gelöscht.",
+    );
+    expect((await ownedRows(fixture.id)).authUser).toBe(true);
+
+    await page.getByLabel("Aktuelles Passwort").fill(fixture.password);
+    await consent.check();
+    await remove.click();
+    await expect(page).toHaveURL("/auth/login?notice=account-deleted");
+    deleted = true;
+    await expect(page.getByRole("status")).toHaveText(
+      "Dein Konto und alle deine Daten wurden gelöscht.",
+    );
+    const left = await ownedRows(fixture.id);
+    expect(left.authUser).toBe(false);
+    for (const [table, count] of Object.entries(left.counts))
+      expect(count, table).toBe(0);
+
+    await page.goto("/account");
+    await expect(page).toHaveURL("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(fixture.password);
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Anmeldung fehlgeschlagen",
+    );
+  } finally {
+    if (!deleted) await removeFixture(fixture.id);
+  }
 });

@@ -54,6 +54,39 @@ export async function createFixture() {
   return { ...credentials, id: data.user.id, client };
 }
 
+const ownedTables = [
+  "ai_request_limits",
+  "budgets",
+  "calendar_events",
+  "entity_links",
+  "expenses",
+  "goal_contributions",
+  "goal_milestones",
+  "goal_rates",
+  "goals",
+  "incomes",
+  "notifications",
+  "onboarding",
+  "profiles",
+  "tasks",
+  "weekly_reviews",
+] as const;
+
+// Deletion checks need a view past RLS: what is left of a synthetic account.
+export async function ownedRows(userId: string) {
+  const counts: Record<string, number | null> = {};
+  for (const table of ownedTables) {
+    const { count, error } = await admin
+      .from(table)
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", userId);
+    if (error) throw new Error(`Could not count ${table}.`);
+    counts[table] = count;
+  }
+  const { data } = await admin.auth.admin.getUserById(userId);
+  return { counts, authUser: Boolean(data.user) };
+}
+
 export async function removeFixture(id: string) {
   const { error } = await admin.auth.admin.deleteUser(id);
   if (error) throw new Error("Could not remove a local auth fixture.");

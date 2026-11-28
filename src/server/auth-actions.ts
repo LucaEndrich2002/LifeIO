@@ -4,6 +4,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
+  deleteAccountSchema,
   emailFormSchema,
   loginSchema,
   newPasswordSchema,
@@ -151,4 +152,36 @@ export async function signOut(): Promise<FormState> {
       message: "Abmelden ist gerade nicht möglich. Bitte versuche es erneut.",
     };
   redirect("/auth/login");
+}
+
+export async function deleteAccount(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const input = deleteAccountSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalid(input.error);
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.email) redirect("/auth/login");
+  // Re-authenticate: a session cookie alone must not be able to erase the account.
+  const login = await supabase.auth.signInWithPassword({
+    email: data.user.email,
+    password: input.data.password,
+  });
+  if (login.error || login.data.user?.id !== data.user.id)
+    return {
+      status: "error",
+      message: "Das Passwort stimmt nicht. Dein Konto wurde nicht gelöscht.",
+      errors: { password: "Bitte gib dein aktuelles Passwort ein." },
+    };
+  const { error } = await supabase.rpc("delete_own_account");
+  if (error)
+    return {
+      status: "error",
+      message:
+        "Dein Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut.",
+    };
+  // The account no longer exists; this only clears the local session cookies.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/auth/login?notice=account-deleted");
 }

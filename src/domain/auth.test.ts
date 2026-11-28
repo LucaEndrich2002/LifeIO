@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, signupSchema, verificationSchema } from "@/domain/auth";
+import {
+  deleteAccountSchema,
+  loginSchema,
+  signupSchema,
+  verificationSchema,
+} from "@/domain/auth";
 
 describe("account input validation", () => {
   it("normalizes email addresses without changing passwords", () => {
@@ -41,5 +46,16 @@ describe("account input validation", () => {
         token: "012345",
       }).token,
     ).toBe("012345");
+  });
+  it("deletes an account only with the current password and explicit consent", () => {
+    expect(
+      deleteAccountSchema.safeParse({ password: "old", confirm: "on" }).success,
+    ).toBe(true);
+    expect(deleteAccountSchema.safeParse({ password: "old" }).success).toBe(
+      false,
+    );
+    expect(
+      deleteAccountSchema.safeParse({ password: "", confirm: "on" }).success,
+    ).toBe(false);
   });
 });
