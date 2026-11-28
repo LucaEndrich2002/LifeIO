@@ -84,14 +84,10 @@ export async function confirmEmail(
   const update = await supabase.auth.updateUser({
     password: input.data.password,
   });
-  if (update.error && update.error.code !== "same_password") {
-    await supabase.auth.signOut({ scope: "local" });
-    return {
-      status: "error",
-      message:
-        "Deine E-Mail-Adresse ist bestätigt, aber das Passwort konnte nicht gesetzt werden. Lege über „Passwort vergessen?“ ein neues fest.",
-    };
-  }
+  // If that fails, keep the fresh session and have the owner set a password
+  // now; signing out would leave the earlier password in place.
+  if (update.error && update.error.code !== "same_password")
+    redirect("/account/password");
   redirect("/account");
 }
 
@@ -179,24 +175,26 @@ export async function deleteAccount(
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user?.email) redirect("/auth/login");
-  // Re-authenticate: a session cookie alone must not be able to erase the account.
+  // Re-authenticate: a copied session token alone must not erase the account.
   const login = await supabase.auth.signInWithPassword({
     email: data.user.email,
     password: input.data.password,
   });
-  if (login.error || login.data.user?.id !== data.user.id)
+  const unavailable: FormState = {
+    status: "error",
+    message:
+      "Dein Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut.",
+  };
+  if (login.error?.code === "invalid_credentials")
     return {
       status: "error",
       message: "Das Passwort stimmt nicht. Dein Konto wurde nicht gelöscht.",
       errors: { password: "Bitte gib dein aktuelles Passwort ein." },
     };
+  if (login.error || login.data.user?.id !== data.user.id) return unavailable;
+  // The database function also requires this fresh password sign-in.
   const { error } = await supabase.rpc("delete_own_account");
-  if (error)
-    return {
-      status: "error",
-      message:
-        "Dein Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut.",
-    };
+  if (error) return unavailable;
   // The account no longer exists; this only clears the local session cookies.
   await supabase.auth.signOut({ scope: "local" });
   redirect("/auth/login?notice=account-deleted");

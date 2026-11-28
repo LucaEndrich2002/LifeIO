@@ -67,7 +67,7 @@ export function AuthForm({
             field.name !== "password" || mode === "login"
               ? undefined
               : mode === "confirm"
-                ? "Das Passwort, das du bei der Registrierung gewählt hast."
+                ? "Das Passwort aus deiner Registrierung. Damit meldest du dich künftig an."
                 : "12 bis 128 Zeichen. Ein Passwortmanager hilft dir dabei."
           }
           helpId="password-help"

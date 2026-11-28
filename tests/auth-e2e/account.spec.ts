@@ -263,7 +263,6 @@ test("users delete their account and all data after confirming their password", 
   page,
 }) => {
   const fixture = await createPlanFixture();
-  let deleted = false;
   try {
     await page.goto("/auth/login");
     await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
@@ -287,7 +286,6 @@ test("users delete their account and all data after confirming their password", 
     await consent.check();
     await remove.click();
     await expect(page).toHaveURL("/auth/login?notice=account-deleted");
-    deleted = true;
     await expect(page.getByRole("status")).toHaveText(
       "Dein Konto und alle deine Daten wurden gelöscht.",
     );
@@ -305,7 +303,7 @@ test("users delete their account and all data after confirming their password", 
       "Anmeldung fehlgeschlagen",
     );
   } finally {
-    if (!deleted) await removeFixture(fixture.id);
+    if ((await ownedRows(fixture.id)).authUser) await removeFixture(fixture.id);
   }
 });
 
@@ -338,7 +336,8 @@ test("a pre-registration of someone else's address does not keep access", async 
     await page.getByLabel("Passwort", { exact: true }).fill(victim.password);
     await page
       .getByLabel("Bestätigungscode")
-      .fill(await mailCode(victim.email, "Bestätige dein LifeOS-Konto"));
+      // The second sign-up's mail; its code replaced the first one.
+      .fill(await mailCode(victim.email, "Bestätige dein LifeOS-Konto", 2));
     await page
       .getByRole("button", { name: "E-Mail bestätigen", exact: true })
       .click();

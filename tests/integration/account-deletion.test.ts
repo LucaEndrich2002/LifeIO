@@ -1,11 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ownedRows, publicClient, removeFixture } from "../supabase/fixtures";
+import {
+  mailCode,
+  ownedRows,
+  publicClient,
+  removeFixture,
+} from "../supabase/fixtures";
 import { createPlanFixture } from "../supabase/plan-fixtures";
 import { createTask } from "../supabase/task-fixtures";
 
 let a: Awaited<ReturnType<typeof createPlanFixture>>;
 let b: Awaited<ReturnType<typeof createPlanFixture>>;
-let aDeleted = false;
 
 beforeAll(async () => {
   a = await createPlanFixture();
@@ -14,8 +18,9 @@ beforeAll(async () => {
   await createTask(b, "Bleibt erhalten", "2026-09-15");
 });
 afterAll(async () => {
-  if (a && !aDeleted) await removeFixture(a.id);
-  if (b) await removeFixture(b.id);
+  for (const fixture of [a, b])
+    if (fixture && (await ownedRows(fixture.id)).authUser)
+      await removeFixture(fixture.id);
 });
 
 describe("delete_own_account", () => {
@@ -23,6 +28,22 @@ describe("delete_own_account", () => {
     const { error } = await publicClient().rpc("delete_own_account");
     expect(error).not.toBeNull();
     expect((await ownedRows(a.id)).authUser).toBe(true);
+  });
+
+  it("refuses a session that did not just sign in with the password", async () => {
+    const { error: requested } =
+      await publicClient().auth.resetPasswordForEmail(b.email);
+    expect(requested).toBeNull();
+    const recovery = publicClient();
+    const { error: verified } = await recovery.auth.verifyOtp({
+      email: b.email,
+      token: await mailCode(b.email, "Dein Code für ein neues LifeOS-Passwort"),
+      type: "recovery",
+    });
+    expect(verified).toBeNull();
+    const { error } = await recovery.rpc("delete_own_account");
+    expect(error?.code).toBe("42501");
+    expect((await ownedRows(b.id)).authUser).toBe(true);
   });
 
   it("removes the caller's auth user and every owned row, nothing else", async () => {
@@ -33,7 +54,6 @@ describe("delete_own_account", () => {
 
     const { error } = await a.client.rpc("delete_own_account");
     expect(error).toBeNull();
-    aDeleted = true;
 
     const after = await ownedRows(a.id);
     expect(after.authUser).toBe(false);

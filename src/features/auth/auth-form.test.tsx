@@ -17,7 +17,7 @@ describe("AuthForm", () => {
     expect(password).toBeRequired();
     expect(password).toHaveAttribute("autocomplete", "current-password");
     expect(password).toHaveAccessibleDescription(
-      "Das Passwort, das du bei der Registrierung gewählt hast.",
+      "Das Passwort aus deiner Registrierung. Damit meldest du dich künftig an.",
     );
   });
 });

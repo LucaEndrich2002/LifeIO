@@ -174,6 +174,8 @@ export async function removeFixtureByEmail(email: string) {
 export async function mailCode(
   email: string,
   subject: string,
+  // Wait until this many matching mails arrived and read the newest one.
+  count = 1,
 ): Promise<string> {
   for (let attempt = 0; attempt < 30; attempt++) {
     const response = await fetch(
@@ -181,9 +183,12 @@ export async function mailCode(
     );
     if (!response.ok) throw new Error("Local test inbox unavailable.");
     const result = (await response.json()) as {
-      messages: { ID: string; Subject: string }[];
+      messages: { ID: string; Subject: string; Created: string }[];
     };
-    const message = result.messages.find((item) => item.Subject === subject);
+    const matches = result.messages
+      .filter((item) => item.Subject === subject)
+      .sort((a, b) => Date.parse(b.Created) - Date.parse(a.Created));
+    const message = matches.length >= count ? matches[0] : undefined;
     if (message) {
       const content = (await fetch(
         `${mailUrl}/api/v1/message/${message.ID}`,
