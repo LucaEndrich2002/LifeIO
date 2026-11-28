@@ -171,6 +171,16 @@ test("password recovery requires a valid one-time code", async ({ page }) => {
     await page.getByLabel("Neues Passwort").fill(newPassword);
     await page.getByRole("button", { name: "Passwort speichern" }).click();
     await expect(page).toHaveURL("/account?notice=password-updated");
+    await expect(page.getByRole("status")).toHaveText(
+      "Dein Passwort wurde geändert.",
+    );
+    // Saving the profile replaces the notice: one status line per page.
+    await page.getByLabel("Anzeigename").fill("Pat Beispiel");
+    await page.getByRole("button", { name: "Profil speichern" }).click();
+    await expect(page).toHaveURL("/account");
+    await expect(page.getByRole("status")).toHaveText(
+      "Dein Profil wurde gespeichert.",
+    );
     await page.getByRole("button", { name: "Abmelden", exact: true }).click();
     await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
     await page.getByLabel("Passwort", { exact: true }).fill(fixture.password);

@@ -48,6 +48,7 @@ export async function ProfileScreen({
               profile ?? { display_name: "", time_zone: "Europe/Berlin" }
             }
             timeZones={supportedTimeZones}
+            clearNotice={passwordUpdated}
           />
         </CardContent>
       </Card>
