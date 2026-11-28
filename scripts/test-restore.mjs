@@ -28,7 +28,7 @@ await withIsolatedDatabase(
     const before = snapshot(source);
     check(
       before.catalog.relations.length === 15 &&
-        before.catalog.functions.length === 28,
+        before.catalog.functions.length === 29,
       "Review the application inventory before extending this rehearsal",
     );
     check(
