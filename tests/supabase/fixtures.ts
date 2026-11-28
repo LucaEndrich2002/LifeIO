@@ -72,19 +72,52 @@ const ownedTables = [
   "weekly_reviews",
 ] as const;
 
+const fixtureId =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Deletion checks need a view past RLS: what is left of a synthetic account.
+// Like the completion setup below, this reads through local psql; the service
+// key stays limited to Auth admin calls.
 export async function ownedRows(userId: string) {
-  const counts: Record<string, number | null> = {};
-  for (const table of ownedTables) {
-    const { count, error } = await admin
-      .from(table)
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", userId);
-    if (error) throw new Error(`Could not count ${table}.`);
-    counts[table] = count;
-  }
-  const { data } = await admin.auth.admin.getUserById(userId);
-  return { counts, authUser: Boolean(data.user) };
+  if (!fixtureId.test(userId) || !isLocalDockerEndpoint(readDockerEndpoint()))
+    throw new Error("Refusing non-fixture row count.");
+  const counts = ownedTables
+    .map(
+      (table) =>
+        `'${table}', (select count(*) from public.${table} where user_id = '${userId}'::uuid)`,
+    )
+    .join(", ");
+  const result = spawnSync(
+    dockerCommand,
+    [
+      "exec",
+      "-i",
+      "supabase_db_lifeos",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "--no-psqlrc",
+      "-qAt",
+    ],
+    {
+      input: `select json_build_object(
+        'authUser', exists (select 1 from auth.users where id = '${userId}'::uuid),
+        'counts', json_build_object(${counts}));`,
+      encoding: "utf8",
+      windowsHide: true,
+      timeout: 15000,
+    },
+  );
+  if (result.error || result.status !== 0)
+    throw new Error("Could not count fixture rows.");
+  return JSON.parse(result.stdout) as {
+    authUser: boolean;
+    counts: Record<string, number>;
+  };
 }
 
 export async function removeFixture(id: string) {
@@ -100,11 +133,9 @@ export async function setFixtureCompletionTime(
   id: string,
   timestamp: string,
 ) {
-  const uuid =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (
-    !uuid.test(userId) ||
-    !uuid.test(id) ||
+    !fixtureId.test(userId) ||
+    !fixtureId.test(id) ||
     !["tasks", "goal_milestones"].includes(table) ||
     !Number.isFinite(Date.parse(timestamp)) ||
     !isLocalDockerEndpoint(readDockerEndpoint())
