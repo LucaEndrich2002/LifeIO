@@ -45,6 +45,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Include RSC/prefetch requests and 404s; only framework assets bypass CSP.
-  matcher: ["/((?!_next/static/|_next/image(?:/|$)).*)"],
+  // Include RSC/prefetch requests and 404s (also the disabled /_next/image);
+  // only static framework assets bypass CSP.
+  matcher: ["/((?!_next/static/).*)"],
 };

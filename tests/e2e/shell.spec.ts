@@ -110,6 +110,10 @@ test("the unused image optimizer endpoint is switched off", async ({
   // next/image is not used; without `images.unoptimized` this answers 400.
   const response = await request.get("/_next/image");
   expect(response.status()).toBe(404);
+  // Like every other 404, it goes through the proxy and gets the CSP.
+  expect(response.headers()["content-security-policy"]).toContain(
+    "default-src 'self'",
+  );
 });
 
 test("public pages fit tablet, sidebar and wide desktop widths", async ({
