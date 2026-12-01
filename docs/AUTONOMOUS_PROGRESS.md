@@ -1,5 +1,7 @@
 # LifeOS – Autonomer Fortsetzungsstand
 
+Nachtrag 01.12.2026: Die Codex-Automation ist auf Wunsch des Nutzers entfernt; diese Datei wird nicht mehr fortgeschrieben. Aktueller Stand: [CLAUDE.md](../CLAUDE.md).
+
 Stand: 27.11.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
 
 Übergabe an Claude: [CLAUDE_HANDOFF.md](CLAUDE_HANDOFF.md), Dokumentationsbranch `codex/claude-handoff-20261127` auf dem geprüften Code `d1a8f5e`. Enthält lokale Commits, Prüfgrenzen, nächste Schritte sowie Repository-/Log-/PR-/Docker-Datenpfade. Nur Dokumentation; bestehender Automationsauftrag unverändert.

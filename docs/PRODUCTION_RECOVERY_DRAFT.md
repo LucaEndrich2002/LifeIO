@@ -13,7 +13,7 @@ Kennzeichnung:
 | Bereich       | Stand 28.11.2026                                                                                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Weder Projekt noch Deployment eingerichtet. **[Konto]**              |
-| Codebasis     | `main` enthält nur den Initial-Commit. Der Arbeitsstand liegt in gestapelten Branches, PRs #1–#45 sind offen. Ein produktiver Deploy setzt die Integration voraus. **[Entscheidung]** |
+| Codebasis     | `main` enthält nur den Initial-Commit. Der Arbeitsstand liegt in gestapelten Branches, PRs #1–#49 sind offen. Ein produktiver Deploy setzt die Integration voraus. **[Entscheidung]** |
 | Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Ihre Datenbanktests und die Restore-Proben bestanden am 28.11.2026 in CI.                              |
 | Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                   |
 | Nicht erprobt | Deploy, App-Rückfall, Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung; Auth-Konfiguration eines Cloud-Projekts.    |
