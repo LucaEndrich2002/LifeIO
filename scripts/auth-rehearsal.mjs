@@ -50,6 +50,26 @@ export async function waitForAuth(services) {
   check(ready, "Auth test services did not become healthy");
 }
 
+export async function waitForDataApi(services) {
+  let ready = false;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const response = await request(
+        services.restOrigin,
+        "/profiles?select=user_id",
+      );
+      if (response.status === 401 && response.data.code === "42501") {
+        ready = true;
+        break;
+      }
+    } catch {
+      /* Readiness only; raw service errors are withheld. */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  check(ready, "Data API did not become ready with anonymous access denied");
+}
+
 export async function prepareAuthSource({
   sql,
   source,
