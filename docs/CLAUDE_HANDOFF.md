@@ -85,7 +85,7 @@ Die Browser-/Computer-Use-Prüfung vom 24.11. scheiterte bereits bei der Initial
 4. Erst bei tatsächlichen Ergebnissen den Nachweis aktualisieren. Die lokalen Inkremente sind seit dem 01.12.2026 als [PR #46](https://github.com/LucaEndrich2002/LifeIO/pull/46) veröffentlicht, darauf gestapelt #47–#49 (CI-Nachweise in [CLAUDE.md](../CLAUDE.md)). Fehlgeschlagene/nicht ausgeführte Browserfälle ausdrücklich so belassen, bis sie bestanden sind.
 5. Danach den nächsten begrenzten V1-Sicherheits-/Betriebsschritt wählen. Technisch unabhängige Arbeiten sind auch vorher zulässig; keine späteren Produktphasen beginnen.
 
-Weitere offene V1-Nachweise: Aufgabenbearbeitung/Löschung und weitere Money-/Plan-/Goals-/Home-Abläufe nach Restore, Schlüsselrotation und abgelaufene Tokens, externe Sicherung und ausführbare Löschabläufe. Home-Abnahme mit fünf Personen, Cloudregion, Aufbewahrung, Hosting/Kosten, Hauptbranch-Integration und Beta erfordern Entscheidungen bzw. reale Durchführung: [V1_STATUS.md](product/V1_STATUS.md).
+Weitere offene V1-Nachweise: Aufgabenbearbeitung/Löschung und weitere Money-/Plan-/Goals-/Home-Abläufe nach Restore, der CI-Lauf der Sitzungsnachweise (abgelaufene Tokens, Refresh-Wiederverwendung, harter Schlüsselwechsel; seit 01.12.2026 geschrieben, [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md)), Schlüsselwechsel in Supabase Cloud, externe Sicherung und ausführbare Löschabläufe. Home-Abnahme mit fünf Personen, Cloudregion, Aufbewahrung, Hosting/Kosten, Hauptbranch-Integration und Beta erfordern Entscheidungen bzw. reale Durchführung: [V1_STATUS.md](product/V1_STATUS.md).
 
 ## Speicherorte
 

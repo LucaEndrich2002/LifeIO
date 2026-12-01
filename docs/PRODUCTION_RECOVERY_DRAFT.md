@@ -99,11 +99,27 @@ Die Daten eines einzelnen Kontos gezielt zurückzuholen, ist weder vorgesehen no
 ## Auth nach einem Restore
 
 - **Passwörter und Bestätigungsstatus** liegen im `auth`-Schema und kommen mit zurück. Lokal belegt: Anmeldung mit den ursprünglichen Zugangsdaten nach Restore in einen unabhängigen Cluster, auch im Browser ([AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):76, [RECOVERY_BROWSER_STATUS.md](RECOVERY_BROWSER_STATUS.md)).
-- **Sitzungen und Refresh-Tokens** vom Sicherungszeitpunkt kommen ebenfalls zurück. Ob Refresh-Tokens aus einer alten Sicherung danach nutzbar sind, ist nicht geprüft ([RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):20). Ob nach einem Restore alle Sitzungen beendet werden, ist zu entscheiden. Einen erprobten Weg dafür gibt es nicht; auch Schlüsselrotation ist nicht geprüft. **[Entscheidung]**
+- **Sitzungen und Refresh-Tokens** vom Sicherungszeitpunkt kommen ebenfalls zurück. Ob Refresh-Tokens aus einer alten Sicherung danach nutzbar sind, ist nicht geprüft ([RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):20). Ob nach einem Restore alle Sitzungen beendet werden, ist zu entscheiden. Einen erprobten Weg dafür gibt es nicht. Ein Schlüsselwechsel beendet keine Sitzungen (Abschnitt „Signierschlüssel wechseln“). **[Entscheidung]**
 - **Signierschlüssel** gehören zur Projektkonfiguration, nicht zum Dump. Im selben Projekt bleiben sie erhalten **[Anbieter prüfen]**. Bereits ausgegebene Zugriffstokens können dann bis zu ihrem Ablauf gültig bleiben, lokal 3600 Sekunden (`supabase/config.toml:40`, [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):22). In einem neuen Projekt gilt ein anderer Schlüssel. Lokal belegt: Zugriffstokens der Quelle scheitern dann an Auth und Data API ([AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):76). Ob alte Refresh-Tokens dort noch funktionieren, ist ungeprüft.
 - **Globale Rollen** sind nicht Teil der logischen Sicherung. In Supabase Cloud verwaltet der Anbieter die Standardrollen. Eigene Rollen behandelt die Supabase-Anleitung getrennt ([AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):38). **[Anbieter prüfen]** Das ausdrücklich so festhalten oder einen eigenen Weg erproben. **[Entscheidung]**
 - **Auth-Konfiguration** liegt nicht in der Datenbank; `supabase/config.toml` gilt nur lokal (`:1`). Bei einem neuen Projekt neu setzen und prüfen: Site-URL und Redirect-URLs (`:38–39`, lokal nur `127.0.0.1`), Refresh-Rotation und Reuse-Intervall (`:41–42`), Passwortlänge 12 (`:45`), E-Mail-Bestätigung (`:50`), sichere Passwortänderung (`:51`), OTP-Länge und -Gültigkeit (`:53–54`), deutsche Mailvorlagen (`:60–66`) und produktiver SMTP-Versand. **[Konto]** Aus Sicherheitsgründen, nicht nur wegen der Sprache: Die Vorlagen „Confirm signup“, „Reset password“ und „Magic link“ enthalten nur den Code `{{ .Token }}` und keinen Link `{{ .ConfirmationURL }}`. Ein Klick auf diesen Link bestätigt ein Konto ohne Schritt in der App; ein Passwort aus einer fremden Vorab-Registrierung bliebe dann gültig ([SECURITY_REVIEW_STATUS.md](SECURITY_REVIEW_STATUS.md), B1).
 - **Kontolöschungen nach dem Sicherungszeitpunkt** werden rückgängig gemacht: Das Konto und alle Daten, die `delete_own_account` per Kaskade entfernt hatte (`supabase/migrations/20261128090000_account_deletion.sql`), sind wieder da. LifeOS führt kein Löschprotokoll. Ansatz, nicht erprobt: Vor dem Restore die Konto-IDs der laufenden Datenbank sichern, nur IDs, keine Inhalte. Nach dem Restore die Konten löschen, deren IDs in dieser Liste fehlen. Ohne lesbare laufende Datenbank geht das nicht. Gehört zum Aufbewahrungs- und Löschkonzept, ebenso die Frage, wie lange Sicherungen gelöschte Konten enthalten dürfen ([V1_STATUS.md](product/V1_STATUS.md), Zeile „Datenschutz und Löschung“). **[Entscheidung]**
+
+## Signierschlüssel wechseln
+
+Festgelegt am 01.12.2026; in Supabase Cloud nicht erprobt. **[Konto]**
+
+Ein Schlüsselwechsel beendet keine Sitzung. Er macht nur Zugriffstokens ungültig, die mit dem entfernten Schlüssel signiert sind. Refresh-Tokens sind Datenbankzeilen ohne Signatur; mit ihnen holt sich jede Sitzung ein neues Zugriffstoken. Für einen harten HS256-Wechsel prüft das `pnpm test:auth:restore`; geschrieben, CI ausstehend ([RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md), Nachtrag 01.12.2026).
+
+Im Cloud-Projekt als Signierschlüssel ECC P-256 (ES256) verwenden, wie die lokale Supabase CLI. Weitere Werte zum Bestätigen: [SECURITY_REVIEW_STATUS.md](SECURITY_REVIEW_STATUS.md), Abschnitt „Sitzungen, Tokenablauf und Signierschlüssel“.
+
+- **Geplanter Wechsel:**
+  1. Neuen Schlüssel als Standby anlegen.
+  2. Rotieren: Der neue Schlüssel signiert, der alte prüft weiter.
+  3. Mindestens `jwt_expiry` plus 20 Minuten warten, also mindestens 80 Minuten. Bis dahin sind alle mit dem alten Schlüssel signierten Zugriffstokens abgelaufen, und die JWKS-Caches (Supabase-Edge und zehn Minuten in `@supabase/auth-js` im Proxy) kennen den neuen Schlüssel.
+  4. Den alten Schlüssel widerrufen.
+- **Verdacht auf ein Schlüsselleck:** den alten Schlüssel sofort widerrufen, ohne Wartezeit. Angemeldete Nutzer erhalten über ihre weiter gültigen Refresh-Tokens neue Zugriffstokens. Bis die Caches den Widerruf kennen, prüft der Proxy alte Tokens noch als gültig; die Autorisierung der App läuft über `getUser()` bei Auth und ist davon nicht betroffen.
+- **Verdacht auf gestohlene Sitzungen:** Ein Schlüsselwechsel hilft nicht, weil Refresh-Tokens ihn überstehen. Die betroffenen Sitzungen ausdrücklich beenden (Weg: Entscheidung „Sitzungen nach Restore beenden“ unten). Kopierte Zugriffstokens lesen an der Data API danach noch bis zu ihrem Ablauf, höchstens `jwt_expiry`.
 
 ## Reihenfolge im Störfall
 
@@ -128,16 +144,16 @@ Die Daten eines einzelnen Kontos gezielt zurückzuholen, ist weder vorgesehen no
 
 Der Commit, der deployt oder zurückgeholt wird, braucht einen grünen vollständigen Lauf von `.github/workflows/ci.yml`. Für Wiederanlauf und Rückfall relevant:
 
-| Befehl                                            | ci.yml | Prüft                                                                     |
-| ------------------------------------------------- | ------ | ------------------------------------------------------------------------- |
-| `pnpm test:integration`                           | :46    | RLS, Rechte, Eigentümergrenzen, Funktionskatalog                          |
-| `pnpm test:restore`                               | :47–50 | Logische Sicherung und Restore aller Anwendungstabellen samt Rechten      |
-| `pnpm test:migrations`                            | :51–52 | Upgrade mit drei fiktiven Altkonten                                       |
-| `pnpm test:migrations:cli`                        | :53–54 | Supabase-CLI-Ablauf mit kontrolliertem Fehler und erneutem Lauf           |
-| `pnpm test:auth:source`, `pnpm test:auth:restore` | :55–63 | Auth-Restore in einen unabhängigen Cluster, Data API, Neustart, Sitzungen |
-| `pnpm test:recovery:browser`                      | :64–67 | Anmeldung, Profil und Abmeldung im Browser am Restore-Ziel                |
-| `pnpm test:recovery:money`                        | :68–69 | Money-, Budget-, Link-, Aufgaben- und Terminabläufe am Restore-Ziel       |
-| `pnpm test:auth`                                  | :70    | Private Browserabläufe der regulären Testumgebung                         |
+| Befehl                                            | ci.yml | Prüft                                                                                       |
+| ------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
+| `pnpm test:integration`                           | :46    | RLS, Rechte, Eigentümergrenzen, Funktionskatalog                                            |
+| `pnpm test:restore`                               | :47–50 | Logische Sicherung und Restore aller Anwendungstabellen samt Rechten                        |
+| `pnpm test:migrations`                            | :51–52 | Upgrade mit drei fiktiven Altkonten                                                         |
+| `pnpm test:migrations:cli`                        | :53–54 | Supabase-CLI-Ablauf mit kontrolliertem Fehler und erneutem Lauf                             |
+| `pnpm test:auth:source`, `pnpm test:auth:restore` | :55–63 | Auth-Restore in einen unabhängigen Cluster, Data API, Neustart, Sitzungen, Schlüsselwechsel |
+| `pnpm test:recovery:browser`                      | :64–67 | Anmeldung, Profil und Abmeldung im Browser am Restore-Ziel                                  |
+| `pnpm test:recovery:money`                        | :68–69 | Money-, Budget-, Link-, Aufgaben- und Terminabläufe am Restore-Ziel                         |
+| `pnpm test:auth`                                  | :70    | Private Browserabläufe der regulären Testumgebung                                           |
 
 Die Restore-, Migrations- und Auth-Restore-Proben laufen gegen eigene, kurzlebige Container. `pnpm test:integration` und `pnpm test:auth` laufen gegen den lokalen Supabase-Stack, in CI frisch gestartet (`.github/workflows/ci.yml:44–45`). Alle nehmen nur Loopback-Ziele an und lassen sich nicht auf Produktion richten (z. B. `tests/supabase/fixtures.ts:18–19`, `playwright.auth.config.ts:17`). Sie belegen das Verfahren mit fiktiven Daten, nicht den Zustand einer Produktionsdatenbank. Lokal fehlt derzeit Docker; die Datenbankproben laufen nur in CI. Für diesen Branch bestanden sie am 28.11.2026 in CI ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)).
 
@@ -154,20 +170,21 @@ Kein automatisierter Test zielt auf eine Produktions-URL, und es gibt keinen Hea
 
 ## Offene Entscheidungen und Voraussetzungen
 
-| Punkt                                                                 | Art                            | Quelle                                                                                                                 |
-| --------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Hosting-Konten, Region und Tarif für Vercel und Supabase Cloud        | **[Konto]** **[Entscheidung]** | [V1_STATUS.md](product/V1_STATUS.md), Zeilen „Hosting“ und „Datenschutz und Löschung“                                  |
-| Verlustfenster (RPO) und Wiederanlaufzeit (RTO)                       | **[Entscheidung]**             | [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):52                                                                |
-| Sicherungsintervall, PITR ja oder nein                                | **[Entscheidung]**             | ebd.                                                                                                                   |
-| Aufbewahrungsdauer der Sicherungen, auch für gelöschte Konten         | **[Entscheidung]**             | [V1_STATUS.md](product/V1_STATUS.md), Zeile „Datenschutz und Löschung“                                                 |
-| Eigene externe Sicherung: ob, wo, mit welcher Verschlüsselung         | **[Entscheidung]** **[Konto]** | [AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):40, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):52 |
-| Anwendungsweg für Migrationen in Produktion                           | **[Entscheidung]**             | `.github/workflows/ci.yml:8–9`                                                                                         |
-| Produktionsbranch und Rückfallweg (Anbieter-Rückfall oder Revert)     | **[Entscheidung]**             | –                                                                                                                      |
-| Wartungsmodus bzw. Schreibstopp                                       | **[Entscheidung]**             | –                                                                                                                      |
-| Sitzungen nach Restore beenden; Schlüsselrotation                     | **[Entscheidung]**, ungeprüft  | [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):20                                                            |
-| Globale Rollen an den Anbieter delegieren                             | **[Entscheidung]**             | [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):48                                                                |
-| Prüfkonto in Produktion                                               | **[Entscheidung]**             | –                                                                                                                      |
-| Zuständigkeit, Erreichbarkeit, Nutzerinformation, Meldeweg Datenpanne | **[Entscheidung]**             | [V1_STATUS.md](product/V1_STATUS.md), Zeile „Betrieb“                                                                  |
+| Punkt                                                                 | Art                                               | Quelle                                                                                                                 |
+| --------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Hosting-Konten, Region und Tarif für Vercel und Supabase Cloud        | **[Konto]** **[Entscheidung]**                    | [V1_STATUS.md](product/V1_STATUS.md), Zeilen „Hosting“ und „Datenschutz und Löschung“                                  |
+| Verlustfenster (RPO) und Wiederanlaufzeit (RTO)                       | **[Entscheidung]**                                | [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):52                                                                |
+| Sicherungsintervall, PITR ja oder nein                                | **[Entscheidung]**                                | ebd.                                                                                                                   |
+| Aufbewahrungsdauer der Sicherungen, auch für gelöschte Konten         | **[Entscheidung]**                                | [V1_STATUS.md](product/V1_STATUS.md), Zeile „Datenschutz und Löschung“                                                 |
+| Eigene externe Sicherung: ob, wo, mit welcher Verschlüsselung         | **[Entscheidung]** **[Konto]**                    | [AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):40, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):52 |
+| Anwendungsweg für Migrationen in Produktion                           | **[Entscheidung]**                                | `.github/workflows/ci.yml:8–9`                                                                                         |
+| Produktionsbranch und Rückfallweg (Anbieter-Rückfall oder Revert)     | **[Entscheidung]**                                | –                                                                                                                      |
+| Wartungsmodus bzw. Schreibstopp                                       | **[Entscheidung]**                                | –                                                                                                                      |
+| Sitzungen nach Restore beenden                                        | **[Entscheidung]**, ungeprüft                     | [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):20                                                            |
+| Schlüsselwechsel in Supabase Cloud                                    | Ablauf festgelegt, in Cloud ungeprüft **[Konto]** | Abschnitt „Signierschlüssel wechseln“                                                                                  |
+| Globale Rollen an den Anbieter delegieren                             | **[Entscheidung]**                                | [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):48                                                                |
+| Prüfkonto in Produktion                                               | **[Entscheidung]**                                | –                                                                                                                      |
+| Zuständigkeit, Erreichbarkeit, Nutzerinformation, Meldeweg Datenpanne | **[Entscheidung]**                                | [V1_STATUS.md](product/V1_STATUS.md), Zeile „Betrieb“                                                                  |
 
 ## Nächste Erprobung
 
