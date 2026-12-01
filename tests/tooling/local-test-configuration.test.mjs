@@ -15,11 +15,13 @@ import { fileURLToPath } from "node:url";
 import { parseLocalTestConfiguration } from "../../scripts/local-test-configuration.mjs";
 
 const canary = "fictional-secret-must-not-escape";
+const jwtCanary = "fictional-jwt-secret-must-not-escape";
 const legacy = {
   API_URL: "http://127.0.0.1:54321",
   ANON_KEY: "fictional-anon-key",
   SERVICE_ROLE_KEY: canary,
   INBUCKET_URL: "http://localhost:54324",
+  JWT_SECRET: jwtCanary,
   DB_PASSWORD: "unused-fictional-database-password",
 };
 const expected = {
@@ -27,6 +29,7 @@ const expected = {
   key: legacy.ANON_KEY,
   serviceKey: canary,
   mailUrl: legacy.INBUCKET_URL,
+  jwtSecret: jwtCanary,
 };
 const safeMessage =
   "Invalid local Supabase test configuration. Values and CLI output withheld.";
@@ -110,6 +113,11 @@ for (const [label, value] of [
     "non-whitespace control character in key",
     JSON.stringify({ ...legacy, SECRET_KEY: `${canary}\u001b` }),
   ],
+  ["missing JWT secret", JSON.stringify({ ...legacy, JWT_SECRET: undefined })],
+  [
+    "control character in JWT secret",
+    JSON.stringify({ ...legacy, JWT_SECRET: `${canary}\n` }),
+  ],
 ]) {
   test(`rejects ${label} without retaining input in the error`, () => {
     assert.throws(
@@ -143,7 +151,7 @@ test("the real test runner fails closed without leaking subprocess output or sta
     );
     writeFileSync(
       runner,
-      "console.log(JSON.stringify({started:true,providerDisabled:process.env.OPENAI_API_KEY === '' && process.env.OPENAI_MODEL === '',hasFixtureKey:process.env.LIFEOS_TEST_SERVICE_KEY === 'fictional-secret-must-not-escape'}));",
+      "console.log(JSON.stringify({started:true,providerDisabled:process.env.OPENAI_API_KEY === '' && process.env.OPENAI_MODEL === '',hasFixtureKey:process.env.LIFEOS_TEST_SERVICE_KEY === 'fictional-secret-must-not-escape',hasJwtSecret:process.env.LIFEOS_TEST_JWT_SECRET === 'fictional-jwt-secret-must-not-escape'}));",
     );
     const run = (output, overrides = {}) =>
       spawnSync(process.execPath, [wrapper, "integration"], {
@@ -173,6 +181,7 @@ test("the real test runner fails closed without leaking subprocess output or sta
       assert.equal(result.stdout, "");
       assert.ok(result.stderr.includes(safeMessage));
       assert.equal(result.stderr.includes(canary), false);
+      assert.equal(result.stderr.includes(jwtCanary), false);
     }
     const failedCli = run(canary, {
       FIXTURE_EXIT: "1",
@@ -182,10 +191,12 @@ test("the real test runner fails closed without leaking subprocess output or sta
     assert.equal((failedCli.stdout + failedCli.stderr).includes(canary), false);
     const valid = run(JSON.stringify(legacy));
     assert.equal(valid.status, 0);
+    assert.equal((valid.stdout + valid.stderr).includes(jwtCanary), false);
     assert.deepEqual(JSON.parse(valid.stdout), {
       started: true,
       providerDisabled: true,
       hasFixtureKey: true,
+      hasJwtSecret: true,
     });
   } finally {
     const resolved = realpathSync(directory);
@@ -196,4 +207,12 @@ test("the real test runner fails closed without leaking subprocess output or sta
     );
     rmSync(resolved, { recursive: true, force: true });
   }
+});
+
+test("the browser tests' app server never receives test-only privileged values", async () => {
+  // playwright.home-study.config.ts reuses this webServer unchanged.
+  const { webServer } = (await import("../../playwright.auth.config.ts"))
+    .default;
+  assert.equal(webServer.env.LIFEOS_TEST_SERVICE_KEY, "");
+  assert.equal(webServer.env.LIFEOS_TEST_JWT_SECRET, "");
 });
