@@ -56,7 +56,7 @@ Supabase Auth / PostgreSQL mit RLS
 | `src/components/ui` | Lokale Card nach shadcn/ui und nativer HTML-Fortschrittsbalken                          |
 | `src/components`    | Gemeinsame Shell, Navigation, Darstellung und Theme                                     |
 | `src/features/home` | Dashboard-Prototyp mit Beispieldaten, Leerzustand und lokalem Ansichtswechsel           |
-| `src/lib`           | Konfiguration, Browserclient und allgemeine UI-Hilfen                                   |
+| `src/lib`           | Konfiguration und allgemeine UI-Hilfen                                                  |
 | `src/server`        | Durch `server-only` geschützte Infrastruktur; später autorisierte Repository-Funktionen |
 | `supabase`          | Lokale Konfiguration, Auth-Mailtemplates und Profilmigration mit RLS                    |
 | `tests/e2e`         | Playwright-Flows gegen den Produktionsbuild                                             |

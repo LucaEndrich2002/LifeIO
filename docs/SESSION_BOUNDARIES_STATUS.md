@@ -35,7 +35,7 @@ Nachtrag 01.12.2026, Branch `claude/v1-haertung-20261201`. Der zweite Fall in `t
 2. Dieselbe Kopie mit `exp` fünf Minuten in der Vergangenheit. `expires_at` im Cookie liegt in der Zukunft, damit `@supabase/auth-js` nicht vorher erneuert und der Server das Token selbst ablehnen muss. `/account` führt zur Anmeldung; die Action antwortet mit `x-action-redirect` auf `/auth/login`, das Profil bleibt unverändert.
 3. Die echte Sitzung wird bei Auth lokal abgemeldet; das Cookie behält ihre Tokens und meldet sie als abgelaufen. Die App muss erneuern, die Erneuerung scheitert. Action und `/account` führen zur Anmeldung, das Profil bleibt unverändert, und die Sitzungscookies sind danach gelöscht (`@supabase/auth-js` 2.116.0 entfernt die Sitzung bei endgültig gescheiterter Erneuerung eines abgelaufenen Tokens; im ersten CI-Lauf zu bestätigen).
 
-Damit ist belegt, dass die App einem korrekt signierten, aber abgelaufenen Token keine Daten gibt: `requireIdentity` fragt Auth über `getUser()`. API-seitige Fälle und die Grenzen kopierter Tokens: [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md), Nachtrag 01.12.2026.
+Der Fall soll belegen, dass die App einem korrekt signierten, aber abgelaufenen Token keine Daten gibt (CI ausstehend): `requireIdentity` fragt Auth über `getUser()`. API-seitige Fälle und die Grenzen kopierter Tokens: [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md), Nachtrag 01.12.2026.
 
 ## Umfang und Grenzen
 
