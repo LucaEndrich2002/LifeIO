@@ -226,9 +226,12 @@ test("an expired access token or a revoked refresh session in the cookie leads t
     await page.goto("/account");
     await expect(page).toHaveURL("/auth/login");
     await expect(page.getByLabel("Anzeigename")).toHaveCount(0);
-    // auth-js drops a session whose refresh fails for good.
+    // auth-js drops a session whose refresh fails for good. Names only, so a
+    // failure cannot print session values into the uploaded report.
     expect(
-      (await context.cookies()).filter((item) => sessionCookie.test(item.name)),
+      (await context.cookies())
+        .map((item) => item.name)
+        .filter((name) => sessionCookie.test(name)),
     ).toEqual([]);
   } finally {
     await removeFixture(user.id);
