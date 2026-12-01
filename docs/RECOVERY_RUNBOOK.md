@@ -9,6 +9,20 @@ Stand: 29.10.2026. Arbeitsleitfaden für die lokale V1-Umgebung. Keine Produktio
 3. `pnpm db:doctor --runtime` prüft die lokale Umgebung. Bei Docker-/Socketproblemen dem konkreten Befund in [LOCAL_SUPABASE.md](LOCAL_SUPABASE.md) folgen. Keine allgemeine Container-/Volume-Bereinigung verwenden.
 4. Dienststillstand und fehlgeschlagene Migration unterscheiden. Die folgenden Abläufe haben unterschiedliche Voraussetzungen.
 
+## Abbruch vor der isolierten Probe
+
+Der gemeinsame Helfer für Restore-, Migrations- und Auth-Proben prüft zuerst den lokalen Docker-Kontext, die erreichbare Linux-Engine und das bereits vorhandene PostgreSQL-Image. Netzwerkfähige Proben prüfen zusätzlich die bisherige Mindestversion Docker 28. Seit 19.11.2026 benennen feste Fehlermeldungen den jeweiligen Schritt, ohne rohe Unterprozessausgaben, Endpunktwerte oder Zugangsdaten auszugeben. Ein Fehler beendet die Probe mit Exit 1 vor dem Anlegen von Netzwerken oder Containern. Entfernte Endpunkte bleiben ausgeschlossen, automatische Image-Downloads bleiben deaktiviert.
+
+| Meldung/Schritt                       | Nächste Prüfung                                                                                                  |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `Docker context unavailable`          | CLI-Verfügbarkeit und lokalen Kontext prüfen; `pnpm db:doctor --runtime`.                                        |
+| `A local Docker endpoint is required` | Lokalen Kontext auswählen. Der entfernte Daemon wurde nicht kontaktiert.                                         |
+| `local Docker engine check`           | Lokales Backend starten bzw. dessen Installationsfehler beheben; Linux-Container verwenden.                      |
+| `local PostgreSQL image check`        | Erreichbarkeit der Engine und das unten festgelegte PostgreSQL-Image prüfen. Kein automatischer Pull oder Reset. |
+| `local Docker version check`          | Serverversion und die bestehende Mindestversion 28 für Netzwerkproben prüfen.                                    |
+
+`pnpm test:tooling` prüft zwölf Fälle dieser Fehlergrenze ohne Docker oder Netzwerk: Kontextfehler, entfernte Ziele, Prozess-/Enginefehler, Containertyp, Image und Serverversion sowie die beiden Übergänge zur simulierten Ressourcenanlage. Fiktive Rohwerte dürfen nicht in Meldungen gelangen; ein Abbruch darf weder Folgeoperationen noch das Datenbankszenario ausführen oder Signalbehandlung zurücklassen. Diese Unterprozess-Attrappen ersetzen keine vollständige Restore-Probe. Der tatsächliche Lauf am 19.11.2026 stoppt weiterhin wegen der nicht verfügbaren Docker-Engine; keine restaurierten Browserabläufe abgenommen. Aktuelle Prüfergebnisse stehen in [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
+
 ## Lokale Dienste wieder starten
 
 Bei lediglich gestopptem Docker zuerst Docker Desktop starten. Anschließend im Repository `pnpm db:start` ausführen. Ein reguläres `pnpm db:stop` erhält die lokalen Volumes; keine Löschoption ergänzen. Die Startausgabe kann lokale Schlüssel enthalten und gehört nicht in geteilte Protokolle. Ein erfolgloser Start ist kein Grund für `db:reset`.
@@ -42,6 +56,25 @@ Die bisherigen SQL-/Restore-Proben behalten `--network=none`. Nur die CLI-Probe 
 Das temporäre CLI-Projekt enthält nur minimale Konfiguration und Migrationskopien, keine `.env` oder Projektverknüpfung. Der Unterprozess erhält nur ausgewählte Betriebssystemvariablen, keine geerbten Datenbank-/Provider-/CLI-Overrides. CLI-Ausgaben und Verbindungsargumente werden nicht protokolliert. Die lokal installierte CLI kann ihre eigenen Benutzereinstellungen bzw. Versionsprüfung verwenden; der Container-Bridge ist kein vollständig abgeschottetes Netzwerk. Die Probe benötigt die Hostverbindung zur Datenbank; auch der Hostprozess bleibt netzwerkfähig. Portveröffentlichung und ihre Grenzen: [Docker-Dokumentation](https://docs.docker.com/engine/network/port-publishing/).
 
 Regulärer Erfolg/Fehler entfernt den eigenen Container samt anonymen Volumes, das eigene Netzwerk und den geprüften temporären Ordner. Bei hartem Prozessabbruch können Reste bleiben: ausschließlich den konkreten Namen `lifeos-migration-cli-…` und die Kennzeichnung `io.lifeos.migration-cli-rehearsal` prüfen. Erst nach Zuordnung diese Ressourcen gezielt entfernen; niemals `docker system prune` als Reparatur verwenden.
+
+### Werkzeugnachweis der Bereinigungsgrenzen am 25.11.2026
+
+Zehn Fälle in `pnpm test:tooling` prüfen den echten, unveränderten Helfer mit vollständig ersetzten Unterprozessen. Simulierte Netzwerk-/Containeranlage wird vor Datenbankbereitschaft und Szenarioausführung durch einen absichtlichen Anlage- oder Startfehler beendet. Die Probe prüft:
+
+- Bestätigung der eigenen Kennzeichnung vor jeder Entfernung, genaue Container-/Netzwerk-ID und Entfernung des Containers vor seinem Netzwerk; keine zusätzlichen Befehle.
+- Abbruch ohne weitere Entfernung bei geänderter oder nicht lesbarer Kennzeichnung sowie bei fehlgeschlagenem Entfernen. Fehler melden nur den eigenen Probenamen; fiktive Rohwerte aus Daemon-Antworten bleiben zurückgehalten.
+- Bereinigung bei nur angelegtem Netzwerk und bei einem Container ohne Netzwerk. Beide folgen denselben Eigentumsgrenzen.
+- Festgehaltenen lokalen Docker-Endpunkt, entfernte Kontext-/Host-Overrides, bestehende Unterprozessfristen, ausbleibende Szenarioausführung und Wiederherstellung der Signalhandler nach dem Fehler.
+
+Alle Docker-Aufrufe einschließlich der Entfernung sind simuliert. Dies ist kein tatsächlicher Wiederanlauf-/Löschnachweis, keine Prüfung der zusätzlichen Auth-Dienste oder harter Prozessabbrüche und kein Ersatz für die weiterhin blockierte vollständige Restore-Probe. Es wurde keine vorhandene Ressource verändert. Gesamtprüfstand: [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
+
+### Validierte Bereinigungsziele am 27.11.2026
+
+Ein simulierter Fehlerfall zeigte: Eine ungültige Antwort auf Netzwerk-/Containeranlage wurde vor ihrer ID-Prüfung im Bereinigungszustand gespeichert. Nach dem erwarteten Abbruch konnte `finally` den abgewiesenen Wert trotzdem an `inspect` und bei passender Kennzeichnung an `rm` übergeben. Die Eigentumsprüfung blieb aktiv; ein Zugriff auf fremde Ressourcen oder eine tatsächliche Löschung wurde nicht nachgewiesen.
+
+Der Helfer übernimmt jetzt nur vollständig validierte, 64-stellige hexadezimale IDs in den Bereinigungszustand. Ungültige Netzwerkausgabe beendet den Ablauf ohne Containeranlage oder Bereinigungsaufrufe. Bei ungültiger Containerausgabe kann ausschließlich das zuvor validierte eigene Netzwerk nach Kennzeichnungsprüfung entfernt werden. Die Meldung nennt nur den selbst erzeugten Ressourcennamen für eine gezielte manuelle Prüfung, niemals die ungültige Antwort. Eine eventuell trotz fehlerhafter Ausgabe angelegte Ressource bleibt zur Prüfung erhalten; kein Rückgriff auf unvalidierte Namen oder allgemeine Bereinigung.
+
+Zehn zusätzliche simulierte Fälle prüfen jeweils leere Ausgaben, Namen, verkürzte Hexwerte, optionsähnliche Werte und mehrere IDs für Netzwerk und Container. Vor der Korrektur schlugen acht neue Fälle fehl; die beiden Leerwertfälle und zehn bestehenden Bereinigungsfälle bestanden bereits. Nach der Korrektur bestehen alle 20 gezielten Fälle einschließlich vollständiger Befehlsfolge, unveränderter Eigentumsgrenzen, zurückgehaltener Rohwerte und entfernter Signalhandler. Alle Unterprozesse sind ersetzt. Dies belegt die Entscheidung des Helfers, keinen tatsächlichen Docker-/Restore-Erfolg. Pflichtprüfungen und Veröffentlichungsstand: [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
 
 ### Grenzen und Prüfstand
 
