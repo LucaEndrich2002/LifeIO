@@ -1,9 +1,42 @@
-# LifeOS
+# LifeOS – Einstieg für Claude Code
 
-Follow the shared engineering rules in [AGENTS.md](AGENTS.md).
+Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product/PRD.md), [Roadmap](docs/product/ROADMAP.md), offener V1-Umfang [V1_STATUS.md](docs/product/V1_STATUS.md). Setup und Befehle: [DEVELOPMENT.md](docs/DEVELOPMENT.md). Architektur: [SYSTEM.md](docs/architecture/SYSTEM.md). Betrieb/Restore-Übergabe: [CLAUDE_HANDOFF.md](docs/CLAUDE_HANDOFF.md), [AUTONOMOUS_PROGRESS.md](docs/AUTONOMOUS_PROGRESS.md). Git-Stand vor dem Weiterarbeiten prüfen.
 
-For the current handoff, local-only work, verification results and storage locations, read [docs/CLAUDE_HANDOFF.md](docs/CLAUDE_HANDOFF.md) and then [docs/AUTONOMOUS_PROGRESS.md](docs/AUTONOMOUS_PROGRESS.md). Verify the current Git state before continuing.
+## Stand (27.11.2026)
 
-Read the [README](README.md), [PRD](docs/product/PRD.md) and [roadmap](docs/product/ROADMAP.md) before changing product scope. Use [development instructions](docs/DEVELOPMENT.md) for setup and commands, and [system architecture](docs/architecture/SYSTEM.md) for module boundaries.
+- Branch `claude/redesign-klarer-kompass` (auf `codex/claude-handoff-20261127`, Code-Basis `d1a8f5e`): komplettes Redesign „Klarer Kompass“ in 16 Commits bis `2b8540a`. Tokens/Schriften (`src/app/globals.css`, `src/app/layout.tsx`), 15 Primitives in `src/components/ui/`, eine `AppShell` (preview/account/auth), alle Screens unter `src/features/*` migriert. Funktion, Texte, Rollen, IDs, Test-IDs und Routen unverändert.
+- Lokal grün: `lint`, `typecheck`, `test` (265), `test:tooling`, `build`, `format:check`, öffentliche E2E 16/16 (1280 px und 375 px, hell/dunkel, CSP).
+- Nicht geprüft: Auth-E2E (124 Fälle, braucht Docker/Supabase) und die Restore-Proben. Laufen erst in CI nach einem Push.
+- Nichts gepusht, nichts gemerged. Die acht älteren lokalen Codex-Commits sind ebenfalls unveröffentlicht (Tabelle in CLAUDE_HANDOFF.md).
 
-Keep each task small: understand the current code, implement the authorized scope, run relevant checks, review the diff and report remaining issues. Do not add future roadmap features as part of foundation work.
+## Entscheidungen
+
+- Design A „Klarer Kompass“ (aus drei Vorschlägen): Papierweiß `#F7F5F0`, Tinte `#1C2321`, Tiefgrün `#1F5C45`, Bedeutungsfarben success/warning/destructive mit Soft-Flächen, Radius 12 px, keine Schatten; Fraunces (Titel, Kennzahlen) + Inter über `next/font/google`, beim Build selbst gehostet. Quelle: [DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md), [MASTER.md](design-system/lifeos/MASTER.md), Spec `docs/superpowers/specs/2026-11-27-redesign-klarer-kompass-design.md` (Anhang = Testvertrag), Plan `docs/superpowers/plans/2026-11-27-redesign-klarer-kompass.md`.
+- Inhaltsbreiten: `max-w-6xl` Dashboards, `max-w-4xl` Listen, `max-w-2xl` Formulare. 404 rendert ohne Shell, aber mit eigener `main`-Landmark: Die Root-`not-found` ersetzt bei `notFound()` auch das Konto-Layout, eine zweite `main` entsteht nicht; Restore-Skripte und Auth-E2E prüfen 404-Seiten über `getByRole("main")` (CI-Befund 28.11.2026). Kontraste werden durch `src/app/globals.test.ts` geprüft.
+- Arbeitskopie ist `C:\Users\lucae\LifeIO` (NTFS). `D:\Luca\LifeIO` ist eine FAT32-Kopie mit defektem `node_modules`: dort nicht installieren oder bauen, nur per `git fetch` spiegeln.
+- Keine neue Abhängigkeit. Primitives statt Einzelklassen; keine Roh-Hexwerte, keine `[arbitrary]`-Werte außer in `globals.css`-Utilities.
+
+## Offene Punkte
+
+- Push des Branches und CI-Lauf (Auth-E2E) nur mit Zustimmung des Nutzers; danach `mobile-chromium`-Ergebnisse auf Klicks prüfen, die die fixe Bottom-Navigation verdecken könnte.
+- Docker-Engine nicht erreichbar, `gh` abgemeldet, Backup-Ziel offen: Schritte 2–5 in CLAUDE_HANDOFF.md („Konkrete Fortsetzung“) unverändert.
+- Home-Studie: Aufnahmen unter `.cache/home-study/` zeigen das alte Design; vor einer Durchführung `pnpm test:home:prepare` neu laufen lassen.
+- 768/1024/1440 px am 27.11. manuell im Dev-Server ohne Überlauf geprüft, nicht automatisiert; visuelle Kontrolle der `/account/*`-Seiten offen.
+- Kosmetische Restpunkte des Abschluss-Reviews (z. B. doppeltes `role=status` auf `/account` nach Passwortwechsel, war schon vorher so) sind in DESIGN_SYSTEM.md „Prüfstand“ gelistet.
+
+## Nächste Schritte (Reihenfolge)
+
+1. Branch pushen, CI abwarten, Auth-E2E-Befunde beheben (Nutzer-Freigabe nötig).
+2. Handoff-Schritte: Docker datenerhaltend reparieren, GitHub anmelden, `pnpm test:recovery:money` (Kalender-Restore-Nachweis), lokale Inkremente als PRs.
+3. Danach nächster begrenzter V1-Sicherheits-/Betriebsschritt aus V1_STATUS.md; keine späteren Produktphasen.
+
+## Starten
+
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm dev          # http://127.0.0.1:3000, Vorschau ohne Datenbank
+corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test
+corepack pnpm build && corepack pnpm test:e2e   # Playwright braucht `pnpm` im PATH (Corepack-Shim)
+```
+
+`pnpm` selbst liegt nicht im PATH, Corepack löst 10.34.5 auf. Kontobereich (`/account/*`) braucht lokale Supabase (`pnpm db:start`, Docker). Jede Aufgabe klein halten: Code verstehen, freigegebenen Umfang umsetzen, Checks laufen lassen, Diff prüfen, offene Punkte berichten.

@@ -4,35 +4,50 @@
 
 :root {
   color-scheme: light;
-  --background: #fafbf9;
-  --foreground: #202d29;
+  --background: #f7f5f0;
+  --foreground: #1c2321;
   --card: #ffffff;
-  --card-foreground: #202d29;
-  --primary: #28634c;
+  --card-foreground: #1c2321;
+  --muted: #ece9e1;
+  --muted-foreground: #5c6661;
+  --accent: #e6efe9;
+  --accent-foreground: #1a4a38;
+  --primary: #1f5c45;
   --primary-foreground: #ffffff;
-  --muted: #f2f4f0;
-  --muted-foreground: #616c65;
-  --accent: #e9f0e8;
-  --accent-foreground: #234c39;
-  --border: #e2e7df;
-  --ring: #28634c;
+  --border: #e2ded5;
+  --input-border: #7d8781;
+  --ring: #1f5c45;
+  --success: #216e4e;
+  --success-soft: #e6efe9;
+  --warning: #8a5a00;
+  --warning-soft: #fbf1dc;
+  --destructive: #b3261e;
+  --destructive-soft: #fbe9e7;
   --radius: 0.75rem;
+  --shadow-overlay: 0 -1px 0 var(--border);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #141b18;
-  --foreground: #e7ece7;
-  --card: #1a231e;
-  --card-foreground: #e7ece7;
-  --primary: #a5d5b5;
-  --primary-foreground: #183b2b;
-  --muted: #222e26;
-  --muted-foreground: #a3b0a5;
-  --accent: #24392d;
-  --accent-foreground: #d2e8d8;
-  --border: #334338;
-  --ring: #a5d5b5;
+  --background: #121715;
+  --foreground: #ecefea;
+  --card: #1a201d;
+  --card-foreground: #ecefea;
+  --muted: #262d29;
+  --muted-foreground: #a3ada6;
+  --accent: #1f3328;
+  --accent-foreground: #cfe8d8;
+  --primary: #8fd3ae;
+  --primary-foreground: #0e2a1f;
+  --border: #2e3935;
+  --input-border: #6b7872;
+  --ring: #8fd3ae;
+  --success: #8fd3ae;
+  --success-soft: #1f3328;
+  --warning: #e3b35a;
+  --warning-soft: #2e2614;
+  --destructive: #f2938a;
+  --destructive-soft: #3a1f1c;
 }
 
 @theme inline {
@@ -47,12 +62,37 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-overlay: 0 -1px 0 var(--border);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+@utility eyebrow {
+  @apply text-xs font-medium uppercase tracking-[0.12em] text-primary;
+}
+
+@utility text-display {
+  @apply font-display text-3xl font-medium tracking-tight leading-[1.1] sm:text-4xl;
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility text-stat {
+  @apply font-display text-3xl font-medium tabular-nums leading-none;
 }
 
 @layer base {
@@ -68,7 +108,7 @@
   }
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 4px;
+    outline-offset: 2px;
   }
   ::selection {
     background: var(--accent);

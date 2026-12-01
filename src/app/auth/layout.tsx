@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AccountShell } from "@/components/account-shell";
+import { AppShell } from "@/components/app-shell";
 export default function AuthLayout({ children }: { children: ReactNode }) {
-  return <AccountShell>{children}</AccountShell>;
+  return <AppShell mode="auth">{children}</AppShell>;
 }

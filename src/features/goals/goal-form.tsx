@@ -1,6 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { TextLink } from "@/components/ui/text-link";
 import { formatEuro } from "@/domain/money";
 import type { FormState } from "@/features/auth/form-state";
 import { saveGoal } from "@/server/goal-actions";
@@ -59,10 +62,7 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
       {(["id", "entry_id", "revision", "operation"] as const).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}
-      <fieldset
-        disabled={pending}
-        className="min-w-0 space-y-5 disabled:opacity-60"
-      >
+      <fieldset disabled={pending} className="min-w-0 space-y-5">
         <legend className="sr-only">Sparziel bearbeiten</legend>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {metadata
@@ -72,7 +72,7 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
               : "Die Einzahlung bleibt im Verlauf als storniert sichtbar und zählt nicht mehr zum Sparstand. Monatsbudget und geplante Sparrate bleiben unverändert."}
         </p>
         {initial.operation === "update" && (
-          <p className="rounded-xl border p-4 text-sm">
+          <p className="rounded-lg border bg-card p-4 text-sm">
             Für eine andere Sparrate wähle einen Monat nach {initial.month}.
             Frühere Monatspläne behalten ihre Rate. Für Änderungen nur an Name,
             Zielbetrag, Startguthaben oder Zieldatum lasse Rate und Startmonat
@@ -84,47 +84,43 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
             field.name,
           );
           return (
-            <div key={field.name}>
-              <label
-                htmlFor={`goal-${field.name}`}
-                className="mb-2 block text-sm font-medium"
-              >
-                {field.label}
-              </label>
-              <input
-                id={`goal-${field.name}`}
-                name={field.name}
-                type={field.type}
-                inputMode={monetary ? "decimal" : undefined}
-                maxLength={
-                  ["name", "note"].includes(field.name) ? 80 : undefined
-                }
-                min={
-                  field.type === "month"
-                    ? "2000-01"
-                    : field.type === "date"
-                      ? "2000-01-01"
-                      : undefined
-                }
-                max={
-                  field.type === "month"
-                    ? "2100-12"
-                    : field.type === "date"
-                      ? "2100-12-31"
-                      : undefined
-                }
-                value={values[field.name]}
-                onChange={(event) =>
-                  setValues({ ...values, [field.name]: event.target.value })
-                }
-                aria-invalid={!!errors[field.name]}
-                aria-describedby={`${field.name}-error${monetary ? " money-help" : ""}`}
-                className="min-h-12 w-full rounded-xl border bg-background px-3 text-base"
-              />
-              <p id={`${field.name}-error`} className="mt-2 text-sm">
-                {errors[field.name]}
-              </p>
-            </div>
+            <Field
+              key={field.name}
+              id={`goal-${field.name}`}
+              label={field.label}
+              error={errors[field.name]}
+              describedBy={monetary ? "money-help" : undefined}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  name={field.name}
+                  type={field.type}
+                  inputMode={monetary ? "decimal" : undefined}
+                  maxLength={
+                    ["name", "note"].includes(field.name) ? 80 : undefined
+                  }
+                  min={
+                    field.type === "month"
+                      ? "2000-01"
+                      : field.type === "date"
+                        ? "2000-01-01"
+                        : undefined
+                  }
+                  max={
+                    field.type === "month"
+                      ? "2100-12"
+                      : field.type === "date"
+                        ? "2100-12-31"
+                        : undefined
+                  }
+                  value={values[field.name]}
+                  onChange={(event) =>
+                    setValues({ ...values, [field.name]: event.target.value })
+                  }
+                />
+              )}
+            </Field>
           );
         })}
         {initial.operation !== "cancel" && (
@@ -135,27 +131,21 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
         )}
         {initial.operation === "cancel" && (
           <>
-            <p className="rounded-xl border p-4 text-sm break-words">
+            <p className="rounded-lg border bg-card p-4 text-sm break-words">
               {formatEuro(initial.cancelledAmount!)} · {initial.date}
               {initial.note ? ` · ${initial.note}` : ""}
             </p>
-            <label className="flex min-h-12 items-start gap-3 rounded-xl border p-4 text-sm">
-              <input
-                type="checkbox"
-                name="confirm"
-                value="yes"
-                checked={confirmed}
-                onChange={(e) => setConfirmed(e.target.checked)}
-                className="mt-1 size-4"
-              />
-              <span>Diese Einzahlung stornieren</span>
-            </label>
+            <ConfirmCheckbox
+              name="confirm"
+              value="yes"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            >
+              Diese Einzahlung stornieren
+            </ConfirmCheckbox>
           </>
         )}
-        <button
-          disabled={pending}
-          className="min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
-        >
+        <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending
             ? "Speichern …"
             : metadata
@@ -163,33 +153,25 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
               : initial.operation === "contribute"
                 ? "Einzahlung speichern"
                 : "Stornierung bestätigen"}
-        </button>
+        </Button>
       </fieldset>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-4 text-sm">
-          <p>{state.message}</p>
-          <a
-            className="inline-flex min-h-11 items-center underline"
-            href={
-              initial.operation === "create"
-                ? "/account/goals"
-                : `/account/goals/${initial.id}`
-            }
-          >
-            Aktuellen Stand öffnen
-          </a>
-        </div>
-      )}
-      <Link
+      <FormAlert
+        message={state.message}
+        recoveryHref={
+          initial.operation === "create"
+            ? "/account/goals"
+            : `/account/goals/${initial.id}`
+        }
+      />
+      <TextLink
         href={
           initial.operation === "create"
             ? "/account/goals"
             : `/account/goals/${initial.id}`
         }
-        className="inline-flex min-h-11 items-center text-sm underline"
       >
         Abbrechen und zurück
-      </Link>
+      </TextLink>
     </form>
   );
 }

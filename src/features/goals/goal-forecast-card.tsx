@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { forecastGoal } from "@/domain/goal-forecast";
 import type { GoalSnapshot } from "@/domain/goals";
 import { formatEuro } from "@/domain/money";
@@ -29,7 +29,7 @@ export function GoalForecastCard({
   return (
     <Card>
       <CardContent className="space-y-4">
-        <h2 className="font-semibold">Deine Sparprognose</h2>
+        <CardTitle>Deine Sparprognose</CardTitle>
         <p className="text-xs text-muted-foreground">
           Stand: {dateLabel(today)} · {timeZone}
         </p>
@@ -78,7 +78,7 @@ export function GoalForecastCard({
         {data.goal.deadline && (
           <p
             data-testid="goal-deadline"
-            className="rounded-xl border p-3 text-sm"
+            className="rounded-md border p-3 text-sm"
           >
             Dein Zieldatum: {dateLabel(data.goal.deadline)}.{" "}
             {forecast.status === "reached"
@@ -93,7 +93,7 @@ export function GoalForecastCard({
           </p>
         )}
         <details className="text-sm">
-          <summary className="min-h-11 cursor-pointer py-3 underline">
+          <summary className="min-h-11 cursor-pointer rounded-sm py-3 underline decoration-1 underline-offset-4 hover:decoration-2">
             So wird die Prognose berechnet
           </summary>
           <div className="space-y-3 leading-relaxed text-muted-foreground">

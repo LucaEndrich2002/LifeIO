@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { z } from "zod";
 import {
@@ -8,6 +7,10 @@ import {
   type taskMutationSchema,
   type taskInputSchema,
 } from "@/domain/tasks";
+import { Button } from "@/components/ui/button";
+import { ConfirmCheckbox, Field, Input, Select } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { TextLink } from "@/components/ui/text-link";
 import type { FormState } from "@/features/auth/form-state";
 import { saveTask } from "@/server/task-actions";
 
@@ -33,8 +36,6 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
         ? "Als erledigt markieren"
         : "Wieder öffnen";
   const destination = taskListHref(initial);
-  const fieldClass =
-    "min-h-12 w-full min-w-0 rounded-xl border bg-background px-3 text-base";
   return (
     <form action={action} noValidate className="space-y-3">
       {(
@@ -57,134 +58,95 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
         <legend className="sr-only">{initial.title || "Neue Aufgabe"}</legend>
         {editing && (
           <>
-            <div>
-              <label
-                htmlFor="task-title"
-                className="mb-2 block text-sm font-medium"
-              >
-                Titel der Aufgabe
-              </label>
-              <input
-                id="task-title"
-                name="title"
-                maxLength={160}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                aria-invalid={!!state.errors?.title}
-                aria-describedby="task-title-error"
-                className={fieldClass}
-              />
-              <p id="task-title-error" className="mt-2 text-sm">
-                {state.errors?.title}
-              </p>
-            </div>
-            <div>
-              <label
-                htmlFor="task-priority"
-                className="mb-2 block text-sm font-medium"
-              >
-                Priorität
-              </label>
-              <select
-                id="task-priority"
-                name="priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                aria-invalid={!!state.errors?.priority}
-                aria-describedby="task-priority-error"
-                className={fieldClass}
-              >
-                {Object.entries(taskPriorities).map(([value, name]) => (
-                  <option key={value} value={value}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-              <p id="task-priority-error" className="mt-2 text-sm">
-                {state.errors?.priority}
-              </p>
-            </div>
-            <div>
-              <label
-                htmlFor="task-due"
-                className="mb-2 block text-sm font-medium"
-              >
-                Fällig am (optional)
-              </label>
-              <input
-                id="task-due"
-                name="due_on"
-                type="date"
-                min="2000-01-01"
-                max="2100-12-31"
-                value={due}
-                onChange={(e) => setDue(e.target.value)}
-                aria-invalid={!!state.errors?.due_on}
-                aria-describedby="task-due-help task-due-error"
-                className={fieldClass}
-              />
-              <p
-                id="task-due-help"
-                className="mt-2 text-sm text-muted-foreground"
-              >
-                Ohne Datum bleibt die Aufgabe in „Alle“ und „Ohne Datum“
-                sichtbar.
-              </p>
-              <p id="task-due-error" className="mt-2 text-sm">
-                {state.errors?.due_on}
-              </p>
-            </div>
+            <Field
+              id="task-title"
+              label="Titel der Aufgabe"
+              error={state.errors?.title}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  name="title"
+                  maxLength={160}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field
+              id="task-priority"
+              label="Priorität"
+              error={state.errors?.priority}
+            >
+              {(control) => (
+                <Select
+                  {...control}
+                  name="priority"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                >
+                  {Object.entries(taskPriorities).map(([value, name]) => (
+                    <option key={value} value={value}>
+                      {name}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field
+              id="task-due"
+              label="Fällig am (optional)"
+              helpId="task-due-help"
+              help="Ohne Datum bleibt die Aufgabe in „Alle“ und „Ohne Datum“ sichtbar."
+              error={state.errors?.due_on}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  name="due_on"
+                  type="date"
+                  min="2000-01-01"
+                  max="2100-12-31"
+                  value={due}
+                  onChange={(e) => setDue(e.target.value)}
+                />
+              )}
+            </Field>
           </>
         )}
         {initial.operation === "remove" && (
           <>
-            <p className="break-words rounded-xl border p-4 text-sm">
+            <p className="break-words rounded-lg border bg-card p-4 text-sm">
               {initial.title}
             </p>
-            <label className="flex min-h-12 items-start gap-3 rounded-xl border p-4 text-sm">
-              <input
-                type="checkbox"
-                name="confirm"
-                value="yes"
-                checked={confirmed}
-                onChange={(e) => setConfirmed(e.target.checked)}
-                className="mt-1 size-4"
-              />
-              <span>Diese Aufgabe löschen</span>
-            </label>
+            <ConfirmCheckbox
+              name="confirm"
+              value="yes"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            >
+              Diese Aufgabe löschen
+            </ConfirmCheckbox>
           </>
         )}
-        <button
+        <Button
           disabled={pending}
           aria-label={compact ? `${label}: ${initial.title}` : undefined}
-          className={
+          variant={
             compact
-              ? "min-h-11 rounded-lg border px-3 text-sm font-medium"
-              : "min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
+              ? "secondary"
+              : initial.operation === "remove"
+                ? "destructive"
+                : "primary"
           }
+          size={compact ? "md" : "lg"}
+          className={compact ? undefined : "w-full sm:w-auto"}
         >
           {pending ? "Speichern …" : label}
-        </button>
+        </Button>
       </fieldset>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-3 text-sm">
-          <p>{state.message}</p>
-          <a
-            href={destination}
-            className="inline-flex min-h-11 items-center underline"
-          >
-            Aktuellen Stand öffnen
-          </a>
-        </div>
-      )}
-      {!compact && (
-        <Link
-          href={destination}
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Abbrechen und zurück
-        </Link>
-      )}
+      <FormAlert message={state.message} recoveryHref={destination} />
+      {!compact && <TextLink href={destination}>Abbrechen und zurück</TextLink>}
     </form>
   );
 }

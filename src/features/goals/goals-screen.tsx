@@ -1,5 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ButtonLink } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { SegmentedNav } from "@/components/ui/segmented-nav";
+import { TextLink } from "@/components/ui/text-link";
 import { formatEuro } from "@/domain/money";
 import { requireMoneyAccount } from "@/server/money";
 import { goalKindSchema, personalDeadlineLabel } from "@/domain/personal-goals";
@@ -30,52 +34,41 @@ export async function GoalsScreen({
   if (!personal && data?.some((goal) => goal.target_minor === null))
     throw new Error("Missing financial goal amount.");
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          {personal ? "Goals · Persönlich" : "Goals · EUR"}
-        </p>
-        <h1 className="text-3xl font-semibold">
-          {personal ? "Deine persönlichen Ziele" : "Deine Sparziele"}
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          {personal
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader
+        eyebrow={personal ? "Goals · Persönlich" : "Goals · EUR"}
+        title={personal ? "Deine persönlichen Ziele" : "Deine Sparziele"}
+        description={
+          personal
             ? "Plane, was dir wichtig ist, und verfolge deine nächsten Schritte mit Meilensteinen."
-            : "Öffne ein Ziel für deinen tatsächlichen Sparstand, Einzahlungen und geplante Sparraten."}
-        </p>
-      </div>
-      <Link
-        href="/account/ai/goals"
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
-        Ziele gemeinsam mit Life AI betrachten
-      </Link>
-      <nav aria-label="Zielarten" className="flex flex-wrap gap-4 text-sm">
-        <Link
-          href="/account/goals"
-          aria-current={!personal ? "page" : undefined}
-          className="inline-flex min-h-11 items-center rounded-xl border px-4 aria-[current=page]:bg-accent"
-        >
-          Sparziele
-        </Link>
-        <Link
-          href="/account/goals?kind=personal"
-          aria-current={personal ? "page" : undefined}
-          className="inline-flex min-h-11 items-center rounded-xl border px-4 aria-[current=page]:bg-accent"
-        >
-          Persönliche Ziele
-        </Link>
-      </nav>
-      <Link
+            : "Öffne ein Ziel für deinen tatsächlichen Sparstand, Einzahlungen und geplante Sparraten."
+        }
+        actions={
+          <TextLink href="/account/ai/goals">
+            Ziele gemeinsam mit Life AI betrachten
+          </TextLink>
+        }
+      />
+      <SegmentedNav
+        label="Zielarten"
+        items={[
+          { href: "/account/goals", label: "Sparziele", current: !personal },
+          {
+            href: "/account/goals?kind=personal",
+            label: "Persönliche Ziele",
+            current: personal,
+          },
+        ]}
+      />
+      <ButtonLink
         href={
           personal ? "/account/goals/new?kind=personal" : "/account/goals/new"
         }
-        className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
       >
         {personal ? "Persönliches Ziel anlegen" : "Sparziel anlegen"}
-      </Link>
+      </ButtonLink>
       {!data?.length ? (
-        <p className="rounded-xl border p-5 text-sm">
+        <p className="rounded-lg border bg-card p-5 text-sm">
           {count
             ? "Auf dieser Seite gibt es keine Ziele."
             : personal
@@ -85,64 +78,37 @@ export async function GoalsScreen({
       ) : (
         <ul className="space-y-4">
           {data.map((goal) => (
-            <li key={goal.id} className="space-y-2 rounded-xl border p-4">
-              <h2 className="break-words font-medium">{goal.name}</h2>
-              <p className="text-sm tabular-nums">
+            <li
+              key={goal.id}
+              className="space-y-2 rounded-lg border bg-card p-4"
+            >
+              <h2 className="break-words font-semibold">{goal.name}</h2>
+              <p className="text-sm text-muted-foreground tabular-nums">
                 {personal
                   ? personalDeadlineLabel(goal.deadline)
                   : `Zielbetrag ${formatEuro(goal.target_minor!)}`}
               </p>
-              <Link
+              <TextLink
                 href={`/account/goals/${goal.id}`}
                 aria-label={`${goal.name} öffnen`}
-                className="inline-flex min-h-11 items-center text-sm underline"
               >
                 {personal ? "Persönliches Ziel öffnen" : "Sparziel öffnen"}
-              </Link>
+              </TextLink>
             </li>
           ))}
         </ul>
       )}
-      {((count ?? 0) > 25 || page > 0) && (
-        <nav
-          aria-label={
-            personal ? "Persönliche Ziele Seiten" : "Sparziele Seiten"
-          }
-          className="flex flex-wrap gap-5 text-sm"
-        >
-          {page > 0 && (
-            <Link
-              className="inline-flex min-h-11 items-center underline"
-              href={pageUrl(page - 1)}
-            >
-              Vorherige Seite
-            </Link>
-          )}
-          <span className="py-3">
-            Seite {page + 1} · {count} Ziele
-          </span>
-          {(page + 1) * 25 < (count ?? 0) && (
-            <Link
-              className="inline-flex min-h-11 items-center underline"
-              href={pageUrl(page + 1)}
-            >
-              Nächste Seite
-            </Link>
-          )}
-        </nav>
-      )}
-      <Link
-        href="/account/money"
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
-        Zur Finanzübersicht
-      </Link>
-      <Link
-        href="/account/plan"
-        className="ml-5 inline-flex min-h-11 items-center text-sm underline"
-      >
-        Zu deinen Aufgaben
-      </Link>
+      <Pagination
+        label={personal ? "Persönliche Ziele Seiten" : "Sparziele Seiten"}
+        page={page}
+        count={count ?? 0}
+        unit="Ziele"
+        href={pageUrl}
+      />
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <TextLink href="/account/money">Zur Finanzübersicht</TextLink>
+        <TextLink href="/account/plan">Zu deinen Aufgaben</TextLink>
+      </div>
     </div>
   );
 }

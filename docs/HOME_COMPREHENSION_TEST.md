@@ -2,6 +2,8 @@
 
 Stand: 16.10.2026. **Vorbereitet, noch nicht mit Menschen durchgeführt.** Ein erfolgreicher Vorbereitungslauf ist keine bestandene Produktabnahme.
 
+Hinweis vom 27.11.2026: Die Oberfläche wurde im Redesign „Klarer Kompass“ umgebaut. Vorhandene Aufnahmen unter `.cache/home-study/` zeigen das alte Design. Vor einer Durchführung `pnpm test:home:prepare` nach einem aktuellen Build erneut ausführen.
+
 ## Material erstellen und öffnen
 
 1. Lokale Supabase starten, dann den aktuellen Stand mit `pnpm build` bauen. Die öffentlichen Supabase-Buildvariablen müssen auf dieselbe lokale Datenbank zeigen wie bei `pnpm test:auth`.

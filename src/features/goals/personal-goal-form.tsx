@@ -1,7 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { TextLink } from "@/components/ui/text-link";
 import type { personalGoalMutationSchema } from "@/domain/personal-goals";
 import type { FormState } from "@/features/auth/form-state";
 import { savePersonalGoal } from "@/server/personal-goal-actions";
@@ -30,64 +33,40 @@ export function PersonalGoalForm({
       {(["id", "revision", "operation"] as const).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}
-      <fieldset
-        disabled={pending}
-        className="min-w-0 space-y-4 disabled:opacity-60"
-      >
+      <fieldset disabled={pending} className="min-w-0 space-y-4">
         <legend className="sr-only">Persönliches Ziel</legend>
         {(["name", "deadline"] as const).map((key) => (
-          <div key={key}>
-            <label
-              htmlFor={`personal-${key}`}
-              className="mb-2 block text-sm font-medium"
-            >
-              {key === "name" ? "Name des Ziels" : "Zieldatum (optional)"}
-            </label>
-            <input
-              id={`personal-${key}`}
-              name={key}
-              type={key === "deadline" ? "date" : "text"}
-              maxLength={key === "name" ? 160 : undefined}
-              min={key === "deadline" ? "2000-01-01" : undefined}
-              max={key === "deadline" ? "2100-12-31" : undefined}
-              value={values[key]}
-              onChange={(e) => setValues({ ...values, [key]: e.target.value })}
-              aria-invalid={!!state.errors?.[key]}
-              aria-describedby={`personal-${key}-error`}
-              className="min-h-12 w-full min-w-0 rounded-xl border bg-background px-3 text-base"
-            />
-            <p id={`personal-${key}-error`} className="mt-2 text-sm">
-              {state.errors?.[key]}
-            </p>
-          </div>
+          <Field
+            key={key}
+            id={`personal-${key}`}
+            label={key === "name" ? "Name des Ziels" : "Zieldatum (optional)"}
+            error={state.errors?.[key]}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                name={key}
+                type={key === "deadline" ? "date" : "text"}
+                maxLength={key === "name" ? 160 : undefined}
+                min={key === "deadline" ? "2000-01-01" : undefined}
+                max={key === "deadline" ? "2100-12-31" : undefined}
+                value={values[key]}
+                onChange={(e) =>
+                  setValues({ ...values, [key]: e.target.value })
+                }
+              />
+            )}
+          </Field>
         ))}
         <p className="text-sm text-muted-foreground">
           Deinen Fortschritt hältst du anschließend mit Meilensteinen fest.
         </p>
-        <button
-          disabled={pending}
-          className="min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
-        >
+        <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending ? "Speichern …" : "Persönliches Ziel speichern"}
-        </button>
+        </Button>
       </fieldset>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-3 text-sm">
-          <p>{state.message}</p>
-          <a
-            href={destination}
-            className="inline-flex min-h-11 items-center underline"
-          >
-            Aktuellen Stand öffnen
-          </a>
-        </div>
-      )}
-      <Link
-        href={destination}
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
-        Abbrechen und zurück
-      </Link>
+      <FormAlert message={state.message} recoveryHref={destination} />
+      <TextLink href={destination}>Abbrechen und zurück</TextLink>
     </form>
   );
 }

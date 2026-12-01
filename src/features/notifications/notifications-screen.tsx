@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   notificationContent,
@@ -9,6 +8,12 @@ import { calendarStamp } from "@/domain/calendar-time";
 import { requireMoneyAccount } from "@/server/money";
 import { loadNotifications } from "@/server/notifications";
 import { NotificationForm } from "@/features/notifications/notification-form";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { SegmentedNav } from "@/components/ui/segmented-nav";
+import { TextLink } from "@/components/ui/text-link";
 
 export async function NotificationsScreen({
   search,
@@ -21,57 +26,43 @@ export async function NotificationsScreen({
   const query = parsed.data,
     data = await loadNotifications(account, query);
   return (
-    <div className="space-y-7">
-      <header className="space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Deine Benachrichtigungen
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Gespeicherte Hinweise zu deinem Budget, Aufgaben, Zielen und
-          Wochenrückblicken. Du bestimmst, was gelesen ist.
-        </p>
-        <Link
-          href="/account/home"
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Zurück zu Home
-        </Link>
-      </header>
-      <section
-        aria-label="Neue Hinweise prüfen"
-        className="space-y-4 rounded-2xl border p-5"
-      >
-        <p className="text-sm">
-          „Hinweise prüfen“ sucht nach mindestens 90 % Nutzung deines aktuellen
-          Monatsbudgets, überfälligen offenen Aufgaben und Zielen sowie
-          gespeicherten Wochenrückblicken. Maßgeblich ist deine Profilzeitzone{" "}
-          {account.profile.time_zone}.
-        </p>
-        <NotificationForm query={query} />
-        <p className="text-xs text-muted-foreground">
-          Die Prüfung läuft auf deinen Klick. Pro Aufgabe, Ziel, Monatsbudget
-          oder Rückblick entsteht höchstens ein Hinweis. Erneutes Prüfen ändert
-          seinen Lesestatus nicht.
-        </p>
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader
+        eyebrow="Hinweise"
+        title="Deine Benachrichtigungen"
+        description="Gespeicherte Hinweise zu deinem Budget, Aufgaben, Zielen und Wochenrückblicken. Du bestimmst, was gelesen ist."
+        actions={<TextLink href="/account/home">Zurück zu Home</TextLink>}
+      />
+      <section aria-label="Neue Hinweise prüfen">
+        <Card className="gap-4">
+          <p className="text-sm">
+            „Hinweise prüfen“ sucht nach mindestens 90 % Nutzung deines
+            aktuellen Monatsbudgets, überfälligen offenen Aufgaben und Zielen
+            sowie gespeicherten Wochenrückblicken. Maßgeblich ist deine
+            Profilzeitzone {account.profile.time_zone}.
+          </p>
+          <NotificationForm query={query} />
+          <p className="text-xs text-muted-foreground">
+            Die Prüfung läuft auf deinen Klick. Pro Aufgabe, Ziel, Monatsbudget
+            oder Rückblick entsteht höchstens ein Hinweis. Erneutes Prüfen
+            ändert seinen Lesestatus nicht.
+          </p>
+        </Card>
       </section>
       <p role="status" className="text-sm font-medium">
         {data.unread} ungelesen · {data.total}{" "}
         {query.filter === "unread" ? "in dieser Ansicht" : "insgesamt"}
       </p>
-      <nav aria-label="Hinweise filtern" className="flex flex-wrap gap-3">
-        {(["all", "unread"] as const).map((filter) => (
-          <Link
-            key={filter}
-            href={notificationHref({ filter, page: 0 })}
-            aria-current={query.filter === filter ? "page" : undefined}
-            className="inline-flex min-h-11 items-center rounded-xl border px-4 text-sm aria-[current=page]:bg-accent"
-          >
-            {filter === "all" ? "Alle Hinweise" : "Nur ungelesene"}
-          </Link>
-        ))}
-      </nav>
+      <SegmentedNav
+        label="Hinweise filtern"
+        items={(["all", "unread"] as const).map((filter) => ({
+          href: notificationHref({ filter, page: 0 }),
+          label: filter === "all" ? "Alle Hinweise" : "Nur ungelesene",
+          current: query.filter === filter,
+        }))}
+      />
       {!data.items.length ? (
-        <section className="space-y-3 rounded-2xl border p-5">
+        <Card className="gap-3">
           <h2 className="text-xl font-semibold">
             {query.page
               ? "Keine Hinweise auf dieser Seite"
@@ -85,14 +76,14 @@ export async function NotificationsScreen({
               : "Mit „Hinweise prüfen“ wertest du deine Angaben aus. Ohne passende Auslöser bleibt diese Liste leer."}
           </p>
           {query.page > 0 && (
-            <Link
+            <TextLink
               href={notificationHref({ ...query, page: 0 })}
-              className="inline-flex min-h-11 items-center text-sm underline"
+              className="self-start"
             >
               Zur ersten Seite
-            </Link>
+            </TextLink>
           )}
-        </section>
+        </Card>
       ) : (
         <ul className="space-y-4">
           {data.items.map((item) => {
@@ -101,33 +92,30 @@ export async function NotificationsScreen({
               <li key={item.id}>
                 <article
                   aria-labelledby={`notice-${item.id}`}
-                  className="space-y-3 rounded-2xl border bg-card p-5"
+                  className="space-y-3 rounded-lg border bg-card p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h2
                       id={`notice-${item.id}`}
-                      className="text-lg font-semibold"
+                      className="min-w-0 text-lg font-semibold break-words"
                     >
                       {content.title}
                     </h2>
-                    <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium">
+                    <Badge tone={item.read_at ? "neutral" : "info"}>
                       {item.read_at ? "Gelesen" : "Ungelesen"}
-                    </span>
+                    </Badge>
                   </div>
-                  <p className="break-words text-sm">{content.detail}</p>
+                  <p className="text-sm break-words">{content.detail}</p>
                   <p className="text-xs text-muted-foreground">
                     Erstmals festgestellt:{" "}
                     {calendarStamp(item.created_at, item.time_zone)} ·{" "}
                     {item.time_zone}
                   </p>
-                  <Link
-                    href={content.href}
-                    className="inline-flex min-h-11 items-center text-sm underline"
-                  >
+                  <TextLink href={content.href}>
                     {item.kind === "review"
                       ? "Wochenrückblick öffnen"
                       : "Originaleintrag öffnen"}
-                  </Link>
+                  </TextLink>
                   <NotificationForm
                     key={`${item.id}-${item.revision}`}
                     query={query}
@@ -143,30 +131,14 @@ export async function NotificationsScreen({
           })}
         </ul>
       )}
-      {(query.page > 0 || (query.page + 1) * 25 < data.total) && (
-        <nav
-          aria-label="Hinweisseiten"
-          className="flex flex-wrap items-center justify-between gap-3 text-sm"
-        >
-          {query.page > 0 && (
-            <Link
-              href={notificationHref({ ...query, page: query.page - 1 })}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              Vorherige Seite
-            </Link>
-          )}
-          <span>Seite {query.page + 1}</span>
-          {(query.page + 1) * 25 < data.total && (
-            <Link
-              href={notificationHref({ ...query, page: query.page + 1 })}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              Nächste Seite
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pagination
+        label="Hinweisseiten"
+        page={query.page}
+        count={data.total}
+        pageSize={25}
+        unit="Hinweise"
+        href={(page) => notificationHref({ ...query, page })}
+      />
       <p className="text-xs text-muted-foreground">
         Der Anlass bleibt mit seinem ursprünglichen Datenstand gespeichert.
         Originaleinträge können inzwischen geändert oder erledigt sein.

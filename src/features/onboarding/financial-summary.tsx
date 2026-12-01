@@ -1,4 +1,10 @@
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { formatEuro, monthLabel, sumMinor } from "@/domain/money";
 import type { OnboardingData } from "@/server/onboarding";
@@ -11,15 +17,15 @@ export function FinancialSummary({ data }: { data: OnboardingData }) {
     data.state.expenses_status === "saved" &&
     data.income;
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <Card>
+        <CardHeader>
+          <CardTitle>Dein Monatsplan</CardTitle>
+          <CardDescription>
+            {data.state && monthLabel(data.state.month)} · EUR
+          </CardDescription>
+        </CardHeader>
         <CardContent className="space-y-5">
-          <div>
-            <h2 className="font-semibold">Dein Monatsplan</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {data.state && monthLabel(data.state.month)} · EUR
-            </p>
-          </div>
           <dl className="space-y-4 text-sm">
             <div className="flex flex-wrap justify-between gap-2">
               <dt>Einkommen</dt>
@@ -47,7 +53,7 @@ export function FinancialSummary({ data }: { data: OnboardingData }) {
               <dt className="text-muted-foreground">
                 Verbleibend vor variablen Ausgaben
               </dt>
-              <dd className="mt-2 break-words text-2xl font-semibold tracking-tight tabular-nums">
+              <dd className="mt-3 text-stat break-words">
                 {completeBasis
                   ? formatEuro(
                       sumMinor([data.income!.amount_minor, -fixed, -monthly]),
@@ -64,16 +70,16 @@ export function FinancialSummary({ data }: { data: OnboardingData }) {
         </CardContent>
       </Card>
       {data.income && (
-        <section className="rounded-xl border p-5">
-          <h2 className="mb-2 text-sm font-semibold">Dein Einkommen</h2>
+        <Card>
+          <CardTitle>Dein Einkommen</CardTitle>
           <p className="break-words text-sm text-muted-foreground">
             {data.income.name} · {formatEuro(data.income.amount_minor)}
           </p>
-        </section>
+        </Card>
       )}
       {data.expenses.length > 0 && (
-        <section className="rounded-xl border p-5">
-          <h2 className="mb-3 text-sm font-semibold">Deine Fixkosten</h2>
+        <Card>
+          <CardTitle>Deine Fixkosten</CardTitle>
           <ul className="space-y-3 text-sm">
             {data.expenses.map((item) => (
               <li
@@ -87,15 +93,15 @@ export function FinancialSummary({ data }: { data: OnboardingData }) {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Monatlich geplant ab {data.state && monthLabel(data.state.month)}.
             Keine zusätzlichen Ausgabenbuchungen.
           </p>
-        </section>
+        </Card>
       )}
       <Card>
+        <CardTitle>Dein Sparziel</CardTitle>
         <CardContent className="space-y-3">
-          <h2 className="font-semibold">Dein Sparziel</h2>
           {data.goal ? (
             <>
               <p className="break-words text-lg font-medium">

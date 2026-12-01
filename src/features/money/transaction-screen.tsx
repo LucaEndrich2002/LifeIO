@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { PageHeader } from "@/components/ui/page-header";
 import { monthInZone, monthSchema } from "@/domain/money";
 import { dateInZone, type TransactionKind } from "@/domain/transactions";
 import {
@@ -73,20 +74,17 @@ export async function TransactionScreen({
     };
   } else if (deleting) notFound();
   return (
-    <div className="space-y-7">
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          Money · EUR
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {kind === "income" ? "Einnahme" : "Ausgabe"}{" "}
-          {initial.operation === "create"
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        eyebrow="Money · EUR"
+        title={`${kind === "income" ? "Einnahme" : "Ausgabe"} ${
+          initial.operation === "create"
             ? "erfassen"
             : initial.operation === "delete"
               ? "löschen"
-              : "bearbeiten"}
-        </h1>
-      </div>
+              : "bearbeiten"
+        }`}
+      />
       <TransactionForm
         key={`${kind}-${id}-${initial.operation}`}
         kind={kind}

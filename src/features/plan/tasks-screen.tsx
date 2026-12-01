@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   taskQuerySchema,
@@ -10,6 +9,14 @@ import {
   taskIsOverdue,
 } from "@/domain/tasks";
 import { dateInZone } from "@/domain/transactions";
+import { Badge } from "@/components/ui/badge";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/field";
+import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { SegmentedNav } from "@/components/ui/segmented-nav";
+import { TextLink } from "@/components/ui/text-link";
 import { TaskForm } from "@/features/plan/task-form";
 import { requireMoneyAccount } from "@/server/money";
 import { loadTasks } from "@/server/tasks";
@@ -33,185 +40,162 @@ export async function TasksScreen({ query }: { query: TaskSearch }) {
   const week = taskWeek(selected.day);
   const suffix = taskListHref(selected).slice("/account/plan".length);
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">Deine Aufgaben</h1>
-      <Link
-        href="/account/plan/calendar"
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
-        Kalender öffnen
-      </Link>
-      <Link
-        href="/account/ai/plan"
-        className="ml-4 inline-flex min-h-11 items-center text-sm underline"
-      >
-        Diese Woche mit Life AI einordnen
-      </Link>
-      <p className="text-sm text-muted-foreground">
-        Ein nächster Schritt nach dem anderen. Heute ist der{" "}
-        {taskDateLabel(today)} in deiner Profilzeitzone{" "}
-        {account.profile.time_zone}.
-      </p>
-      <Link
-        href={`/account/plan/new${suffix}`}
-        className="inline-flex min-h-12 items-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground"
-      >
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader
+        eyebrow="Plan · Aufgaben"
+        title="Deine Aufgaben"
+        description={
+          <>
+            Ein nächster Schritt nach dem anderen. Heute ist der{" "}
+            {taskDateLabel(today)} in deiner Profilzeitzone{" "}
+            {account.profile.time_zone}.
+          </>
+        }
+        actions={
+          <>
+            <TextLink href="/account/plan/calendar">Kalender öffnen</TextLink>
+            <TextLink href="/account/ai/plan">
+              Diese Woche mit Life AI einordnen
+            </TextLink>
+          </>
+        }
+      />
+      <ButtonLink href={`/account/plan/new${suffix}`} size="lg">
         Aufgabe anlegen
-      </Link>
-      <nav aria-label="Aufgabenstatus" className="flex flex-wrap gap-5 text-sm">
-        {(["open", "completed"] as const).map((status) => (
-          <Link
-            key={status}
-            href={taskListHref({ ...selected, status, page: 0 })}
-            aria-current={selected.status === status ? "page" : undefined}
-            className="inline-flex min-h-11 items-center underline aria-[current=page]:font-bold"
-          >
-            {status === "open" ? "Offen" : "Erledigt"}
-          </Link>
-        ))}
-      </nav>
-      <nav
-        aria-label="Aufgabenansicht"
-        className="flex flex-wrap gap-5 text-sm"
-      >
-        {(Object.keys(taskViews) as (keyof typeof taskViews)[]).map((view) => (
-          <Link
-            key={view}
-            href={taskListHref({ ...selected, view, page: 0 })}
-            aria-current={selected.view === view ? "page" : undefined}
-            className="inline-flex min-h-11 items-center underline aria-[current=page]:font-bold"
-          >
-            {taskViews[view]}
-          </Link>
-        ))}
-      </nav>
-      {(selected.view === "day" || selected.view === "week") && (
-        <form method="get" className="space-y-3">
-          <input type="hidden" name="view" value={selected.view} />
-          <input type="hidden" name="status" value={selected.status} />
-          <label htmlFor="task-day" className="block text-sm font-medium">
-            {selected.view === "week"
-              ? "Tag in der gewünschten Woche"
-              : "Tag auswählen"}
-          </label>
-          <input
-            id="task-day"
-            type="date"
-            name="day"
-            defaultValue={selected.day}
-            required
-            min="2000-01-01"
-            max="2100-12-31"
-            className="min-h-12 w-full min-w-0 rounded-xl border bg-background px-3 text-base"
-          />
-          <button className="min-h-11 rounded-xl border px-4 text-sm">
-            Zeitraum anzeigen
-          </button>
-          <p className="text-sm">
-            {selected.view === "week"
-              ? `${taskDateLabel(week.start)} – ${taskDateLabel(week.end)} · Montag bis Sonntag`
-              : taskDateLabel(selected.day)}
+      </ButtonLink>
+      <div className="space-y-4">
+        <SegmentedNav
+          label="Aufgabenstatus"
+          items={(["open", "completed"] as const).map((status) => ({
+            href: taskListHref({ ...selected, status, page: 0 }),
+            label: status === "open" ? "Offen" : "Erledigt",
+            current: selected.status === status,
+          }))}
+        />
+        <SegmentedNav
+          label="Aufgabenansicht"
+          items={(Object.keys(taskViews) as (keyof typeof taskViews)[]).map(
+            (view) => ({
+              href: taskListHref({ ...selected, view, page: 0 }),
+              label: taskViews[view],
+              current: selected.view === view,
+            }),
+          )}
+        />
+        {(selected.view === "day" || selected.view === "week") && (
+          <form method="get" className="space-y-3">
+            <input type="hidden" name="view" value={selected.view} />
+            <input type="hidden" name="status" value={selected.status} />
+            <Field
+              id="task-day"
+              label={
+                selected.view === "week"
+                  ? "Tag in der gewünschten Woche"
+                  : "Tag auswählen"
+              }
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  type="date"
+                  name="day"
+                  defaultValue={selected.day}
+                  required
+                  min="2000-01-01"
+                  max="2100-12-31"
+                />
+              )}
+            </Field>
+            <Button variant="secondary">Zeitraum anzeigen</Button>
+            <p className="text-sm">
+              {selected.view === "week"
+                ? `${taskDateLabel(week.start)} – ${taskDateLabel(week.end)} · Montag bis Sonntag`
+                : taskDateLabel(selected.day)}
+            </p>
+          </form>
+        )}
+      </div>
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <p role="status" className="text-sm font-medium">
+            {data.total} {selected.status === "open" ? "offene" : "erledigte"}{" "}
+            Aufgaben in dieser Ansicht
           </p>
-        </form>
-      )}
-      <p role="status" className="text-sm">
-        {data.total} {selected.status === "open" ? "offene" : "erledigte"}{" "}
-        Aufgaben in dieser Ansicht
-      </p>
-      <p className="text-xs text-muted-foreground">
-        Nach Fälligkeit, dann Priorität sortiert. Aufgaben ohne Datum stehen am
-        Ende.
-      </p>
-      {data.items.length ? (
-        <ul className="space-y-4">
-          {data.items.map((task) => (
-            <li key={task.id} className="space-y-3 rounded-xl border p-4">
-              <h2 className="break-words font-semibold">{task.title}</h2>
-              <p className="text-sm">
-                Priorität: {taskPriorities[task.priority]} ·{" "}
-                {task.completed_at ? "Erledigt" : "Offen"}
-              </p>
-              <p className="text-sm">
-                {task.due_on
-                  ? `Fällig am ${taskDateLabel(task.due_on)}`
-                  : "Ohne Fälligkeitsdatum"}
-                {taskIsOverdue(task, today) && (
-                  <span className="ml-2 font-semibold">· Überfällig</span>
-                )}
-              </p>
-              <TaskForm
-                initial={{
-                  ...selected,
-                  ...task,
-                  due_on: task.due_on ?? "",
-                  operation: task.completed_at ? "reopen" : "complete",
-                }}
-              />
-              <div className="flex flex-wrap gap-5 text-sm">
-                <Link
-                  href={`/account/plan/${task.id}${suffix}`}
-                  aria-label={`${task.title} bearbeiten`}
-                  className="inline-flex min-h-11 items-center underline"
-                >
-                  Bearbeiten
-                </Link>
-                <Link
-                  href={`/account/plan/${task.id}${suffix}&action=remove`}
-                  aria-label={`${task.title} löschen`}
-                  className="inline-flex min-h-11 items-center underline"
-                >
-                  Löschen
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rounded-xl border p-5 text-sm">
-          {data.total
-            ? "Auf dieser Seite gibt es keine Aufgaben. Gehe zur vorherigen Seite."
-            : "In dieser Ansicht gibt es noch keine Aufgaben. Lege eine Aufgabe an oder wähle einen anderen Filter."}
-        </p>
-      )}
-      {(data.total > 25 || selected.page > 0) && (
-        <nav
-          aria-label="Aufgabenseiten"
-          className="flex flex-wrap gap-5 text-sm"
-        >
-          {selected.page > 0 && (
-            <Link
-              href={taskListHref({ ...selected, page: selected.page - 1 })}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              Vorherige Seite
-            </Link>
-          )}
-          <span className="py-3">
-            Seite {selected.page + 1} · {data.total} Aufgaben
-          </span>
-          {(selected.page + 1) * 25 < data.total && (
-            <Link
-              href={taskListHref({ ...selected, page: selected.page + 1 })}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              Nächste Seite
-            </Link>
-          )}
-        </nav>
-      )}
-      <div className="flex flex-wrap gap-5 text-sm">
-        <Link
-          href="/account/goals"
-          className="inline-flex min-h-11 items-center underline"
-        >
-          Zu deinen Zielen
-        </Link>
-        <Link
-          href="/account/money"
-          className="inline-flex min-h-11 items-center underline"
-        >
-          Zur Finanzübersicht
-        </Link>
+          <p className="text-xs text-muted-foreground">
+            Nach Fälligkeit, dann Priorität sortiert. Aufgaben ohne Datum stehen
+            am Ende.
+          </p>
+        </div>
+        {data.items.length ? (
+          <ul className="space-y-4">
+            {data.items.map((task) => (
+              <li
+                key={task.id}
+                className="space-y-3 rounded-lg border bg-card p-4"
+              >
+                <h2 className="break-words font-semibold">{task.title}</h2>
+                <div className="space-y-1 text-sm text-muted-foreground">
+                  <p>
+                    Priorität: {taskPriorities[task.priority]} ·{" "}
+                    {task.completed_at ? "Erledigt" : "Offen"}
+                  </p>
+                  <p>
+                    {task.due_on
+                      ? `Fällig am ${taskDateLabel(task.due_on)}`
+                      : "Ohne Fälligkeitsdatum"}
+                    {taskIsOverdue(task, today) && (
+                      <span className="ml-2">
+                        · <Badge tone="destructive">Überfällig</Badge>
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <TaskForm
+                  initial={{
+                    ...selected,
+                    ...task,
+                    due_on: task.due_on ?? "",
+                    operation: task.completed_at ? "reopen" : "complete",
+                  }}
+                />
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                  <TextLink
+                    href={`/account/plan/${task.id}${suffix}`}
+                    aria-label={`${task.title} bearbeiten`}
+                  >
+                    Bearbeiten
+                  </TextLink>
+                  <TextLink
+                    href={`/account/plan/${task.id}${suffix}&action=remove`}
+                    aria-label={`${task.title} löschen`}
+                    tone="destructive"
+                  >
+                    Löschen
+                  </TextLink>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Card>
+            <p className="text-sm">
+              {data.total
+                ? "Auf dieser Seite gibt es keine Aufgaben. Gehe zur vorherigen Seite."
+                : "In dieser Ansicht gibt es noch keine Aufgaben. Lege eine Aufgabe an oder wähle einen anderen Filter."}
+            </p>
+          </Card>
+        )}
+        <Pagination
+          label="Aufgabenseiten"
+          page={selected.page}
+          count={data.total}
+          unit="Aufgaben"
+          href={(page) => taskListHref({ ...selected, page })}
+        />
+      </section>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <TextLink href="/account/goals">Zu deinen Zielen</TextLink>
+        <TextLink href="/account/money">Zur Finanzübersicht</TextLink>
       </div>
     </div>
   );

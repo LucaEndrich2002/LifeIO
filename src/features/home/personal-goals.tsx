@@ -1,5 +1,9 @@
-import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
 import { Progress } from "@/components/ui/progress";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { TextLink } from "@/components/ui/text-link";
 import { formatEuro } from "@/domain/money";
 import { taskDateLabel } from "@/domain/tasks";
 import { homeGoalStatus } from "@/domain/home";
@@ -19,37 +23,29 @@ export function HomeGoals({
       aria-labelledby="home-goals-title"
       className="space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="home-goals-title" className="text-xl font-semibold">
-          Deine Ziele
-        </h2>
-        <Link
-          href="/account/goals"
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Ziele verwalten
-        </Link>
-      </div>
+      <SectionHeading
+        id="home-goals-title"
+        title="Deine Ziele"
+        className="flex-wrap items-center"
+        action={<TextLink href="/account/goals">Ziele verwalten</TextLink>}
+      />
       <p className="text-sm text-muted-foreground">
         {data.goals.total} Ziele · Offene Ziele zuerst, nach Zieldatum.
         Fortschritt und Prognosen zeigen den aktuellen Stand.
       </p>
       {!data.goals.items.length ? (
-        <div className="rounded-2xl border bg-card p-6 text-sm">
+        <Card className="gap-2 text-sm">
           <p>
             {data.goals.total
               ? "Auf dieser Seite gibt es keine Ziele. Gehe zur vorherigen Seite."
               : "Was möchtest du erreichen? Lege dein erstes Ziel an."}
           </p>
           {!data.goals.total && (
-            <Link
-              href="/account/goals/new?kind=personal"
-              className="inline-flex min-h-11 items-center underline"
-            >
+            <TextLink href="/account/goals/new?kind=personal" tone="primary">
               Erstes Ziel anlegen
-            </Link>
+            </TextLink>
           )}
-        </div>
+        </Card>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.goals.items.map((goal) => {
@@ -57,22 +53,19 @@ export function HomeGoals({
             return (
               <li
                 key={goal.id}
-                className="space-y-3 rounded-2xl border bg-card p-6"
+                className="min-w-0 space-y-3 rounded-lg border bg-card p-4"
               >
                 <p className="text-xs text-muted-foreground">
                   {goal.kind === "financial" ? "Sparziel" : "Persönliches Ziel"}
                 </p>
                 <h3 className="break-words font-semibold">
-                  <Link
-                    href={`/account/goals/${goal.id}`}
-                    className="inline-flex min-h-11 items-center underline"
-                  >
+                  <TextLink href={`/account/goals/${goal.id}`} size="base">
                     {goal.name}
-                  </Link>
+                  </TextLink>
                 </h3>
                 {status.progress !== null ? (
                   <>
-                    <p className="text-2xl font-semibold tabular-nums">
+                    <p className="font-display text-2xl font-medium tabular-nums">
                       {status.percent} %
                     </p>
                     <Progress
@@ -91,17 +84,19 @@ export function HomeGoals({
                     : `${goal.milestone_completed} von ${goal.milestone_total} Meilensteinen erledigt`}
                 </p>
                 <p className="text-sm">
-                  {status.reached
-                    ? "Ziel erreicht"
-                    : goal.deadline
-                      ? `Zieldatum: ${taskDateLabel(goal.deadline)}`
-                      : "Ohne Zieldatum"}
+                  {status.reached ? (
+                    <Badge tone="success">Ziel erreicht</Badge>
+                  ) : goal.deadline ? (
+                    `Zieldatum: ${taskDateLabel(goal.deadline)}`
+                  ) : (
+                    "Ohne Zieldatum"
+                  )}
                 </p>
                 {!status.reached &&
                   goal.deadline &&
                   goal.deadline < data.day && (
-                    <p className="text-sm font-medium text-destructive">
-                      Zieldatum überschritten
+                    <p>
+                      <Badge tone="destructive">Zieldatum überschritten</Badge>
                     </p>
                   )}
                 {status.forecast?.status === "projected" && (
@@ -126,32 +121,17 @@ export function HomeGoals({
           })}
         </ul>
       )}
-      {(data.goals.total > 6 || page > 0) && (
-        <nav
-          aria-label="Dashboard-Zielseiten"
-          className="flex flex-wrap items-center gap-5 text-sm"
-        >
-          {page > 0 && (
-            <a
-              href={href(page - 1)}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              Vorherige Zielseite
-            </a>
-          )}
-          <span>
-            Seite {page + 1} · {data.goals.total} Ziele
-          </span>
-          {(page + 1) * 6 < data.goals.total && (
-            <a
-              href={href(page + 1)}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              Nächste Zielseite
-            </a>
-          )}
-        </nav>
-      )}
+      <Pagination
+        label="Dashboard-Zielseiten"
+        page={page}
+        count={data.goals.total}
+        pageSize={6}
+        unit="Ziele"
+        href={href}
+        reload
+        previousLabel="Vorherige Zielseite"
+        nextLabel="Nächste Zielseite"
+      />
       {data.goals.items.some((goal) => goal.kind === "financial") && (
         <p className="text-xs leading-relaxed text-muted-foreground">
           Prognosen verwenden den tatsächlichen Sparstand und die geplanten

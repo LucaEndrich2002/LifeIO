@@ -1,7 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { TextLink } from "@/components/ui/text-link";
 import type { milestoneMutationSchema } from "@/domain/milestones";
 import type { FormState } from "@/features/auth/form-state";
 import { saveMilestone } from "@/server/milestone-actions";
@@ -34,89 +37,62 @@ export function MilestoneForm({ initial }: { initial: MilestoneInitial }) {
           <input key={key} type="hidden" name={key} value={initial[key]} />
         ),
       )}
-      <fieldset
-        disabled={pending}
-        className="min-w-0 space-y-4 disabled:opacity-60"
-      >
+      <fieldset disabled={pending} className="min-w-0 space-y-4">
         <legend className="sr-only">
           {initial.title || "Neuer Meilenstein"}
         </legend>
         {editing && (
-          <div>
-            <label
-              htmlFor={`milestone-${initial.id}`}
-              className="mb-2 block text-sm font-medium"
-            >
-              Name des Meilensteins
-            </label>
-            <input
-              id={`milestone-${initial.id}`}
-              name="title"
-              maxLength={160}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              aria-invalid={!!state.errors?.title}
-              aria-describedby={`milestone-${initial.id}-error`}
-              className="min-h-12 w-full rounded-xl border bg-background px-3 text-base"
-            />
-            <p id={`milestone-${initial.id}-error`} className="mt-2 text-sm">
-              {state.errors?.title}
-            </p>
-          </div>
+          <Field
+            id={`milestone-${initial.id}`}
+            label="Name des Meilensteins"
+            error={state.errors?.title}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                name="title"
+                maxLength={160}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            )}
+          </Field>
         )}
         {initial.operation === "remove" && (
           <>
-            <p className="break-words rounded-xl border p-4 text-sm">
+            <p className="break-words rounded-lg border bg-card p-4 text-sm">
               {initial.title}
             </p>
             <p className="text-sm text-muted-foreground">
               Der Meilenstein zählt danach nicht mehr zum
               Meilenstein-Fortschritt.
             </p>
-            <label className="flex min-h-12 items-start gap-3 rounded-xl border p-4 text-sm">
-              <input
-                type="checkbox"
-                name="confirm"
-                value="yes"
-                checked={confirmed}
-                onChange={(e) => setConfirmed(e.target.checked)}
-                className="mt-1 size-4"
-              />
-              <span>Diesen Meilenstein entfernen</span>
-            </label>
+            <ConfirmCheckbox
+              name="confirm"
+              value="yes"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            >
+              Diesen Meilenstein entfernen
+            </ConfirmCheckbox>
           </>
         )}
-        <button
-          disabled={pending}
-          aria-label={compact ? `${label}: ${initial.title}` : undefined}
-          className={
-            compact
-              ? "min-h-11 rounded-lg border px-3 text-sm font-medium"
-              : "min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
-          }
-        >
-          {pending ? "Speichern …" : label}
-        </button>
-      </fieldset>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-3 text-sm">
-          <p>{state.message}</p>
-          <a
-            href={destination}
-            className="inline-flex min-h-11 items-center underline"
+        {compact ? (
+          <Button
+            variant="secondary"
+            disabled={pending}
+            aria-label={`${label}: ${initial.title}`}
           >
-            Aktuellen Stand öffnen
-          </a>
-        </div>
-      )}
-      {!compact && (
-        <Link
-          href={destination}
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Abbrechen und zurück
-        </Link>
-      )}
+            {pending ? "Speichern …" : label}
+          </Button>
+        ) : (
+          <Button size="lg" disabled={pending} className="w-full sm:w-auto">
+            {pending ? "Speichern …" : label}
+          </Button>
+        )}
+      </fieldset>
+      <FormAlert message={state.message} recoveryHref={destination} />
+      {!compact && <TextLink href={destination}>Abbrechen und zurück</TextLink>}
     </form>
   );
 }
