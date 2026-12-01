@@ -10,15 +10,22 @@ export function AuthForm({
   mode,
   action,
   submitLabel,
+  requireCurrentPassword,
 }: {
   mode: AuthMode;
   action: (previous: FormState, form: FormData) => Promise<FormState>;
   submitLabel: string;
+  requireCurrentPassword?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {
     status: "idle",
   });
-  const [values, setValues] = useState({ email: "", password: "", token: "" });
+  const [values, setValues] = useState({
+    email: "",
+    currentPassword: "",
+    password: "",
+    token: "",
+  });
   const fields = [
     ...(mode !== "password"
       ? [
@@ -28,6 +35,19 @@ export function AuthForm({
             type: "email",
             autoComplete: "email",
             maxLength: 254,
+          },
+        ]
+      : []),
+    // The server also asks when an e-mail-code session expired meanwhile.
+    ...(mode === "password" &&
+    (requireCurrentPassword || state.errors?.currentPassword)
+      ? [
+          {
+            name: "currentPassword" as const,
+            label: "Aktuelles Passwort",
+            type: "password",
+            autoComplete: "current-password",
+            maxLength: 128,
           },
         ]
       : []),
