@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   mailCode,
@@ -16,6 +17,29 @@ beforeAll(async () => {
   b = await createPlanFixture();
   await createTask(a, "Konto aufräumen", "2026-09-15");
   await createTask(b, "Bleibt erhalten", "2026-09-15");
+  // A removed expense leaves an ID reservation that the deletion must clear too.
+  const removed = randomUUID();
+  for (const [operation, payload] of [
+    [
+      "create",
+      {
+        name: "Entfernt",
+        amount: 1234,
+        spent_on: "2026-09-15",
+        category: "other",
+      },
+    ],
+    ["delete", {}],
+  ] as const) {
+    const { error } = await a.client.rpc("mutate_money", {
+      p_kind: "expense",
+      p_operation: operation,
+      p_id: removed,
+      p_revision: 0,
+      p_payload: payload,
+    });
+    if (error) throw new Error("Could not prepare a removed expense.");
+  }
 });
 afterAll(async () => {
   for (const fixture of [a, b])
@@ -48,7 +72,13 @@ describe("delete_own_account", () => {
 
   it("removes the caller's auth user and every owned row, nothing else", async () => {
     const before = await ownedRows(a.id);
-    for (const table of ["profiles", "onboarding", "goals", "tasks"])
+    for (const table of [
+      "profiles",
+      "onboarding",
+      "goals",
+      "tasks",
+      "money_removals",
+    ])
       expect(before.counts[table], table).toBeGreaterThan(0);
     const othersBefore = await ownedRows(b.id);
 

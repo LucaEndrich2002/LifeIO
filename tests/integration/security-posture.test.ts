@@ -14,6 +14,7 @@ const tables = [
   "goal_rates",
   "goals",
   "incomes",
+  "money_removals",
   "notifications",
   "onboarding",
   "profiles",

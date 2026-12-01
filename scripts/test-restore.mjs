@@ -27,7 +27,7 @@ await withIsolatedDatabase(
     sql(source, read("tests/recovery/verify-access.sql"));
     const before = snapshot(source);
     check(
-      before.catalog.relations.length === 15 &&
+      before.catalog.relations.length === 16 &&
         before.catalog.functions.length === 29,
       "Review the application inventory before extending this rehearsal",
     );
@@ -51,7 +51,7 @@ await withIsolatedDatabase(
       "Missing migration history",
     );
     console.log(
-      "Isolated source prepared: 15 populated application tables, two fictional users, access controls verified.",
+      "Isolated source prepared: 16 populated application tables, two fictional users, access controls verified.",
     );
 
     setPhase("logical backup");
