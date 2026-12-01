@@ -30,16 +30,22 @@ const accessToken = (sub, session) =>
   ].join(".");
 
 // A stand-in for restored Auth and the Data API. Backup refresh tokens renew
-// until the session-end SQL runs as postgres (unless `ignoreEnd`).
-async function rehearse(t, { ignoreEnd = false, remaining = "0" } = {}) {
+// until the session-end SQL runs as postgres (unless `ignoreEnd`), or never
+// (`rejectBackup`).
+async function rehearse(
+  t,
+  { ignoreEnd = false, remaining = "0", rejectBackup = false } = {},
+) {
   const sessions = new Map(
-    accounts.map((account, index) => [
-      account.refresh,
-      {
-        sub: account.id,
-        session: `0000000${index}-0000-4000-8000-000000000000`,
-      },
-    ]),
+    rejectBackup
+      ? []
+      : accounts.map((account, index) => [
+          account.refresh,
+          {
+            sub: account.id,
+            session: `0000000${index}-0000-4000-8000-000000000000`,
+          },
+        ]),
   );
   const access = new Map();
   const events = [];
@@ -130,9 +136,23 @@ test("a restore ends every backup session with the runbook SQL run as postgres",
 
 test("a backup session that still renews after the session end fails the drill", async (t) => {
   const { run } = await rehearse(t, { ignoreEnd: true });
+  // Status and error code only: the tokens of the 200 response stay out.
   await assert.rejects(run, {
-    message: "A backup session still renews after ending all restored sessions",
+    message:
+      "A backup session still renews after ending all restored sessions: HTTP 200, error_code none",
   });
+});
+
+test("a backup refresh token rejected before the session end names status and error code", async (t) => {
+  const { run, events } = await rehearse(t, { rejectBackup: true });
+  await assert.rejects(run, {
+    message:
+      "Backup refresh token rejected before the session end: HTTP 400, error_code refresh_token_not_found",
+  });
+  assert.deepEqual(events, [
+    ["phase", "restored backup sessions"],
+    ["refresh", accounts[0].refresh, 400],
+  ]);
 });
 
 test("sessions left in Auth after the session end fail the drill", async (t) => {
