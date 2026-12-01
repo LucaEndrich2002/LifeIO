@@ -4,7 +4,7 @@ Nachtrag 01.12.2026: Die Codex-Automation ist auf Wunsch des Nutzers entfernt; d
 
 Stand: 01.12.2026. Nur freigegebener V1-Umfang in kleinen Arbeitsbranches. Keine KI-/OpenAI-Live-Tests, bezahlten Credits/Resets, öffentlichen Deployments, Main-Merges oder Nachrichten an Dritte. Unter 10 % Rest in einem verfügbaren Kontingentfenster keine umfangreiche neue Arbeit.
 
-## Aktueller Fortsetzungspunkt
+## Letzter Codex-Stand (01.12.2026, archiviert)
 
 Branch `codex/account-deletion-consent-error`, Basis `ed303e1`. Begrenzter V1-Fix: Die Kontolöschung zeigt die bereits serverseitig gelieferte Fehlermeldung zu fehlender Zustimmung jetzt am Kontrollkästchen, mit `aria-invalid` und zugeordneter Beschreibung. Zustimmung bleibt ausdrücklich erforderlich und wird nicht automatisch gesetzt. Server Action, Passwortprüfung, RPC und Datenbankrechte bleiben unverändert.
 

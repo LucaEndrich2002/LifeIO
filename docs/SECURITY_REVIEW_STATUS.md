@@ -293,7 +293,7 @@ Dokumentiert, nicht behoben: die verbleibende Session nach gescheitertem RPC (ob
 
 ## Formular-Nachtrag vom 01.12.2026
 
-Branch `codex/account-deletion-consent-error`, Basis `ed303e1`. Der begrenzte Fix betrifft ausschließlich die Anzeige der bereits serverseitig gelieferten fehlenden Löschbestätigung. Das Kontrollkästchen erhält bei Fehler eine sichtbare und über `aria-describedby` zugeordnete Meldung sowie `aria-invalid`. Eine korrigierte Übermittlung ohne Bestätigungsfehler entfernt diese Zuordnung wieder. Checkbox-Pflicht, allgemeine Fehlermeldung, Passwortprüfung, Autorisierung, RPC und Datenbankrechte bleiben unverändert.
+Ursprünglich Codex-Branch `codex/account-deletion-consent-error` (`8e971c9`); am 01.12.2026 als `b7faf47` auf `claude/v1-restarbeiten-20261128` übernommen. Der begrenzte Fix betrifft ausschließlich die Anzeige der bereits serverseitig gelieferten fehlenden Löschbestätigung. Das Kontrollkästchen erhält bei Fehler eine sichtbare und über `aria-describedby` zugeordnete Meldung sowie `aria-invalid`. Eine korrigierte Übermittlung ohne Bestätigungsfehler entfernt diese Zuordnung wieder. Checkbox-Pflicht, allgemeine Fehlermeldung, Passwortprüfung, Autorisierung, RPC und Datenbankrechte bleiben unverändert.
 
 Die UI-Regression scheiterte zunächst an der fehlenden Meldung (ein Fehler, neun bestandene Kontrollfälle). Nach Behebung bestehen alle zehn gezielten Tests. Der zusätzliche Server-Action-Test prüft die tatsächliche Abweisung ohne Zustimmung vor `getUser`, Passwortanmeldung, RPC oder Abmeldung mit vollständig ersetztem Supabase-Client. Keine echte Datenbank oder Kontolöschung für diese Tests.
 
