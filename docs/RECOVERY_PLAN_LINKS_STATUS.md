@@ -1,6 +1,6 @@
 # Gesicherte Ziel-Verknüpfungen mit Aufgaben und Terminen
 
-## Vorbereitet: Gesicherten Termin bearbeiten
+## In CI nachgewiesen: Gesicherten Termin bearbeiten
 
 Stand 16.11.2026. Branch `codex/recovery-calendar-edit`, Basis PR #45. `scripts/recovery-calendar-edit.mjs` erweitert die bestehende Money-Restore-Probe um Terminbearbeitung für beide Konten auf Desktop/Mobil. Ein ungültiges Nullintervall muss ohne Datenänderung abgewiesen werden. Anschließend sollen Tastatur-Speichern, Neuladen und erneutes Öffnen Titel, Terminzeitzone und Zeitpunkte bestätigen. Der Wechsel nach UTC endet um Mitternacht in der Profilzeitzone Europe/Berlin; der Folgetag darf den Termin nicht enthalten. Ein zweiter Edit stellt Titel und ursprüngliche Zeiten wieder her, damit die weiteren bestehenden Fälle dieselben fachlichen Ausgangswerte behalten.
 
