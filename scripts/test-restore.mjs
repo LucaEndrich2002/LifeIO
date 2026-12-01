@@ -1,4 +1,7 @@
-import { recoverySnapshot } from "./recovery-snapshot.mjs";
+import {
+  recoverySnapshot,
+  verifyComparisonSensitivity,
+} from "./recovery-snapshot.mjs";
 import { restoreArchive } from "./restore-archive.mjs";
 import {
   check,
@@ -25,6 +28,9 @@ await withIsolatedDatabase(
     sql(source, read("tests/recovery/fixtures.sql"));
     setPhase("source access controls");
     sql(source, read("tests/recovery/verify-access.sql"));
+    // Control run: wrong test arguments fail here, before any restore.
+    setPhase("source write paths");
+    sql(source, read("tests/recovery/verify-writes.sql"));
     const before = snapshot(source);
     check(
       before.catalog.relations.length === 16 &&
@@ -93,13 +99,17 @@ await withIsolatedDatabase(
     );
     setPhase("restored access controls and writable owner flow");
     sql(target, read("tests/recovery/verify-access.sql"));
+    setPhase("restored write paths and account deletion");
+    sql(target, read("tests/recovery/verify-writes.sql"));
     same(
       snapshot(target).rows,
       before.rows,
-      "Access checks must roll back their test writes",
+      "Access and write checks must roll back their test writes",
     );
+    setPhase("comparison sensitivity");
+    verifyComparisonSensitivity({ sql, snapshot }, target, before);
     console.log(
-      `Restore passed: all rows, schema definitions, constraints, indexes, triggers, rights and ${migrations.length} migration records match; owner/foreign/anonymous checks passed.`,
+      `Restore passed: all rows, schema definitions, constraints, indexes, triggers, rights and ${migrations.length} migration records match; owner/foreign/anonymous checks, restored write paths and account deletion passed; the comparison detected a changed amount, grant and CHECK.`,
     );
   },
 );
