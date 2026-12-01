@@ -74,6 +74,10 @@ Ein [Abhängigkeits-Sicherheitsupdate](../LOGS_SECRETS_LIMITS_STATUS.md#ergänzu
 
 Die nächste externe Voraussetzung für J05 sind fünf Testpersonen. Für Hosting und Beta werden danach konkrete Konto-/Region-/Kosten- und Produktentscheidungen gebraucht. Diese werden nicht stillschweigend durch technische Defaults ersetzt.
 
+## Backlog
+
+- Lesestatus umschalten auf `/account/notifications`: Der Fokus geht verloren (`key` mit Revision, `src/features/notifications/notifications-screen.tsx:120`), und Screenreader erhalten keine Bestätigung, seit der Zähler „N ungelesen · M insgesamt“ keine Statuszeile mehr ist. Möglich: Fokus am umgeschalteten Bedienelement halten oder eine Meldung in der einzigen Statuszeile zeigen.
+
 ## Abgrenzung
 
 Die Planungserklärung zeigt offene Aufgaben dieser Woche und noch anstehende Termine. Der gespeicherte Wochenrückblick ist zusätzlich umgesetzt und benötigt keine KI-Anfragen. Einzelne Sparprognosen und eine seitenweise Einordnung mehrerer Ziele sind vorhanden. Monat, Woche und Zielseite lassen sich auch direkt im KI-Bereich auf Home erklären; die Abnahme echter Antworten bleibt ausgesetzt.

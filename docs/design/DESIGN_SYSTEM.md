@@ -80,7 +80,7 @@ Entfernt: `AccountShell`, `LinkPages`, `AreaLink` sowie doppelte Feldklassen.
 - Jede Seite beginnt mit `PageHeader` (Eyebrow „Bereich · Kontext“); Titeltexte bleiben wörtlich.
 - Listen: `ul`/`li` als Karte (`rounded-lg border bg-card p-4`), Metazeile `text-sm text-muted-foreground`, Aktionen als `TextLink`s, destruktive mit `tone="destructive"`.
 - Formulare: `Field` je Steuerelement, Submit als `Button size="lg"` (mobil volle Breite), `FormAlert` direkt über den Aktionen, Abbrechen als `TextLink`; `fieldset disabled` für Pending.
-- Leerzustände: in der öffentlichen Vorschau als `EmptyState` in einer Karte, im Kontobereich als `Card` mit `<p>`. Pro `main` genau eine Statuszeile (`role="status"`).
+- Leerzustände: in der öffentlichen Vorschau als `EmptyState` in einer Karte, im Kontobereich als `Card` mit `<p>`. Pro `main` höchstens eine Statuszeile (`role="status"`).
 - Bedeutungshinweise („Budget überschritten“, „Überfällig“ usw.) als `Badge` mit Text.
 - Dashboards: KPI-Reihe aus `Stat`-Karten, ab `lg` zwei Spalten, Ziele mit `Progress`, Hinweise als `Callout`.
 
@@ -114,7 +114,8 @@ Offen:
 Quelle: Abschluss-Review des Redesign-Branches (`8000444..5e1537e`) und Re-Review der Fix-Welle `2b8540a`, beide am 27.11.2026, bis zum 28.11.2026 nur im Sitzungsverlauf festgehalten. `2b8540a` behob die zwei wichtigen Befunde (Navigationspunkte 40 px, fehlendes Disclosure-Dreieck im Wochenrückblick) und fünf Minors (Leerzeichen im Eyebrow-Pfad, mobile Fokusreihenfolge, doppelter Abstand unten, `SectionHeading` mit `flex-wrap`, Doku). Der geänderte Hinweis-Zähler ist oben unter „Richtung und Warum“ als gewollt dokumentiert. Stand der übrigen Punkte am 28.11.2026, gegen den Code geprüft:
 
 - Doppeltes `role=status` auf `/account` nach Passwortwechsel und Profilspeichern: behoben in `fea06cf`. Der Unit-Test `src/features/profile/profile-form.test.tsx` läuft lokal; der erweiterte Schritt in `tests/auth-e2e/account.spec.ts` bestand am 28.11.2026 in CI.
-- Doppeltes `role=status` auf `/account/notifications` nach „Hinweise prüfen“: Zähler `src/features/notifications/notifications-screen.tsx:52` und Erfolgsmeldung `src/features/notifications/notification-form.tsx:55`. Offen; schon vor dem Redesign so, kein Test. Widerspricht dem Seitenmuster „pro `main` genau eine Statuszeile“.
+- Doppeltes `role=status` auf `/account/notifications` nach „Hinweise prüfen“: behoben. Das Ergebnis der Prüfung ist die einzige Statuszeile; der Zähler „N ungelesen · M insgesamt“ ist einfacher Text ohne `role` (`src/features/notifications/notifications-screen.tsx`). Unit-Test `notifications-screen.test.tsx` läuft lokal, die Auth-E2E prüft die Rolle strikt.
+- Lesestatus umschalten auf `/account/notifications`: Der Fokus geht verloren (`key` mit Revision, `notifications-screen.tsx:120`), und der Zähler wird nicht mehr angesagt. Offen; siehe `docs/product/V1_STATUS.md`.
 - Skip-Link ab `lg`: `focus:not-sr-only` setzt `position: static`, der fokussierte Link wird zum Grid-Element, `main` und Fußzeile rutschen kurz eine Zeile tiefer (`src/components/app-shell.tsx:17`). Offen; möglicher Fix `focus:fixed`.
 - Desktop-Fokusreihenfolge in der Vorschau: Seit `2b8540a` steht die Kopfzeile im DOM vor der Seitenleiste (`src/components/app-shell.tsx:89-137`). Ab `lg` lautet die Tab-Reihenfolge deshalb Skip-Link → „Mein Konto“ → Marke → Navigation → Theme-Umschalter → Inhalt, obwohl die Seitenleiste optisch links steht. In der Fix-Welle offengelegt und akzeptiert. Offen.
 - Uneinheitliches Dimmen bei „pending“: Money-, Onboarding- und Plan-Formulare dimmen das ganze Fieldset samt Erklärtext (`disabled:opacity-60`, z. B. `src/features/money/plan-form.tsx:90`), die Goals-Formulare nicht (z. B. `src/features/goals/milestone-form.tsx:40`). Offen.
