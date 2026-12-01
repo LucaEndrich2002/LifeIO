@@ -19,7 +19,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${to}`);
   },
 }));
-import { confirmEmail, deleteAccount } from "./auth-actions";
+import { confirmEmail, deleteAccount, verifyRecovery } from "./auth-actions";
 
 const form = (password = "victim password 1") => {
   const data = new FormData();
@@ -71,6 +71,63 @@ describe("confirmEmail", () => {
     const state = await confirmEmail({ status: "idle" }, form("short"));
     expect(state.status).toBe("error");
     expect(client.auth.verifyOtp).not.toHaveBeenCalled();
+  });
+});
+
+describe("verifyRecovery", () => {
+  beforeEach(() => {
+    client.auth.verifyOtp.mockResolvedValue({ error: null });
+    client.auth.updateUser.mockResolvedValue({ error: null });
+    client.auth.signOut.mockResolvedValue({ error: null });
+  });
+
+  it("sets the new password together with the recovery code", async () => {
+    await expect(verifyRecovery({ status: "idle" }, form())).rejects.toThrow(
+      "redirect:/account?notice=password-updated",
+    );
+    expect(client.auth.verifyOtp).toHaveBeenCalledWith({
+      email: "person@example.test",
+      token: "123456",
+      type: "recovery",
+    });
+    expect(client.auth.updateUser).toHaveBeenCalledWith({
+      password: "victim password 1",
+    });
+  });
+
+  it("requires a valid new password before verifying the code", async () => {
+    const state = await verifyRecovery({ status: "idle" }, form("short"));
+    expect(state.status).toBe("error");
+    expect(state.errors?.password).toBeDefined();
+    expect(client.auth.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("keeps the session and asks for a new password when it cannot be set", async () => {
+    client.auth.updateUser.mockResolvedValue({
+      error: { code: "weak_password" },
+    });
+    await expect(verifyRecovery({ status: "idle" }, form())).rejects.toThrow(
+      "redirect:/account/password",
+    );
+    expect(client.auth.updateUser).toHaveBeenCalled();
+    expect(client.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("accepts an unchanged password", async () => {
+    client.auth.updateUser.mockResolvedValue({
+      error: { code: "same_password" },
+    });
+    await expect(verifyRecovery({ status: "idle" }, form())).rejects.toThrow(
+      "redirect:/account?notice=password-updated",
+    );
+  });
+
+  it("rejects an invalid code without touching the password", async () => {
+    client.auth.verifyOtp.mockResolvedValue({ error: {} });
+    const state = await verifyRecovery({ status: "idle" }, form());
+    expect(state.status).toBe("error");
+    expect(state.message).toContain("ungültig oder abgelaufen");
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
   });
 });
 

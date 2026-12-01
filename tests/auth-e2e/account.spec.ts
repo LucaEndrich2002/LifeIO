@@ -160,21 +160,21 @@ test("password recovery requires a valid one-time code", async ({ page }) => {
       fixture.email,
       "Dein Code für ein neues LifeOS-Passwort",
     );
+    const newPassword = `${fixture.password}-new`;
     await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
+    await page.getByLabel("Neues Passwort").fill(newPassword);
     await page
       .getByLabel("Bestätigungscode")
       .fill(code === "000000" ? "111111" : "000000");
-    await page.getByRole("button", { name: "Code prüfen" }).click();
+    await page.getByRole("button", { name: "Passwort speichern" }).click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "ungültig oder abgelaufen",
     );
     await expect(page.getByLabel("E-Mail-Adresse")).toHaveValue(fixture.email);
+    await expect(page.getByLabel("Neues Passwort")).toHaveValue(newPassword);
     await page.getByLabel("Bestätigungscode").fill(code);
-    await page.getByRole("button", { name: "Code prüfen" }).click();
-    await expect(page).toHaveURL("/account/password");
-    const newPassword = `${fixture.password}-new`;
-    await page.getByLabel("Neues Passwort").fill(newPassword);
     await page.getByRole("button", { name: "Passwort speichern" }).click();
+    // Code and new password in one step; no separate password page.
     await expect(page).toHaveURL("/account?notice=password-updated");
     await expect(page.getByRole("status")).toHaveText(
       "Dein Passwort wurde geändert.",
@@ -362,6 +362,55 @@ test("a pre-registration of someone else's address does not keep access", async 
       .getByRole("button", { name: "E-Mail bestätigen", exact: true })
       .click();
     await expect(page).toHaveURL("/account");
+    await page.getByRole("button", { name: "Abmelden", exact: true }).click();
+    await expect(page).toHaveURL("/auth/login");
+
+    await signIn(attackerPassword);
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Anmeldung fehlgeschlagen",
+    );
+    await signIn(victim.password);
+    await expect(page).toHaveURL("/account");
+  } finally {
+    await removeFixtureByEmail(victim.email);
+  }
+});
+
+test("a recovery code does not keep a pre-registered password", async ({
+  page,
+}) => {
+  const victim = fixtureCredentials();
+  const attackerPassword = `${victim.password}-attacker`;
+  const signIn = async (password: string) => {
+    await page.goto("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+  };
+  try {
+    await page.goto("/auth/signup");
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(attackerPassword);
+    await page
+      .getByRole("button", { name: "Konto erstellen", exact: true })
+      .click();
+    await expect(page).toHaveURL("/auth/confirm");
+
+    // The owner takes "Passwort vergessen?" instead of confirming the sign-up.
+    // Auth confirms the account with the recovery code.
+    await page.goto("/auth/recover");
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByRole("button", { name: "Code anfordern" }).click();
+    await expect(page).toHaveURL("/auth/recovery");
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Neues Passwort").fill(victim.password);
+    await page
+      .getByLabel("Bestätigungscode")
+      .fill(
+        await mailCode(victim.email, "Dein Code für ein neues LifeOS-Passwort"),
+      );
+    await page.getByRole("button", { name: "Passwort speichern" }).click();
+    await expect(page).toHaveURL("/account?notice=password-updated");
     await page.getByRole("button", { name: "Abmelden", exact: true }).click();
     await expect(page).toHaveURL("/auth/login");
 

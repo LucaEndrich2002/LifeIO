@@ -25,7 +25,7 @@ Branch-Stapel über PR #45 (`codex/recovery-task-completion`), seit dem 01.12.20
 - Design A „Klarer Kompass“: Quelle [DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md), [MASTER.md](design-system/lifeos/MASTER.md), Spec `docs/superpowers/specs/2026-11-27-redesign-klarer-kompass-design.md`. Funktionen, Routen, testrelevante Texte, IDs unverändert; bewusst geänderte sichtbare Texte stehen in DESIGN_SYSTEM.md.
 - 404 rendert ohne Shell, aber mit eigener `main`: Die Root-`not-found` ersetzt bei `notFound()` auch das Konto-Layout; Tests prüfen 404-Seiten über `getByRole("main")`.
 - Kontolöschung über `delete_own_account()` (`security definer`, keine Argumente, nur `auth.uid()`, verlangt Passwort-Anmeldung der letzten 5 Minuten über JWT-`amr`); kein Service-Role-Client in der App. Daten folgen den Cascades.
-- E-Mail-Bestätigung setzt das eingegebene Passwort (`confirmEmail`), weil Supabase Auth bei erneuter Registrierung das Passwort der ersten, unbestätigten behält; bei Fehlschlag weiter auf `/account/password`, nie abmelden.
+- E-Mail-Bestätigung (`confirmEmail`) und Wiederherstellungscode (`verifyRecovery`) setzen das eingegebene Passwort im selben Schritt, weil Supabase Auth bei erneuter Registrierung das Passwort der ersten, unbestätigten behält und ein Wiederherstellungscode ein unbestätigtes Konto ebenfalls bestätigt; bei Fehlschlag weiter auf `/account/password`, nie abmelden. Cloud-Mailvorlagen nur mit `{{ .Token }}`, ohne `{{ .ConfirmationURL }}`.
 - `/_next/image` abgeschaltet (`images.unoptimized`), Proxy nimmt nur `/_next/static` aus. Kein `viewportFit: "cover"` (Begründung in DESIGN_SYSTEM.md). Dependabot bewusst nicht aktiv; stattdessen CI-Job `audit`.
 - Nur Claude arbeitet am Repo; die Codex-Automation ist entfernt (01.12.2026).
 - Arbeitskopie `C:\Users\lucae\LifeIO` (NTFS). `D:\Luca\LifeIO` ist FAT32 mit defektem `node_modules`: nur per `git fetch` spiegeln. Keine neue Abhängigkeit ohne Rückfrage.
@@ -34,7 +34,7 @@ Branch-Stapel über PR #45 (`codex/recovery-task-completion`), seit dem 01.12.20
 
 - Vollständige Restliste (67 Punkte, mit Zuständigkeit): `D:\Luca\Restarbeiten-V1.md`; fortgeschrieben in [V1_STATUS.md](docs/product/V1_STATUS.md).
 - Braucht den Nutzer: Merges des Stapels #1–#49 und weitere Pushes (`gh` abgemeldet), Docker-Sicherungsziel und Reparatur, KI in der Beta ja/nein (+ OpenAI-Guthaben), Produktentscheidungen (O02, O07 Region/Empfänger, O08, Beta-Zugang, Browser, Funktionsgrenzen), Aufbewahrung, Hosting-Konten, Testpersonen.
-- Ohne Nutzer, aber mit Datenbank: Sitzungsnachweise (abgelaufene Tokens, alte Refresh-Tokens, Schlüsselrotation), restliche Restore-Lücken, B4/B5, Wiederherstellungscode als Bestätigungsweg (siehe B1-Restrisiko), doppeltes `role=status` auf `/account/notifications`.
+- Ohne Nutzer, aber mit Datenbank: Sitzungsnachweise (abgelaufene Tokens, alte Refresh-Tokens, Schlüsselrotation), restliche Restore-Lücken, B4/B5, doppeltes `role=status` auf `/account/notifications`.
 - Sichtprüfung der Konto-Seiten über CI-Screenshots (Artefakt `playwright-report`, 7 Tage); Safe-Area auf einem iPhone.
 
 ## Nächste Schritte (Reihenfolge)

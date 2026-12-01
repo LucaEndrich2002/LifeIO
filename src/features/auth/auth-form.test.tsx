@@ -20,4 +20,23 @@ describe("AuthForm", () => {
       "Das Passwort aus deiner Registrierung. Damit meldest du dich künftig an.",
     );
   });
+
+  it("asks for a new password together with the recovery code", () => {
+    render(
+      <AuthForm
+        mode="recovery"
+        action={vi.fn()}
+        submitLabel="Passwort speichern"
+      />,
+    );
+    expect(screen.getByLabelText("E-Mail-Adresse")).toBeRequired();
+    expect(screen.getByLabelText("Bestätigungscode")).toBeRequired();
+    const password = screen.getByLabelText("Neues Passwort");
+    expect(password).toBeRequired();
+    expect(password).toHaveAttribute("autocomplete", "new-password");
+    expect(password).toHaveAttribute("minlength", "12");
+    expect(password).toHaveAccessibleDescription(
+      "12 bis 128 Zeichen. Ein Passwortmanager hilft dir dabei.",
+    );
+  });
 });

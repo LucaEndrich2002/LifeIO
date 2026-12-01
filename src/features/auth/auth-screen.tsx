@@ -52,8 +52,8 @@ const screens = {
   recovery: {
     title: "Prüfe dein Postfach.",
     description:
-      "Falls ein Konto zu dieser Adresse besteht, erhältst du einen sechsstelligen Code. Er gilt eine Stunde und kann einmal verwendet werden.",
-    submitLabel: "Code prüfen",
+      "Falls ein Konto zu dieser Adresse besteht, erhältst du einen sechsstelligen Code. Er gilt eine Stunde und kann einmal verwendet werden. Gib ihn zusammen mit deinem neuen Passwort ein.",
+    submitLabel: "Passwort speichern",
     action: verifyRecovery,
   },
   password: {

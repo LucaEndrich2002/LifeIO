@@ -31,11 +31,14 @@ export function AuthForm({
           },
         ]
       : []),
-    ...(["login", "signup", "password", "confirm"].includes(mode)
+    ...(["login", "signup", "password", "confirm", "recovery"].includes(mode)
       ? [
           {
             name: "password" as const,
-            label: mode === "password" ? "Neues Passwort" : "Passwort",
+            label:
+              mode === "password" || mode === "recovery"
+                ? "Neues Passwort"
+                : "Passwort",
             type: "password",
             autoComplete: ["login", "confirm"].includes(mode)
               ? "current-password"

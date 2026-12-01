@@ -10,7 +10,6 @@ import {
   newPasswordSchema,
   signupConfirmationSchema,
   signupSchema,
-  verificationSchema,
 } from "@/domain/auth";
 import type { FormState } from "@/features/auth/form-state";
 import { createSupabaseServerClient } from "@/server/supabase";
@@ -118,11 +117,12 @@ export async function verifyRecovery(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const input = verificationSchema.safeParse(Object.fromEntries(form));
+  const input = signupConfirmationSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({
-    ...input.data,
+    email: input.data.email,
+    token: input.data.token,
     type: "recovery",
   });
   if (error)
@@ -131,7 +131,15 @@ export async function verifyRecovery(
       message:
         "Der Code ist ungültig oder abgelaufen. Fordere bei Bedarf einen neuen Code an.",
     };
-  redirect("/account/password");
+  // Auth also confirms an unconfirmed sign-up with a recovery code and keeps
+  // its password, which may be someone else's. Replace it in the same step,
+  // as in confirmEmail.
+  const update = await supabase.auth.updateUser({
+    password: input.data.password,
+  });
+  if (update.error && update.error.code !== "same_password")
+    redirect("/account/password");
+  redirect("/account?notice=password-updated");
 }
 
 export async function changePassword(
