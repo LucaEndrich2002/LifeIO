@@ -274,12 +274,28 @@ test("users delete their account and all data after confirming their password", 
     const remove = page.getByRole("button", {
       name: "Konto endgültig löschen",
     });
+    const deletionForm = page.locator("form").filter({ has: remove });
+    const before = await ownedRows(fixture.id);
+    await page.getByLabel("Aktuelles Passwort").fill(fixture.password);
+    // Exercise server validation even when native browser validation is bypassed.
+    await deletionForm.evaluate((form) => form.setAttribute("novalidate", ""));
+    await remove.click();
+    await expect(consent).toHaveAccessibleDescription(
+      "Fehler: Bitte bestätige, dass du dein Konto löschen willst.",
+    );
+    await expect(consent).toHaveAttribute("aria-invalid", "true");
+    await expect(consent).not.toBeChecked();
+    expect(await ownedRows(fixture.id)).toEqual(before);
+    await deletionForm.evaluate((form) => form.removeAttribute("novalidate"));
+
     await page.getByLabel("Aktuelles Passwort").fill(`${fixture.password}-x`);
     await consent.check();
     await remove.click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "Dein Konto wurde nicht gelöscht.",
     );
+    await expect(consent).not.toHaveAttribute("aria-invalid");
+    await expect(consent).not.toHaveAttribute("aria-describedby");
     expect((await ownedRows(fixture.id)).authUser).toBe(true);
 
     await page.getByLabel("Aktuelles Passwort").fill(fixture.password);

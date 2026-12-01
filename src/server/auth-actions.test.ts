@@ -116,6 +116,20 @@ describe("deleteAccount", () => {
     expect(client.rpc).not.toHaveBeenCalled();
   });
 
+  it("returns the consent error before accessing Auth or deleting anything", async () => {
+    const data = deletion();
+    data.delete("confirm");
+    const state = await deleteAccount({ status: "idle" }, data);
+    expect(state.status).toBe("error");
+    expect(state.errors?.confirm).toBe(
+      "Bitte bestätige, dass du dein Konto löschen willst.",
+    );
+    expect(client.auth.getUser).not.toHaveBeenCalled();
+    expect(client.auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(client.rpc).not.toHaveBeenCalled();
+    expect(client.auth.signOut).not.toHaveBeenCalled();
+  });
+
   it("does not blame the password for an Auth outage", async () => {
     client.auth.signInWithPassword.mockResolvedValue({
       data: { user: null },

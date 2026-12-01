@@ -266,7 +266,7 @@ Eingeführt mit `c1196b4` in `supabase/migrations/20261128090000_account_deletio
 - Bereits ausgegebene Access-Tokens bleiben bis zu ihrem Ablauf formal gültig. Ohne Auth-Nutzer liefern RLS und RPCs keine Zeilen, und ein neues Profil scheitert am FK auf `auth.users` (`supabase/migrations/20260920160000_profiles.sql:9`).
 - Die erneute Anmeldung zählt zum gemeinsamen Topf aus B2.
 - Scheitert das RPC nach der erneuten Anmeldung, bleibt die vorherige Session gültig, steht aber in keinem Cookie mehr (niedrig, Code-Review).
-- Ein serverseitiger Fehler zur Einwilligung (`errors.confirm`) wird nicht angezeigt; erreichbar nur, wenn die Browser-Validierung (`required`) umgangen wird.
+- **Behoben am 01.12.2026:** `errors.confirm` wird nun sichtbar am Bestätigungsfeld ausgegeben und über `aria-describedby` zugeordnet; `aria-invalid` kennzeichnet den Fehler. Zustimmung bleibt erforderlich. Die UI-Regression und der Nachweis ausbleibender Auth-/Löschaufrufe ohne Zustimmung bestehen lokal. Der ergänzte Auth-E2E-Fall ist noch offen; neue Prüfgrenzen siehe unten.
 - Dass die Funktion `auth.users` löschen darf, belegt `tests/integration/account-deletion.test.ts` auf dem lokalen Supabase-Stack in CI (28.11.2026). In Supabase Cloud ist das nach dem Einrichten erneut zu prüfen.
 - Daten in Sicherungen bleiben bis zu deren Ablauf erhalten. Das gehört zum Aufbewahrungs- und Löschkonzept.
 
@@ -280,7 +280,7 @@ Am 28.11.2026 prüfte ein unabhängiger Reviewer den Code-Diff `fb35c8c..c1fbdd8
 - Die 404 von `/_next/image` lief am Proxy vorbei und hatte keine CSP (`f9a30ab`).
 - Der Audit-Schritt konnte bei einer Registry-Störung die übrigen CI-Ergebnisse verdecken → eigener Job `audit` (`efe66bb`).
 
-Dokumentiert, nicht behoben: die verbleibende Session nach gescheitertem RPC, die nicht angezeigte Einwilligungsfehlermeldung (beide oben unter Restrisiken) und der Wiederherstellungscode als Bestätigungsweg (B1, Restrisiko).
+Dokumentiert, nicht behoben: die verbleibende Session nach gescheitertem RPC (oben unter Restrisiken) und der Wiederherstellungscode als Bestätigungsweg (B1, Restrisiko). Die fehlende Einwilligungsfehlermeldung wurde am 01.12.2026 korrigiert; Server Action, Lösch-RPC und deren Rechte blieben unverändert.
 
 ## Nicht abgedeckt
 
@@ -290,3 +290,11 @@ Dokumentiert, nicht behoben: die verbleibende Session nach gescheitertem RPC, di
 - **Cloud und Hosting:** `supabase/config.toml` gilt nur lokal. „Secure password change“, Auth-Ratenbegrenzungen, Cookie-Attribute, HTTPS und HSTS sowie die Rechte von `delete_own_account()` auf `auth.users` sind in der Zielumgebung zu prüfen.
 - **Außerhalb des Umfangs:** Supabase-interne Schemas, Abhängigkeiten (siehe `docs/LOGS_SECRETS_LIMITS_STATUS.md`), Client-Komponenten außer der Darstellung von KI-Text, echte KI-Antworten und die Aufbewahrung beim KI-Provider.
 - Diese Prüfung ist der statische Teil der Sicherheitsabnahme (`docs/product/V1_STATUS.md`, Zeile „Sicherheitsabnahme“). Für eine Freigabe fehlen die Bearbeitung bzw. Entscheidung zu B2 bis B5, den beschriebenen Restrisiken und den noch offenen Sitzungs- und Hosting-Nachweisen. Die bereits dokumentierten CI-Nachweise bleiben davon unberührt.
+
+## Formular-Nachtrag vom 01.12.2026
+
+Branch `codex/account-deletion-consent-error`, Basis `ed303e1`. Der begrenzte Fix betrifft ausschließlich die Anzeige der bereits serverseitig gelieferten fehlenden Löschbestätigung. Das Kontrollkästchen erhält bei Fehler eine sichtbare und über `aria-describedby` zugeordnete Meldung sowie `aria-invalid`. Eine korrigierte Übermittlung ohne Bestätigungsfehler entfernt diese Zuordnung wieder. Checkbox-Pflicht, allgemeine Fehlermeldung, Passwortprüfung, Autorisierung, RPC und Datenbankrechte bleiben unverändert.
+
+Die UI-Regression scheiterte zunächst an der fehlenden Meldung (ein Fehler, neun bestandene Kontrollfälle). Nach Behebung bestehen alle zehn gezielten Tests. Der zusätzliche Server-Action-Test prüft die tatsächliche Abweisung ohne Zustimmung vor `getUser`, Passwortanmeldung, RPC oder Abmeldung mit vollständig ersetztem Supabase-Client. Keine echte Datenbank oder Kontolöschung für diese Tests.
+
+Lint, Typprüfung, 284 Unit-Tests, Produktionsbuild und vollständige Formatprüfung bestanden. Öffentliche E2E: 19 bestanden; der bereits bestehende Desktop-Breitentest wird auf Mobilgeräten ausgelassen. Der erweiterte Kontolöschungsfall in `tests/auth-e2e/account.spec.ts` prüft fehlende Zustimmung trotz gezielt umgangener nativer Browservalidierung, zugeordnete Fehlermeldung, erhaltenes Konto und unveränderte Zeilenzahlen vor den bisherigen Passwort-/Löschfällen. `pnpm test:auth` endet lokal mit Exit 1 vor Browserausführung, weil Supabase nicht verfügbar ist. Der neue Auth-Browserfall ist daher noch nicht nachgewiesen; frühere CI-Ergebnisse belegen ihn nicht. Logs: `.cache/account-consent-*-20261201.log`. Kein neuer CI-, Restore- oder Cloudnachweis.
