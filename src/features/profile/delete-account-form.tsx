@@ -2,9 +2,16 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
+import {
+  ConfirmCheckbox,
+  Field,
+  FieldError,
+  Input,
+} from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { deleteAccount } from "@/server/auth-actions";
+
+const consentErrorId = "delete_confirm-error";
 
 export function DeleteAccountForm() {
   const [state, action, pending] = useActionState(deleteAccount, {
@@ -34,18 +41,13 @@ export function DeleteAccountForm() {
           name="confirm"
           required
           aria-invalid={consentError ? true : undefined}
-          aria-describedby={consentError ? "delete_confirm-error" : undefined}
+          aria-describedby={consentError ? consentErrorId : undefined}
         >
           Ich verstehe, dass mein Konto und alle meine Daten in LifeOS endgültig
           gelöscht werden.
         </ConfirmCheckbox>
         {consentError ? (
-          <p
-            id="delete_confirm-error"
-            className="mt-2 text-sm font-medium text-destructive"
-          >
-            <span className="sr-only">Fehler:</span> {consentError}
-          </p>
+          <FieldError id={consentErrorId}>{consentError}</FieldError>
         ) : null}
       </div>
       <FormAlert message={state.message} />

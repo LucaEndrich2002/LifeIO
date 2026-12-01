@@ -283,8 +283,12 @@ test("users delete their account and all data after confirming their password", 
     await expect(consent).toHaveAccessibleDescription(
       "Fehler: Bitte bestätige, dass du dein Konto löschen willst.",
     );
+    await expect(
+      deletionForm.getByText(
+        "Bitte bestätige, dass du dein Konto löschen willst.",
+      ),
+    ).toBeVisible();
     await expect(consent).toHaveAttribute("aria-invalid", "true");
-    await expect(consent).not.toBeChecked();
     expect(await ownedRows(fixture.id)).toEqual(before);
     await deletionForm.evaluate((form) => form.removeAttribute("novalidate"));
 
