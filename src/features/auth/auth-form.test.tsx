@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AuthForm } from "./auth-form";
 
@@ -103,6 +103,55 @@ describe("AuthForm", () => {
     expect(password).toHaveValue("a new long password");
     expect((action.mock.calls[0]?.[1] as FormData).has("currentPassword")).toBe(
       false,
+    );
+  });
+
+  it("keeps the current password once asked, also after other errors", async () => {
+    const action = vi
+      .fn()
+      .mockResolvedValueOnce({
+        status: "error",
+        message: "Bitte gib zur Sicherheit dein aktuelles Passwort ein.",
+        errors: { currentPassword: "Bitte gib dein aktuelles Passwort ein." },
+      })
+      .mockResolvedValue({
+        status: "error",
+        message: "Bitte prüfe deine Eingaben.",
+        errors: { password: "Wähle ein anderes Passwort als dein aktuelles." },
+      });
+    render(
+      <AuthForm
+        mode="password"
+        action={action}
+        submitLabel="Passwort speichern"
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Neues Passwort"), {
+      target: { value: "a new long password" },
+    });
+    const submit = screen.getByRole("button", { name: "Passwort speichern" });
+    fireEvent.click(submit);
+    const current = await screen.findByLabelText("Aktuelles Passwort");
+    fireEvent.change(current, { target: { value: "current password" } });
+    fireEvent.click(submit);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bitte prüfe deine Eingaben.",
+    );
+    expect(screen.getByLabelText("Aktuelles Passwort")).toHaveValue(
+      "current password",
+    );
+    // Clearing it to retype must not remove the field either.
+    fireEvent.change(screen.getByLabelText("Aktuelles Passwort"), {
+      target: { value: "" },
+    });
+    expect(screen.getByLabelText("Aktuelles Passwort")).toBeRequired();
+    fireEvent.change(screen.getByLabelText("Aktuelles Passwort"), {
+      target: { value: "current password" },
+    });
+    fireEvent.click(submit);
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(3));
+    expect((action.mock.calls[2]?.[1] as FormData).get("currentPassword")).toBe(
+      "current password",
     );
   });
 });

@@ -26,6 +26,10 @@ export function AuthForm({
     password: "",
     token: "",
   });
+  // The server also asks when an e-mail-code session expired meanwhile. Keep
+  // the field from then on, even after other errors or while it is empty.
+  const [askedCurrent, setAskedCurrent] = useState(false);
+  if (state.errors?.currentPassword && !askedCurrent) setAskedCurrent(true);
   const fields = [
     ...(mode !== "password"
       ? [
@@ -38,9 +42,7 @@ export function AuthForm({
           },
         ]
       : []),
-    // The server also asks when an e-mail-code session expired meanwhile.
-    ...(mode === "password" &&
-    (requireCurrentPassword || state.errors?.currentPassword)
+    ...(mode === "password" && (requireCurrentPassword || askedCurrent)
       ? [
           {
             name: "currentPassword" as const,

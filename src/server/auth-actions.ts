@@ -181,7 +181,12 @@ export async function changePassword(
           "Das aktuelle Passwort stimmt nicht. Dein Passwort wurde nicht geändert.",
         errors,
       };
-    if (login.error || login.data.user?.id !== data.user.id) return failed;
+    if (login.error) return failed;
+    if (login.data.user?.id !== data.user.id) {
+      // The sign-in already wrote that account's session; do not keep it.
+      await supabase.auth.signOut({ scope: "local" });
+      return failed;
+    }
   }
   const { error } = await supabase.auth.updateUser({
     password: input.data.password,
@@ -232,7 +237,12 @@ export async function deleteAccount(
       message: "Das Passwort stimmt nicht. Dein Konto wurde nicht gelöscht.",
       errors: { password: "Bitte gib dein aktuelles Passwort ein." },
     };
-  if (login.error || login.data.user?.id !== data.user.id) return unavailable;
+  if (login.error) return unavailable;
+  if (login.data.user?.id !== data.user.id) {
+    // The sign-in already wrote that account's session; do not keep it.
+    await supabase.auth.signOut({ scope: "local" });
+    return unavailable;
+  }
   // The database function also requires this fresh password sign-in.
   const { error } = await supabase.rpc("delete_own_account");
   if (error) return unavailable;

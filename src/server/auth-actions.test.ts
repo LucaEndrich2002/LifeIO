@@ -202,6 +202,19 @@ describe("deleteAccount", () => {
     expect(state.status).toBe("error");
     expect(state.errors).toBeUndefined();
     expect(client.rpc).not.toHaveBeenCalled();
+    expect(client.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("drops the session of another account without deleting", async () => {
+    client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: { id: "u2" } },
+      error: null,
+    });
+    const state = await deleteAccount({ status: "idle" }, deletion());
+    expect(state.status).toBe("error");
+    expect(state.errors).toBeUndefined();
+    expect(client.rpc).not.toHaveBeenCalled();
+    expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 });
 
@@ -292,6 +305,24 @@ describe("changePassword", () => {
     expect(state.status).toBe("error");
     expect(state.errors).toBeUndefined();
     expect(client.auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("drops the session of another account instead of keeping it", async () => {
+    client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: { id: "u2" } },
+      error: null,
+    });
+    await changePassword({ status: "idle" }, change("current password"));
+    expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("keeps the session when Auth is unavailable", async () => {
+    client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: { code: "over_request_rate_limit" },
+    });
+    await changePassword({ status: "idle" }, change("current password"));
+    expect(client.auth.signOut).not.toHaveBeenCalled();
   });
 
   it("lets a fresh recovery session set a new password without the current one", async () => {

@@ -94,6 +94,19 @@ describe("isFreshCodeSession", () => {
     ).toBe(true);
   });
 
+  it("finds the code among later entries in any order", () => {
+    // Supabase Auth lists the newest entry first.
+    expect(
+      isFreshCodeSession(
+        [
+          { method: "totp", timestamp: now - 10 },
+          { method: "otp", timestamp: now - 60 },
+        ],
+        now,
+      ),
+    ).toBe(true);
+  });
+
   it.each([
     ["a password sign-in", [{ method: "password", timestamp: now - 60 }]],
     [
