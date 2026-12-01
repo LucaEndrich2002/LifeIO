@@ -10,6 +10,8 @@ Ergänzung 31.10.: Der gemeinsame Snapshot prüft jetzt zusätzlich Schema-/Rela
 
 Alle 15 Anwendungstabellen enthalten Daten für zwei Eigentümer, darunter Geldbeträge in Cent, Sparraten und Einzahlungen, Aufgaben einschließlich entfernter Datensätze, Termine, Verknüpfungen, Rückblicke und Hinweise. Der KI-Anfragezähler wird nur als Datenbankfunktion angesprochen; es gibt keine Providerverbindung.
 
+Ergänzung 01.12.2026: Seit `20261201090000_money_removals.sql` (Befund B4) sind es 16 Anwendungstabellen. Jedes fiktive Konto legt dazu eine Ausgabe an und löscht sie wieder, sodass `money_removals` je Konto eine gesperrte ID enthält; `tests/recovery/verify-access.sql` prüft auch dort die Eigentümer-Isolation. Die Probe läuft nur in CI und steht für diesen Stand aus.
+
 Anschließend erstellt `pg_dump` ein komprimiertes logisches Archiv der Schemas `public`, `auth` und `supabase_migrations`. Eine zweite Datenbank aus `template0` erhält das Archiv mit `pg_restore --exit-on-error --single-transaction`. Vorher wird ausdrücklich geprüft, dass die relevanten Schemas dort keine Tabellen enthalten. Quelle und Ziel liegen im selben ausschließlich für diesen Lauf angelegten Cluster.
 
 Verglichen werden:
