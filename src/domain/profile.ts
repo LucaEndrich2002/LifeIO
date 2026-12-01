@@ -1,9 +1,8 @@
 import { z } from "zod";
+import { supportedTimeZones } from "@/domain/time-zones";
 
-export const supportedTimeZones = [
-  "UTC",
-  ...Intl.supportedValuesOf("timeZone"),
-];
+export { supportedTimeZones };
+const allowedTimeZones = new Set(supportedTimeZones);
 
 export const profileSchema = z.object({
   display_name: z
@@ -14,7 +13,7 @@ export const profileSchema = z.object({
   time_zone: z
     .string()
     .refine(
-      (value) => supportedTimeZones.includes(value),
+      (value) => allowedTimeZones.has(value),
       "Bitte wähle eine gültige Zeitzone.",
     ),
   currency: z.literal("EUR", { error: "LifeOS unterstützt derzeit Euro." }),

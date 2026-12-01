@@ -51,11 +51,30 @@ export async function rehearseExistingData({
     "Legacy fixtures incomplete",
   );
 
+  // Alias time zones only exist through direct API calls before the shared list,
+  // so they are inserted right before that migration and checked right after it.
+  const timeZones = migrations.indexOf(
+    "20261201120000_time_zone_allowlist.sql",
+  );
+  check(
+    timeZones > boundary + 1,
+    "Review the time-zone migration boundary before changing this rehearsal",
+  );
   for (const batch of [
     migrations.slice(boundary, boundary + 1),
-    migrations.slice(boundary + 1),
+    migrations.slice(boundary + 1, timeZones),
+    migrations.slice(timeZones),
   ]) {
+    const zoneCleanup = batch[0] === migrations[timeZones];
+    if (zoneCleanup) {
+      setPhase("time-zone fictional data setup");
+      sql(source, read("tests/migrations/time-zone-fixtures.sql"));
+    }
     apply(batch);
+    if (zoneCleanup) {
+      setPhase("time-zone cleanup verification");
+      sql(source, read("tests/migrations/verify-time-zones.sql"));
+    }
     const filename = batch.at(-1);
     // Verify both the original backfill/trigger and their final V1 replacements.
     if (filename === migrations[boundary] || filename === migrations.at(-1)) {

@@ -4,6 +4,7 @@ import {
   publicClient,
   removeFixture,
 } from "../supabase/fixtures";
+import { supportedTimeZones } from "../../src/domain/time-zones";
 
 let a: Awaited<ReturnType<typeof createFixture>>;
 let b: Awaited<ReturnType<typeof createFixture>>;
@@ -93,6 +94,8 @@ describe("profiles through the public Data API", () => {
     for (const change of [
       { currency: "USD" },
       { time_zone: "not-a-time-zone" },
+      // A Postgres alias outside the app's frozen list (finding B5).
+      { time_zone: "US/Eastern" },
       { display_name: " " },
       { display_name: "x".repeat(81) },
       { created_at: "2000-01-01T00:00:00Z" },
@@ -119,6 +122,27 @@ describe("profiles through the public Data API", () => {
       ).data,
     ).toEqual({ display_name: "Changed", time_zone: "UTC" });
   });
+  it("accepts exactly the app's time zones in the database", async () => {
+    // Postgres must know every zone of the frozen list. If one is missing here,
+    // remove it from the list and the migration together.
+    const check = async (candidate: string) => {
+      const result = await b.client.rpc("is_supported_time_zone", {
+        candidate,
+      });
+      expect(result.error, candidate).toBeNull();
+      return result.data;
+    };
+    const missing: string[] = [];
+    for (let start = 0; start < supportedTimeZones.length; start += 50)
+      await Promise.all(
+        supportedTimeZones.slice(start, start + 50).map(async (zone) => {
+          if ((await check(zone)) !== true) missing.push(zone);
+        }),
+      );
+    expect(missing).toEqual([]);
+    for (const alias of ["US/Eastern", "Etc/UTC", "Asia/Kolkata", "Factory"])
+      expect(await check(alias), alias).toBe(false);
+  }, 60_000);
   it("does not allow access after a local sign-out", async () => {
     expect((await a.client.auth.signOut({ scope: "local" })).error).toBeNull();
     expect((await a.client.from("profiles").select("*")).error).not.toBeNull();

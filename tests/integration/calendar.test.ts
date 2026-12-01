@@ -177,6 +177,9 @@ describe("owned calendar events", () => {
       { p_title: "\u00a0" },
       { p_title: "🌿".repeat(81) },
       { p_time_zone: "Mars/Olympus" },
+      // Postgres aliases outside the app's frozen list (finding B5).
+      { p_time_zone: "US/Eastern" },
+      { p_time_zone: "Etc/UTC" },
       { p_starts_at: "infinity" },
       { p_ends_at: "infinity" },
       { p_starts_at: eventTimes.p_ends_at },
