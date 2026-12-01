@@ -85,3 +85,14 @@ Lokal bestanden: neue CLI-Probe, bestehende SQL-Migrations- und Wiederherstellun
 Zwei erste CLI-Probeläufe scheiterten vor Migrationen an einem zu kurzen Docker-Unterprozesslimit beim Bereitschaftstest. Der manuelle Bereitschaftstest war erfolgreich; das CLI-spezifische Unterprozesslimit wurde auf 15 Sekunden erhöht. Danach stoppte die Zielprüfung korrekt: ein internes Docker-Netz hatte trotz angefordertem Hostport keine tatsächliche Portbindung. Ein eigener Bridge mit deaktivierter ausgehender Adressumschreibung, lokalem DNS-Ziel und geprüfter Loopback-Bindung besteht. Diese früheren Versuche zählen nicht als bestanden; eigene Ressourcen wurden jeweils entfernt, die vorhandene Datenbank blieb gesund.
 
 [PR #32](https://github.com/LucaEndrich2002/LifeIO/pull/32), Code `e3e266c5995463dadaaac2fee1f7a64ca65dc90d`: beide vollständigen GitHub-Läufe bestanden, [Push 40813904077](https://github.com/LucaEndrich2002/LifeIO/actions/runs/40813904077) und [PR 40813908871](https://github.com/LucaEndrich2002/LifeIO/actions/runs/40813908871). Enthalten: Lint, Format, Typecheck, Build, 196 Unit-, 19 Werkzeug-, 132 Integrations-, 16 öffentliche und 124 private Browserprüfungen, alle drei Datenbankproben und das Home-Testpaket. Der Push-Lauf benötigte beim Download einer GitHub Action einen automatischen Wiederholungsversuch und endete erfolgreich. Kein Main-Merge oder Deployment.
+
+## Nach einem Restore
+
+Ergänzung 01.12.2026. Gilt für jedes Zurückspielen einer Sicherung, lokal wie später in Produktion. Ausführlich: [PRODUCTION_RECOVERY_DRAFT.md](PRODUCTION_RECOVERY_DRAFT.md), Abschnitte „Sitzungen nach einem Restore beenden“ und „Kontolöschungen nach dem Sicherungszeitpunkt wiederholen“.
+
+1. Vor dem Restore nur die Konto-IDs der laufenden Datenbank sichern, sofern sie lesbar ist.
+2. Direkt nach dem Restore und vor dem Wiederöffnen der App alle Sitzungen beenden: `tests/recovery/end-restored-sessions.sql` als Rolle `postgres` ausführen. Danach müssen `auth.sessions` und `auth.refresh_tokens` leer sein. Jeder Nutzer meldet sich neu an. Ob Supabase Cloud das direkte Löschen erlaubt, ist beim Anbieter zu bestätigen.
+3. Konten löschen, deren ID in der gesicherten Liste fehlt; danach die Gesamtliste löschen.
+4. Prüfen wie in [PRODUCTION_RECOVERY_DRAFT.md](PRODUCTION_RECOVERY_DRAFT.md), Abschnitt „Nach dem Eingriff in Produktion“.
+
+Schritt 2 prüft `pnpm test:auth:restore` im unabhängigen Restore-Ziel; dass `delete_own_account()` und die übrigen Schreibwege auf einem zurückgespielten Schema funktionieren, prüft `pnpm test:restore`. Beides ist geschrieben, CI ausstehend. Schritt 3 prüft kein Test.

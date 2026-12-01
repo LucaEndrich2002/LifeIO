@@ -17,7 +17,7 @@ Der gemeinsame Ablauf läuft über `pnpm test:auth:restore` sowie vor den besteh
 
 ## Grenzen und Quellen
 
-Geprüft werden nach Restore ausgestellte Sitzungen bei gleichem Schlüssel und ausdrücklicher lokaler Abmeldung. Refresh-Tokens aus einer alten Sicherung, Schlüsselwechsel in Supabase Cloud und Cloud-/Browser-Cookie-Verhalten sind separate Abnahmen. Wiederverwendung abgelöster Refresh-Tokens während einer aktiven Sitzung, abgelaufene Zugriffstokens und ein harter Schlüsselwechsel im Restore-Ziel sind seit 01.12.2026 als Tests geschrieben, aber noch nicht ausgeführt (Nachtrag unten). Der bestehende Browser-Sitzungsnachweis bleibt in [SESSION_BOUNDARIES_STATUS.md](SESSION_BOUNDARIES_STATUS.md) dokumentiert.
+Geprüft werden nach Restore ausgestellte Sitzungen bei gleichem Schlüssel und ausdrücklicher lokaler Abmeldung. Refresh-Tokens aus der Sicherung erneuern ihre Sitzung im Restore-Ziel; seit 01.12.2026 beendet ein Runbook-Schritt nach jedem Restore alle Sitzungen, als Test geschrieben, CI ausstehend (Nachtrag „Sitzungen aus der Sicherung“ unten). Schlüsselwechsel in Supabase Cloud und Cloud-/Browser-Cookie-Verhalten sind separate Abnahmen. Wiederverwendung abgelöster Refresh-Tokens während einer aktiven Sitzung, abgelaufene Zugriffstokens und ein harter Schlüsselwechsel im Restore-Ziel sind seit 01.12.2026 als Tests geschrieben, aber noch nicht ausgeführt (Nachtrag unten). Der bestehende Browser-Sitzungsnachweis bleibt in [SESSION_BOUNDARIES_STATUS.md](SESSION_BOUNDARIES_STATUS.md) dokumentiert.
 
 Eine lokale Abmeldung widerruft Refresh-Sitzungen; bereits ausgestellte Zugriffstokens können bis zum Ablauf gültig bleiben. Deshalb behauptet diese Probe keine sofortige JWT-Ungültigkeit. Grundlagen: [Supabase-Abmeldeumfang](https://supabase.com/docs/guides/auth/signout), [Sitzungsmodell](https://supabase.com/docs/guides/auth/sessions) und die verwendete Implementierung [GoTrue v2.196.0 Logout](https://github.com/supabase/auth/blob/v2.196.0/internal/api/logout.go). Die tatsächlichen lokalen Ergebnisse werden separat unten festgehalten.
 
@@ -34,6 +34,20 @@ Branch `claude/v1-haertung-20261201`. Alle folgenden Fälle brauchen Docker und 
 - `pnpm test:auth:restore` wechselt nach den bisherigen Sitzungsprüfungen den HS256-Schlüssel des Ziels (`scripts/recovery-key-rotation.mjs`): Auth und Data API werden mit einem neuen Secret neu erzeugt, Datenbank und Postfach bleiben. Vorher ausgestellte Zugriffstokens müssen sofort an Auth (403 `bad_jwt`) und Data API (401 `PGRST301`) scheitern. Das vorherige Refresh-Token muss ein neues Token derselben Sitzung liefern, das nur die eigenen Zeilen sieht. Neue Anmeldungen funktionieren; die Anwendungsdaten in Quelle und Ziel bleiben gleich. Ein Schlüsselwechsel ist also keine Sitzungssperre. Die Gateway- und Money-Proben wechseln keinen Schlüssel, weil ihr Gateway-Schlüssel mit dem ersten Secret signiert ist.
 - Lokal bestanden: `tests/tooling/recovery-key-rotation.test.mjs` prüft mit simuliertem Docker, dass der Wechsel nur die eigenen Auth- und Data-API-Container ersetzt, beiden dasselbe neue Secret gibt, bei geänderter Kennzeichnung vor jedem Entfernen abbricht und die Bereinigung danach die neuen Container entfernt.
 - Offen: asymmetrische Schlüssel und deren Zustände in Supabase Cloud, JWKS-Caches, Cloud-Werte für Ablauf und Refresh-Tokens. Ablauf für den Cloud-Wechsel: [PRODUCTION_RECOVERY_DRAFT.md](PRODUCTION_RECOVERY_DRAFT.md), Abschnitt „Signierschlüssel wechseln“.
+
+## Nachtrag 01.12.2026: Sitzungen aus der Sicherung
+
+Entscheidung: Nach jedem Restore werden alle Sitzungen beendet. Sonst leben Sitzungen wieder auf, die Nutzer nach der Sicherung beendet hatten (Abmeldung, Passwortwechsel). Runbook: [PRODUCTION_RECOVERY_DRAFT.md](PRODUCTION_RECOVERY_DRAFT.md), Abschnitt „Sitzungen nach einem Restore beenden“.
+
+- Die Auth-Quelle behält jetzt neben dem Zugriffstoken auch das Refresh-Token der Passwortanmeldung jedes Kontos (`scripts/auth-rehearsal.mjs`), nur im Speicher.
+- `pnpm test:auth:restore`, Phase „restored backup sessions“ (`scripts/recovery-restored-sessions.mjs`), direkt nach dem Start von Auth und Data API im Ziel und vor jeder neuen Anmeldung:
+  - Beschreibung des Ist-Verhaltens: Das Refresh-Token von Konto 1 aus der Sicherung liefert im Ziel HTTP 200 mit derselben Identität; das neue Zugriffstoken liest über die Data API nur das eigene Profil.
+  - `tests/recovery/end-restored-sessions.sql` läuft als Rolle `postgres`, wie im Supabase-SQL-Editor, und löscht `auth.refresh_tokens` und `auth.sessions` in einer Transaktion.
+  - Danach sind beide Tabellen leer. Das Refresh-Token von Konto 2 aus der Sicherung und das eben erneuerte Token von Konto 1 scheitern mit HTTP 400 (`refresh_token_not_found` oder `session_not_found`) ohne neue Tokens. Die folgenden Phasen melden sich neu an und dienen als positive Kontrolle; Neustart, Abmeldung und Schlüsselwechsel prüfen weiter nur diese neuen Sitzungen.
+- Die Phase läuft auch in `test:recovery:browser` und `test:recovery:money` und kostet je etwa eine Sekunde.
+- Docker fehlt lokal; die Phase ist geschrieben, aber nicht ausgeführt. Was GoTrue v2.196.0 vor dem Löschen mit einem Refresh-Token aus der Sicherung tatsächlich tut, hält der erste CI-Lauf fest. Lehnt GoTrue es schon vorher ab, wird der beobachtete Code festgehalten; der Löschschritt bleibt nötig, weil ein Restore im selben Projekt den Schlüssel behält.
+- Lokal bestanden: `tests/tooling/recovery-restored-sessions.test.mjs` (4 Fälle) mit einem simulierten Auth-Dienst: Reihenfolge der Schritte, SQL als `postgres` auf der Zieldatenbank, Abbruch bei weiter erneuerbarer Sitzung und bei verbliebenen Zeilen, keine Tokens im Log, Inhalt des SQL-Skripts.
+- Grenzen: Ob Supabase Cloud das direkte Löschen erlaubt, ist beim Anbieter zu bestätigen. Bereits ausgegebene Zugriffstokens bleiben an der Data API bis zu ihrem Ablauf gültig (höchstens `jwt_expiry`).
 
 ## Prüfstand
 
