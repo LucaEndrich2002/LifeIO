@@ -15,6 +15,7 @@ import { recoverySnapshot } from "./recovery-snapshot.mjs";
 import { restoreArchive } from "./restore-archive.mjs";
 import { verifyKeyRotation } from "./recovery-key-rotation.mjs";
 import { verifyRefreshSessions } from "./recovery-refresh-sessions.mjs";
+import { endRestoredSessions } from "./recovery-restored-sessions.mjs";
 
 export async function rehearseAuthRestore(
   verifyApplication,
@@ -189,6 +190,8 @@ export async function rehearseAuthRestore(
         const services = target.startAuthServices(database);
         await waitForAuth(services);
         await waitForDataApi(services);
+        // Runbook step after every restore; all later phases log in afresh.
+        await endRestoredSessions({ target, database, services, accounts });
         async function login(account) {
           const response = await request(
             services.origin,

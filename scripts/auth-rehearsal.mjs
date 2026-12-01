@@ -182,10 +182,17 @@ export async function prepareAuthSource({
     check(
       login.status === 200 &&
         login.data.user?.id === id &&
-        typeof login.data.access_token === "string",
+        typeof login.data.access_token === "string" &&
+        typeof login.data.refresh_token === "string",
       "Password login failed",
     );
-    accounts.push({ id, email, password, token: login.data.access_token });
+    accounts.push({
+      id,
+      email,
+      password,
+      token: login.data.access_token,
+      refresh: login.data.refresh_token,
+    });
   }
   setPhase(
     "identity, rejected credentials and application profile verification",
