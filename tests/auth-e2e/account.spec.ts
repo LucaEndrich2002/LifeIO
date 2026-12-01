@@ -10,6 +10,30 @@ import {
 } from "../supabase/fixtures";
 import { createPlanFixture } from "../supabase/plan-fixtures";
 
+// Session cookies are HttpOnly, SameSite=Lax and live at most 30 days from
+// their last write (src/server/session-cookies.ts), not the library's 400.
+function expectHardenedSessionCookies(
+  cookies: {
+    name: string;
+    httpOnly: boolean;
+    sameSite: string;
+    expires: number;
+  }[],
+) {
+  expect(cookies.length).toBeGreaterThan(0);
+  const now = Date.now() / 1000;
+  for (const cookie of cookies) {
+    expect(cookie.httpOnly, cookie.name).toBe(true);
+    expect(cookie.sameSite, cookie.name).toBe("Lax");
+    expect(cookie.expires, cookie.name).toBeGreaterThan(
+      now + 29 * 24 * 60 * 60,
+    );
+    expect(cookie.expires, cookie.name).toBeLessThanOrEqual(
+      now + 30 * 24 * 60 * 60 + 60,
+    );
+  }
+}
+
 test("a stale session is refreshed without losing the signed-in account", async ({
   page,
   context,
@@ -25,6 +49,8 @@ test("a stale session is refreshed without losing the signed-in account", async 
     const chunks = (await context.cookies())
       .filter((cookie) => /^sb-.+-auth-token(?:\.\d+)?$/.test(cookie.name))
       .sort((a, b) => a.name.localeCompare(b.name));
+    // Written by the sign-in Server Action.
+    expectHardenedSessionCookies(chunks);
     const first = chunks[0];
     if (!first) throw new Error("Expected session cookies after sign-in.");
     const name = first.name.replace(/\.\d+$/, "");
@@ -69,6 +95,8 @@ test("a stale session is refreshed without losing the signed-in account", async 
     expect(refreshedSession.expires_at).toBeGreaterThan(
       Math.floor(Date.now() / 1000),
     );
+    // Rewritten by the proxy refresh.
+    expectHardenedSessionCookies(refreshed);
     await page.reload();
     await expect(page).toHaveURL("/account");
     expect(violations).toEqual([]);
@@ -186,6 +214,12 @@ test("password recovery requires a valid one-time code", async ({ page }) => {
     await expect(page.getByRole("status")).toHaveText(
       "Dein Profil wurde gespeichert.",
     );
+    // Within 15 minutes of the code, the password page needs no current
+    // password (amr "otp" from real Supabase Auth).
+    await page.goto("/account/password");
+    await expect(page.getByLabel("Neues Passwort")).toBeVisible();
+    await expect(page.getByLabel("Aktuelles Passwort")).toHaveCount(0);
+    await page.goto("/account");
     await page.getByRole("button", { name: "Abmelden", exact: true }).click();
     await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
     await page.getByLabel("Passwort", { exact: true }).fill(fixture.password);
@@ -195,6 +229,52 @@ test("password recovery requires a valid one-time code", async ({ page }) => {
     );
     await page.getByLabel("Passwort", { exact: true }).fill(newPassword);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await expect(page).toHaveURL("/account");
+  } finally {
+    await removeFixture(fixture.id);
+  }
+});
+
+test("changing the password of a signed-in session requires the current password", async ({
+  page,
+}) => {
+  const fixture = await createFixture();
+  const newPassword = `${fixture.password}-new`;
+  const signIn = async (password: string) => {
+    await page.goto("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+  };
+  try {
+    await signIn(fixture.password);
+    await expect(page).toHaveURL("/account");
+    await page.goto("/account/password");
+    const current = page.getByLabel("Aktuelles Passwort");
+    await expect(current).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Passwort vergessen?" }),
+    ).toHaveAttribute("href", "/auth/recover");
+    await current.fill(`${fixture.password}-x`);
+    await page.getByLabel("Neues Passwort").fill(newPassword);
+    await page.getByRole("button", { name: "Passwort speichern" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "stimmt nicht",
+    );
+    await expect(page).toHaveURL("/account/password");
+    await current.fill(fixture.password);
+    await page.getByRole("button", { name: "Passwort speichern" }).click();
+    await expect(page).toHaveURL("/account?notice=password-updated");
+    await expect(page.getByRole("status")).toHaveText(
+      "Dein Passwort wurde geändert.",
+    );
+    await page.getByRole("button", { name: "Abmelden", exact: true }).click();
+    await expect(page).toHaveURL("/auth/login");
+    await signIn(fixture.password);
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Anmeldung fehlgeschlagen",
+    );
+    await signIn(newPassword);
     await expect(page).toHaveURL("/account");
   } finally {
     await removeFixture(fixture.id);
