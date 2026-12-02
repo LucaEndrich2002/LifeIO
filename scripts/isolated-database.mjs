@@ -12,6 +12,27 @@ const root = new URL("../", import.meta.url);
 export const read = (path) => readFileSync(new URL(path, root), "utf8");
 const literal = (value) => `'${value.replaceAll("'", "''")}'`;
 class RehearsalError extends Error {}
+// Names only identifiers, never messages, DETAIL or statement text.
+export function sqlFailureLocator(stderr) {
+  const text = Buffer.isBuffer(stderr) ? stderr.toString("utf8") : stderr;
+  if (typeof text !== "string") return "SQL failed; location unavailable.";
+  const head = text.match(
+    /^psql:<stdin>:(\d+): (?:ERROR|FATAL|PANIC):\s+([0-9A-Z]{5}):/m,
+  );
+  const frames = [
+    ...new Set(
+      [
+        ...text.matchAll(
+          /PL\/pgSQL function ((?:[a-z_][a-z0-9_]*\.)?[a-z_][a-z0-9_]*\([a-z0-9_ ,\[\]]*\)|inline_code_block) line (\d+) at /g,
+        ),
+      ].map((frame) => `${frame[1]} line ${frame[2]}`),
+    ),
+  ].slice(0, 5);
+  if (!head) return "SQL failed; location unavailable.";
+  return `SQL failed at input line ${head[1]}, SQLSTATE ${head[2]}${
+    frames.length ? `; PL/pgSQL: ${frames.join("; ")}` : ""
+  }.`;
+}
 const activeCleanups = new Map();
 async function interruptRehearsals() {
   // Nested source/target rehearsals must both clean up before exiting.
@@ -95,7 +116,7 @@ export async function withIsolatedDatabase(kind, run) {
       container && [source, target].includes(database),
       "Invalid test target",
     );
-    return docker(
+    const result = docker(
       [
         "exec",
         "-i",
@@ -110,10 +131,15 @@ export async function withIsolatedDatabase(kind, run) {
         "--no-psqlrc",
         "--set",
         "ON_ERROR_STOP=1",
+        "--set",
+        "VERBOSITY=verbose",
         "-qAt",
       ],
-      { input: query },
-    ).stdout.trim();
+      { input: query, optional: true },
+    );
+    if (result.error || result.status !== 0)
+      throw new RehearsalError(sqlFailureLocator(result.stderr));
+    return result.stdout.trim();
   }
   function cleanup() {
     for (const id of [...services].reverse()) {
