@@ -1,14 +1,14 @@
 # LifeOS – Übergabe an Claude
 
-Stand: 27.11.2026, Europe/Berlin. Repository auf diesem Rechner: **`C:\Users\lucae\LifeIO`**. Die Übergabe ist eine Bestandsaufnahme mit Einstiegspunkten; bei Arbeitsbeginn Git-Status und Voraussetzungen erneut prüfen. Ältere erfolgreiche Prüfungen gelten nur für den jeweils genannten Commit.
+Stand: 27.11.2026, Europe/Berlin; Korrekturen zu Kalender-Restore und Branches am 28.11.2026. Repository auf diesem Rechner: **`C:\Users\lucae\LifeIO`**. Die Übergabe ist eine Bestandsaufnahme mit Einstiegspunkten; bei Arbeitsbeginn Git-Status und Voraussetzungen erneut prüfen. Ältere erfolgreiche Prüfungen gelten nur für den jeweils genannten Commit.
 
 ## Einstieg
 
 Lies zuerst diese Datei, [AGENTS.md](../AGENTS.md), [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md), [README](../README.md), [PRD](product/PRD.md) und [Roadmap](product/ROADMAP.md). Setup und Befehle stehen in [DEVELOPMENT.md](DEVELOPMENT.md), Modulgrenzen in [SYSTEM.md](architecture/SYSTEM.md).
 
-Arbeite am freigegebenen V1-Umfang in kleinen überprüfbaren Inkrementen. Der priorisierte CSP-Schritt und seine bisherigen Nachfolger bis PR #45 sind bereits dokumentiert abgeschlossen bzw. prüfbereit. Sie müssen nicht erneut implementiert werden. Aktuell fehlen vor allem der tatsächliche Kalender-Restore-Nachweis und die Veröffentlichung der danach lokal geprüften Inkremente.
+Arbeite am freigegebenen V1-Umfang in kleinen überprüfbaren Inkrementen. Der priorisierte CSP-Schritt und seine bisherigen Nachfolger bis PR #45 sind bereits dokumentiert abgeschlossen bzw. prüfbereit. Sie müssen nicht erneut implementiert werden. Der Kalender-Restore-Nachweis (`pnpm test:recovery:money`) bestand am 28.11.2026 in CI ([46114974648](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974648), [46114974630](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974630)). Lokal fehlt er weiterhin, weil die Docker-Engine nicht erreichbar ist. Die lokal geprüften Inkremente sind seit dem 01.12.2026 gemeinsam als [PR #46](https://github.com/LucaEndrich2002/LifeIO/pull/46) veröffentlicht; offen ist vor allem die Integration des PR-Stapels #1–#49 (siehe [CLAUDE.md](../CLAUDE.md)).
 
-Diese Übergabe ändert den bestehenden Automationsauftrag `lifeos-selbst-ndig-weiterentwickeln` nicht und pausiert ihn nicht. Vor gleichzeitigen Änderungen durch Claude und Codex die Zuständigkeit abstimmen; fremde Änderungen erhalten.
+Diese Übergabe änderte den damaligen Automationsauftrag `lifeos-selbst-ndig-weiterentwickeln` nicht und pausierte ihn nicht. Nachtrag 01.12.2026: Auf Wunsch des Nutzers ist die Automation entfernt; Codex arbeitet nicht mehr am Projekt (siehe [CLAUDE.md](../CLAUDE.md)). Vorhandene Codex-Commits nur nach Rückfrage übernehmen; fremde Änderungen erhalten.
 
 ## Aktueller Git- und Produktstand
 
@@ -17,12 +17,12 @@ Diese Übergabe ändert den bestehenden Automationsauftrag `lifeos-selbst-ndig-w
 - GitHub-Repository: [LucaEndrich2002/LifeIO](https://github.com/LucaEndrich2002/LifeIO).
 - Letzter veröffentlichter, hier dokumentierter Abschluss: [PR #45](https://github.com/LucaEndrich2002/LifeIO/pull/45), Kopf `0a6f121dbd52b5a82059b2334fe0335fcf45d397`. Beim letzten belegten Stand offen und prüfbereit; in dieser Übergabe wurde der Remote-Status nicht erneut abgefragt.
 - PR #45 belegt Aufgabenabschluss/Wiederöffnen nach Restore. Beide CI-Läufe [43766027271](https://github.com/LucaEndrich2002/LifeIO/actions/runs/43766027271) und [43766021704](https://github.com/LucaEndrich2002/LifeIO/actions/runs/43766021704) bestanden am genannten Kopf alle 31 Schritte einschließlich 124 Auth-Browserfällen und der zusätzlichen Restore-Fälle.
-- Die folgenden Commits waren bis zum 27.11.2026 nur lokal vorhanden. Seit dem 28.11.2026 liegen sie als Vorgeschichte der gepushten Branches `claude/redesign-klarer-kompass` und `claude/security-deps-20261127` auf GitHub (siehe [CLAUDE.md](../CLAUDE.md)); eigene Branches oder PRs gibt es dafür weiterhin nicht.
+- Die folgenden Commits waren bis zum 27.11.2026 nur lokal vorhanden. Seit dem 28.11.2026 liegen sie als Vorgeschichte der gepushten Branches `claude/redesign-klarer-kompass` und `claude/security-deps-20261127` auf GitHub (siehe [CLAUDE.md](../CLAUDE.md)). Zusätzlich liegen alle 13 Codex-Commits nach PR #45 seit dem 28.11.2026 auf dem eigenen Branch `codex/claude-handoff-20261127` auf GitHub; CI-Lauf [46153299329](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46153299329) grün. Seit dem 01.12.2026 ist der Branch als [PR #46](https://github.com/LucaEndrich2002/LifeIO/pull/46) gegen `codex/recovery-task-completion` offen. Die Einzelbranches der Tabelle existieren nur lokal.
 
 | Reihenfolge | Commit               | Branch / Inhalt                                                                                                    |
 | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | 1           | `4109858`            | Abschlussnotizen zu PR #45                                                                                         |
-| 2           | `2c21d84`            | `codex/recovery-calendar-edit`: vorbereitete Terminbearbeitung nach Restore; tatsächlicher Nachweis blockiert      |
+| 2           | `2c21d84`            | `codex/recovery-calendar-edit`: Terminbearbeitung nach Restore; am 28.11.2026 in CI bestanden, lokal blockiert     |
 | 3           | `f413b1f`            | `codex/recovery-preflight-diagnostics`: feste, geheimnisfreie Fehler für lokale Restore-Voraussetzungen            |
 | 4           | `c4909a0`, `c42412c` | `codex/docker-recovery-plan`: datenerhaltender Reparaturplan und damaliger Kontingentstand                         |
 | 5           | `f721959`, `7bc1bd7` | `codex/db-doctor-safe-errors`: Parserwerte zurückhalten; Browserzugangsblockade dokumentieren                      |
@@ -49,7 +49,7 @@ In `scripts/isolated-database.mjs` wurde ein simulierter Fehler reproduziert: Un
 | `pnpm test:recovery:money` | **Exit 1** bei `local Docker engine check`, vor Ressourcenanlage und Browserfällen           |
 | Öffentliche E2E / neue CI  | für diesen Helferfix nicht erneut ausgeführt / kein neuer CI-Lauf                            |
 
-Keine App-Flows, Abhängigkeiten, Migrationen oder Produktkonfiguration wurden im letzten Fix verändert. Historische öffentliche E2E-Erfolge und PR-45-CI sind kein Nachweis für den noch offenen Kalender-Restore. Ausführliche Grenzen stehen im [Wiederanlaufleitfaden](RECOVERY_RUNBOOK.md#validierte-bereinigungsziele-am-27112026).
+Keine App-Flows, Abhängigkeiten, Migrationen oder Produktkonfiguration wurden im letzten Fix verändert. Historische öffentliche E2E-Erfolge und PR-45-CI sind kein Nachweis für den Kalender-Restore; dieser bestand erst am 28.11.2026 in CI. Ausführliche Grenzen stehen im [Wiederanlaufleitfaden](RECOVERY_RUNBOOK.md#validierte-bereinigungsziele-am-27112026).
 
 ## Offene Voraussetzungen und nächster Ablauf
 
@@ -81,8 +81,8 @@ Die Browser-/Computer-Use-Prüfung vom 24.11. scheiterte bereits bei der Initial
 
 1. Aktuellen Git-Status, Regeln, Fortsetzungsstand und verfügbare Nutzungslimits prüfen. Bestehende Änderungen erhalten.
 2. Regulären GitHub-Zugang und datenerhaltenden Docker-Wiederanlauf ermöglichen. Die offenen Nutzerantworten sind noch keine Freigabe oder Eingabe.
-3. Den erhaltenen Kalendernachweis in `scripts/recovery-calendar-edit.mjs` über `pnpm test:recovery:money` tatsächlich ausführen. Er prüft ungültige Intervalle ohne Datenänderung, zwei Tastatur-Edits, Reload, Zeitzonenwechsel, exklusives Mitternachtsende und erhaltene Goal-Links für beide Konten auf Desktop/Mobil.
-4. Erst bei tatsächlichen Ergebnissen den Nachweis aktualisieren. Lokale Inkremente in Abhängigkeitsreihenfolge als prüfbare PRs veröffentlichen und CI am jeweiligen Kopf verifizieren. Fehlgeschlagene/nicht ausgeführte Browserfälle ausdrücklich so belassen, bis sie bestanden sind.
+3. Den erhaltenen Kalendernachweis in `scripts/recovery-calendar-edit.mjs` über `pnpm test:recovery:money` lokal ausführen (in CI am 28.11.2026 bestanden). Er prüft ungültige Intervalle ohne Datenänderung, zwei Tastatur-Edits, Reload, Zeitzonenwechsel, exklusives Mitternachtsende und erhaltene Goal-Links für beide Konten auf Desktop/Mobil.
+4. Erst bei tatsächlichen Ergebnissen den Nachweis aktualisieren. Die lokalen Inkremente sind seit dem 01.12.2026 als [PR #46](https://github.com/LucaEndrich2002/LifeIO/pull/46) veröffentlicht, darauf gestapelt #47–#49 (CI-Nachweise in [CLAUDE.md](../CLAUDE.md)). Fehlgeschlagene/nicht ausgeführte Browserfälle ausdrücklich so belassen, bis sie bestanden sind.
 5. Danach den nächsten begrenzten V1-Sicherheits-/Betriebsschritt wählen. Technisch unabhängige Arbeiten sind auch vorher zulässig; keine späteren Produktphasen beginnen.
 
 Weitere offene V1-Nachweise: Aufgabenbearbeitung/Löschung und weitere Money-/Plan-/Goals-/Home-Abläufe nach Restore, Schlüsselrotation und abgelaufene Tokens, externe Sicherung und ausführbare Löschabläufe. Home-Abnahme mit fünf Personen, Cloudregion, Aufbewahrung, Hosting/Kosten, Hauptbranch-Integration und Beta erfordern Entscheidungen bzw. reale Durchführung: [V1_STATUS.md](product/V1_STATUS.md).
@@ -95,7 +95,7 @@ Alle relativen Pfade beziehen sich auf **`C:\Users\lucae\LifeIO`**.
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Diese Übergabe                                       | `docs/CLAUDE_HANDOFF.md`                                                                                       |
 | Einstieg für Claude / gemeinsame Regeln              | `CLAUDE.md`, `AGENTS.md`                                                                                       |
-| Aktueller Fortsetzungsstand                          | `docs/AUTONOMOUS_PROGRESS.md`                                                                                  |
+| Fortsetzungsstand bis 01.12.2026 (Archiv)            | `docs/AUTONOMOUS_PROGRESS.md`                                                                                  |
 | Produktumfang, Roadmap, offene V1-Abnahmen           | `README.md`, `docs/product/PRD.md`, `docs/product/ROADMAP.md`, `docs/product/V1_STATUS.md`                     |
 | Architektur und Datenmodell                          | `docs/architecture/`                                                                                           |
 | Einrichtung, Docker-Reparatur und Restore            | `docs/DEVELOPMENT.md`, `docs/LOCAL_SUPABASE.md`, `docs/RECOVERY_RUNBOOK.md`                                    |
@@ -163,4 +163,4 @@ Builds nur mit mindestens 2 GiB freier Reserve und temporärem `CIRCLE_NODE_TOTA
 - Secrets, Tokens und Rohdaten aus Finanzen nicht in Git, Logs oder Übergaben schreiben. Für normale Nutzeroperationen keinen Service-Role-Client verwenden.
 - Kein Reset echter Daten und keine pauschale Bereinigung als Ersatz für Restore oder Reparatur. Nur verifizierte eigene temporäre Ressourcen gezielt entfernen.
 - Vor umfangreicher Codex-Arbeit aktuelle Nutzungslimits prüfen; unter 10 % Rest in einem Fenster oder bei gesperrter regulärer Nutzung keinen umfangreichen neuen Schritt starten. Unbekannte Limits erlauben nur ein begrenztes Inkrement. Letzte Messung vor dem Codefix am 27.11.: 91 % kurz, 27 % Woche; das ist keine aktuelle Kontingentzusage.
-- Unveränderte Blockaden nicht stündlich als neue Meldung oder neuer Nachweis darstellen. Sinnvolle Meilensteine, neue Fehler und konkret notwendige Entscheidungen mitteilen. Bei ausdrücklicher Pause stoppen; bei erschöpfter unabhängig ausführbarer V1-Arbeit verbleibende Entscheidungen einmal melden und die Automation pausieren.
+- Unveränderte Blockaden nicht stündlich als neue Meldung oder neuer Nachweis darstellen. Sinnvolle Meilensteine, neue Fehler und konkret notwendige Entscheidungen mitteilen. Bei ausdrücklicher Pause stoppen; bei erschöpfter unabhängig ausführbarer V1-Arbeit verbleibende Entscheidungen einmal melden. Die Automation ist seit dem 01.12.2026 entfernt.

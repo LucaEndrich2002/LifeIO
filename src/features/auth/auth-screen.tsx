@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { FormAlert } from "@/components/ui/form-alert";
 import { PageHeader } from "@/components/ui/page-header";
 import { TextLink } from "@/components/ui/text-link";
 import { AuthForm } from "@/features/auth/auth-form";
@@ -37,7 +38,7 @@ const screens = {
   confirm: {
     title: "Bestätige deine E-Mail.",
     description:
-      "Wenn die Registrierung möglich war, findest du einen sechsstelligen Code in deinem Postfach. Er gilt eine Stunde und kann einmal verwendet werden.",
+      "Wenn die Registrierung möglich war, findest du einen sechsstelligen Code in deinem Postfach. Er gilt eine Stunde und kann einmal verwendet werden. Zur Sicherheit gibst du dazu dein Passwort ein.",
     submitLabel: "E-Mail bestätigen",
     action: confirmEmail,
   },
@@ -63,10 +64,23 @@ const screens = {
   },
 } as const;
 
-export function AuthScreen({ mode }: { mode: AuthMode }) {
+export function AuthScreen({
+  mode,
+  notice,
+}: {
+  mode: AuthMode;
+  notice?: "account-deleted";
+}) {
   const screen = screens[mode];
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
+      {notice === "account-deleted" && (
+        <FormAlert
+          role="status"
+          tone="success"
+          message="Dein Konto und alle deine Daten wurden gelöscht."
+        />
+      )}
       <PageHeader
         eyebrow="Dein persönlicher Raum"
         title={screen.title}

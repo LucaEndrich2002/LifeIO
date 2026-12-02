@@ -54,6 +54,72 @@ export async function createFixture() {
   return { ...credentials, id: data.user.id, client };
 }
 
+const ownedTables = [
+  "ai_request_limits",
+  "budgets",
+  "calendar_events",
+  "entity_links",
+  "expenses",
+  "goal_contributions",
+  "goal_milestones",
+  "goal_rates",
+  "goals",
+  "incomes",
+  "notifications",
+  "onboarding",
+  "profiles",
+  "tasks",
+  "weekly_reviews",
+] as const;
+
+const fixtureId =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Deletion checks need a view past RLS: what is left of a synthetic account.
+// Like the completion setup below, this reads through local psql; the service
+// key stays limited to Auth admin calls.
+export async function ownedRows(userId: string) {
+  if (!fixtureId.test(userId) || !isLocalDockerEndpoint(readDockerEndpoint()))
+    throw new Error("Refusing non-fixture row count.");
+  const counts = ownedTables
+    .map(
+      (table) =>
+        `'${table}', (select count(*) from public.${table} where user_id = '${userId}'::uuid)`,
+    )
+    .join(", ");
+  const result = spawnSync(
+    dockerCommand,
+    [
+      "exec",
+      "-i",
+      "supabase_db_lifeos",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "--no-psqlrc",
+      "-qAt",
+    ],
+    {
+      input: `select json_build_object(
+        'authUser', exists (select 1 from auth.users where id = '${userId}'::uuid),
+        'counts', json_build_object(${counts}));`,
+      encoding: "utf8",
+      windowsHide: true,
+      timeout: 15000,
+    },
+  );
+  if (result.error || result.status !== 0)
+    throw new Error("Could not count fixture rows.");
+  return JSON.parse(result.stdout) as {
+    authUser: boolean;
+    counts: Record<string, number>;
+  };
+}
+
 export async function removeFixture(id: string) {
   const { error } = await admin.auth.admin.deleteUser(id);
   if (error) throw new Error("Could not remove a local auth fixture.");
@@ -67,11 +133,9 @@ export async function setFixtureCompletionTime(
   id: string,
   timestamp: string,
 ) {
-  const uuid =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (
-    !uuid.test(userId) ||
-    !uuid.test(id) ||
+    !fixtureId.test(userId) ||
+    !fixtureId.test(id) ||
     !["tasks", "goal_milestones"].includes(table) ||
     !Number.isFinite(Date.parse(timestamp)) ||
     !isLocalDockerEndpoint(readDockerEndpoint())
@@ -141,6 +205,8 @@ export async function removeFixtureByEmail(email: string) {
 export async function mailCode(
   email: string,
   subject: string,
+  // Wait until this many matching mails arrived and read the newest one.
+  count = 1,
 ): Promise<string> {
   for (let attempt = 0; attempt < 30; attempt++) {
     const response = await fetch(
@@ -148,9 +214,12 @@ export async function mailCode(
     );
     if (!response.ok) throw new Error("Local test inbox unavailable.");
     const result = (await response.json()) as {
-      messages: { ID: string; Subject: string }[];
+      messages: { ID: string; Subject: string; Created: string }[];
     };
-    const message = result.messages.find((item) => item.Subject === subject);
+    const matches = result.messages
+      .filter((item) => item.Subject === subject)
+      .sort((a, b) => Date.parse(b.Created) - Date.parse(a.Created));
+    const message = matches.length >= count ? matches[0] : undefined;
     if (message) {
       const content = (await fetch(
         `${mailUrl}/api/v1/message/${message.ID}`,

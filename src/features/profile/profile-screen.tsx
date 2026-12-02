@@ -1,9 +1,16 @@
 import { ButtonLink } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { FormAlert } from "@/components/ui/form-alert";
 import { PageHeader } from "@/components/ui/page-header";
 import { supportedTimeZones } from "@/domain/profile";
 import { SignOutButton } from "@/features/auth/sign-out-button";
+import { DeleteAccountForm } from "@/features/profile/delete-account-form";
 import { ProfileForm } from "@/features/profile/profile-form";
 import { requireIdentity } from "@/server/identity";
 
@@ -48,6 +55,7 @@ export async function ProfileScreen({
               profile ?? { display_name: "", time_zone: "Europe/Berlin" }
             }
             timeZones={supportedTimeZones}
+            clearNotice={passwordUpdated}
           />
         </CardContent>
       </Card>
@@ -78,6 +86,18 @@ export async function ProfileScreen({
         </ButtonLink>
       )}
       <SignOutButton />
+      <Card>
+        <CardHeader>
+          <CardTitle>Konto löschen</CardTitle>
+          <CardDescription>
+            Löscht dein Konto und alle deine Daten in LifeOS sofort und
+            endgültig. Das lässt sich nicht rückgängig machen.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DeleteAccountForm />
+        </CardContent>
+      </Card>
     </div>
   );
 }

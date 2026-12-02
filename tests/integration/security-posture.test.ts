@@ -32,6 +32,7 @@ const invokerApi = [
 ];
 const definerApi = [
   "claim_ai_request()",
+  "delete_own_account()",
   "generate_weekly_review(text, integer)",
   "mutate_budget(text, uuid, integer, jsonb)",
   "mutate_calendar_event(text, uuid, integer, text, timestamp with time zone, timestamp with time zone, text)",

@@ -46,6 +46,20 @@ export function ConfirmCheckbox({
   );
 }
 
+export function FieldError({
+  id,
+  children,
+}: {
+  id: string;
+  children: ReactNode;
+}) {
+  return (
+    <p id={id} className="mt-2 text-sm font-medium text-destructive">
+      <span className="sr-only">Fehler:</span> {children}
+    </p>
+  );
+}
+
 export type FieldControl = {
   id: string;
   "aria-describedby"?: string;
@@ -96,15 +110,7 @@ export function Field({
           {help}
         </p>
       ) : null}
-      {error ? (
-        <p
-          id={`${id}-error`}
-          className="mt-2 text-sm font-medium text-destructive"
-        >
-          <span className="sr-only">Fehler: </span>
-          {error}
-        </p>
-      ) : null}
+      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
     </div>
   );
 }
