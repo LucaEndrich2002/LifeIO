@@ -15,9 +15,8 @@ const status = spawnSync(
 if (status.status !== 0)
   throw new Error("Start local Supabase before running the database tests.");
 // CLI output can contain privileged keys. Never print it or write it to a file.
-const { url, key, serviceKey, mailUrl } = parseLocalTestConfiguration(
-  status.stdout,
-);
+const { url, key, serviceKey, mailUrl, jwtSecret } =
+  parseLocalTestConfiguration(status.stdout);
 const env = {
   ...process.env,
   // Database/browser tests never use a real provider, even on configured hosts.
@@ -27,6 +26,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
   LIFEOS_TEST_SERVICE_KEY: serviceKey,
   LIFEOS_TEST_MAIL_URL: mailUrl,
+  LIFEOS_TEST_JWT_SECRET: jwtSecret,
 };
 const args =
   mode === "integration"

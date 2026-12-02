@@ -12,6 +12,50 @@ const root = new URL("../", import.meta.url);
 export const read = (path) => readFileSync(new URL(path, root), "utf8");
 const literal = (value) => `'${value.replaceAll("'", "''")}'`;
 class RehearsalError extends Error {}
+// Names only identifiers, never messages, DETAIL or statement text.
+const sqlType =
+  /(?:[a-z_][a-z0-9_]{0,62}|character varying|double precision|(?:timestamp|time) with(?:out)? time zone)(?:\[\])?/
+    .source;
+const sqlName = /(?:[a-z_][a-z0-9_]{0,62}\.)?[a-z_][a-z0-9_]{0,62}/.source;
+const sqlFrame = new RegExp(
+  "^(?:CONTEXT:  )?PL/pgSQL function (" +
+    sqlName +
+    "\\((?:" +
+    sqlType +
+    "(?:," +
+    sqlType +
+    "){0,99})?\\)|inline_code_block) line (\\d{1,6}) at [A-Za-z][A-Za-z ]{0,39}\\r?$",
+  "gm",
+);
+export function sqlFailureLocator(stderr) {
+  const text = Buffer.isBuffer(stderr) ? stderr.toString("utf8") : stderr;
+  if (typeof text !== "string") return "SQL failed; location unavailable.";
+  const head =
+    /^psql:<stdin>:(\d{1,7}): (?:ERROR|FATAL|PANIC):  ([0-9A-Z]{5}): /m.exec(
+      text,
+    ) ?? /^psql:<stdin>:(\d{1,7}): (?:error|ERROR|FATAL|PANIC):/m.exec(text);
+  if (!head) return "SQL failed; location unavailable.";
+  // Skip the rest of the head line: its message is database text.
+  const end = text.indexOf("\n", head.index);
+  const rest = end < 0 ? "" : text.slice(end);
+  const strict = [...rest.matchAll(sqlFrame)].map(
+    (frame) => `${frame[1]} line ${frame[2]}`,
+  );
+  const loose =
+    rest.match(/^(?:CONTEXT:  )?PL\/pgSQL function /gm)?.length ?? 0;
+  const frames = [...new Set(strict)].slice(0, 5);
+  const withheld = Math.max(0, loose - strict.length);
+  return (
+    "SQL failed at input line " +
+    head[1] +
+    (head[2] ? ", SQLSTATE " + head[2] : "") +
+    (frames.length ? "; PL/pgSQL: " + frames.join("; ") : "") +
+    (withheld
+      ? "; " + (withheld > 9 ? "9+" : withheld) + " frame(s) withheld"
+      : "") +
+    "."
+  );
+}
 const activeCleanups = new Map();
 async function interruptRehearsals() {
   // Nested source/target rehearsals must both clean up before exiting.
@@ -95,7 +139,7 @@ export async function withIsolatedDatabase(kind, run) {
       container && [source, target].includes(database),
       "Invalid test target",
     );
-    return docker(
+    const result = docker(
       [
         "exec",
         "-i",
@@ -110,10 +154,18 @@ export async function withIsolatedDatabase(kind, run) {
         "--no-psqlrc",
         "--set",
         "ON_ERROR_STOP=1",
+        "--set",
+        "VERBOSITY=verbose",
+        "-f",
+        "-",
         "-qAt",
       ],
-      { input: query },
-    ).stdout.trim();
+      { input: query, optional: true },
+    );
+    if (result.error) throw new RehearsalError("SQL command did not complete.");
+    if (result.status !== 0)
+      throw new RehearsalError(sqlFailureLocator(result.stderr));
+    return result.stdout.trim();
   }
   function cleanup() {
     for (const id of [...services].reverse()) {
@@ -399,6 +451,49 @@ export async function withIsolatedDatabase(kind, run) {
         source,
         `alter role supabase_auth_admin password ${literal(password)};`,
       );
+      const authSpec = (secret) => [
+        "auth",
+        authImage,
+        "256m",
+        [
+          "GOTRUE_API_HOST=0.0.0.0",
+          "GOTRUE_API_PORT=9999",
+          `API_EXTERNAL_URL=${origin}`,
+          "GOTRUE_SITE_URL=http://127.0.0.1:3000",
+          "GOTRUE_DB_DRIVER=postgres",
+          `GOTRUE_DB_DATABASE_URL=postgresql://supabase_auth_admin:${password}@127.0.0.1:5432/${database}?sslmode=disable`,
+          "GOTRUE_DB_MAX_POOL_SIZE=5",
+          `GOTRUE_JWT_SECRET=${secret}`,
+          "GOTRUE_JWT_AUD=authenticated",
+          "GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated",
+          "GOTRUE_JWT_EXP=3600",
+          "GOTRUE_EXTERNAL_EMAIL_ENABLED=true",
+          "GOTRUE_MAILER_AUTOCONFIRM=false",
+          "GOTRUE_SMTP_HOST=127.0.0.1",
+          "GOTRUE_SMTP_PORT=1025",
+          "GOTRUE_SMTP_ADMIN_EMAIL=auth@example.test",
+          "GOTRUE_RATE_LIMIT_EMAIL_SENT=10",
+          "GOTRUE_TRACING_ENABLED=false",
+          "LOG_LEVEL=error",
+        ],
+      ];
+      const restSpec = (secret) => [
+        "rest",
+        restImage,
+        "128m",
+        [
+          `PGRST_DB_URI=postgresql://authenticator:${password}@127.0.0.1:5432/${database}?sslmode=disable`,
+          "PGRST_DB_SCHEMAS=public",
+          "PGRST_DB_ANON_ROLE=anon",
+          "PGRST_DB_POOL=5",
+          "PGRST_DB_CONFIG=false",
+          `PGRST_JWT_SECRET=${secret}`,
+          "PGRST_JWT_AUD=authenticated",
+          "PGRST_SERVER_HOST=0.0.0.0",
+          "PGRST_SERVER_PORT=3001",
+          "PGRST_LOG_LEVEL=crit",
+        ],
+      ];
       const specs = [
         [
           "mail",
@@ -411,52 +506,11 @@ export async function withIsolatedDatabase(kind, run) {
             "MP_UI_BIND_ADDR=0.0.0.0:8025",
           ],
         ],
-        [
-          "auth",
-          authImage,
-          "256m",
-          [
-            "GOTRUE_API_HOST=0.0.0.0",
-            "GOTRUE_API_PORT=9999",
-            `API_EXTERNAL_URL=${origin}`,
-            "GOTRUE_SITE_URL=http://127.0.0.1:3000",
-            "GOTRUE_DB_DRIVER=postgres",
-            `GOTRUE_DB_DATABASE_URL=postgresql://supabase_auth_admin:${password}@127.0.0.1:5432/${database}?sslmode=disable`,
-            "GOTRUE_DB_MAX_POOL_SIZE=5",
-            `GOTRUE_JWT_SECRET=${jwtSecret}`,
-            "GOTRUE_JWT_AUD=authenticated",
-            "GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated",
-            "GOTRUE_JWT_EXP=3600",
-            "GOTRUE_EXTERNAL_EMAIL_ENABLED=true",
-            "GOTRUE_MAILER_AUTOCONFIRM=false",
-            "GOTRUE_SMTP_HOST=127.0.0.1",
-            "GOTRUE_SMTP_PORT=1025",
-            "GOTRUE_SMTP_ADMIN_EMAIL=auth@example.test",
-            "GOTRUE_RATE_LIMIT_EMAIL_SENT=10",
-            "GOTRUE_TRACING_ENABLED=false",
-            "LOG_LEVEL=error",
-          ],
-        ],
+        authSpec(jwtSecret),
       ];
       if (authTarget) {
         sql(source, `alter role authenticator password ${literal(password)};`);
-        specs.push([
-          "rest",
-          restImage,
-          "128m",
-          [
-            `PGRST_DB_URI=postgresql://authenticator:${password}@127.0.0.1:5432/${database}?sslmode=disable`,
-            "PGRST_DB_SCHEMAS=public",
-            "PGRST_DB_ANON_ROLE=anon",
-            "PGRST_DB_POOL=5",
-            "PGRST_DB_CONFIG=false",
-            `PGRST_JWT_SECRET=${jwtSecret}`,
-            "PGRST_JWT_AUD=authenticated",
-            "PGRST_SERVER_HOST=0.0.0.0",
-            "PGRST_SERVER_PORT=3001",
-            "PGRST_LOG_LEVEL=crit",
-          ],
-        ]);
+        specs.push(restSpec(jwtSecret));
       }
       if (browserTarget) {
         const now = Math.floor(Date.now() / 1000);
@@ -497,8 +551,8 @@ export async function withIsolatedDatabase(kind, run) {
           ],
         ]);
       }
-      let authService;
-      for (const [suffix, serviceImage, memory, values] of specs) {
+      const serviceIds = {};
+      function createService([suffix, serviceImage, memory, values]) {
         const id = docker([
           "create",
           "--pull=never",
@@ -518,9 +572,10 @@ export async function withIsolatedDatabase(kind, run) {
         ]).stdout.trim();
         check(/^[a-f0-9]{64}$/.test(id), "Invalid Auth service ID");
         services.push(id);
-        if (suffix === "auth") authService = id;
+        serviceIds[suffix] = id;
         docker(["start", id]);
       }
+      for (const spec of specs) createService(spec);
       return {
         origin: () => authOrigin(9999),
         mailOrigin: () => authOrigin(8025),
@@ -530,8 +585,25 @@ export async function withIsolatedDatabase(kind, run) {
           : {}),
         restartAuth: () => {
           authOrigin(9999); // Validate ownership before restarting our service.
-          docker(["restart", authService]);
+          docker(["restart", serviceIds.auth]);
         },
+        // Hard HS256 key change under live sessions: Auth and the Data API get
+        // one new secret; database, mailbox and ports stay. Not for the browser
+        // target, whose gateway anon key is signed with the first secret.
+        ...(authTarget && !browserTarget
+          ? {
+              rotateSigningKey: () => {
+                authOrigin(9999); // Validate ownership before removing services.
+                for (const id of [serviceIds.auth, serviceIds.rest]) {
+                  docker(["rm", "--force", "--volumes", id]);
+                  services.splice(services.indexOf(id), 1);
+                }
+                const rotated = `${randomUUID()}${randomUUID()}`;
+                createService(authSpec(rotated));
+                createService(restSpec(rotated));
+              },
+            }
+          : {}),
       };
     }
     await run({

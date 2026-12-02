@@ -1,4 +1,7 @@
-import { recoverySnapshot } from "./recovery-snapshot.mjs";
+import {
+  recoverySnapshot,
+  verifyComparisonSensitivity,
+} from "./recovery-snapshot.mjs";
 import { restoreArchive } from "./restore-archive.mjs";
 import {
   check,
@@ -20,14 +23,29 @@ await withIsolatedDatabase(
     setPhase,
   }) => {
     const snapshot = recoverySnapshot(sql);
+    // GoTrue creates auth.jwt() in production; the bare image lacks it.
+    setPhase("GoTrue auth.jwt() stand-in");
+    sql(
+      source,
+      `create function auth.jwt() returns jsonb language sql stable as $$
+        select coalesce(
+          nullif(current_setting('request.jwt.claim', true), ''),
+          nullif(current_setting('request.jwt.claims', true), '')
+        )::jsonb
+      $$;
+      alter function auth.jwt() owner to supabase_auth_admin;`,
+    );
     for (const filename of migrations) migrate(filename);
     setPhase("fictional data setup");
     sql(source, read("tests/recovery/fixtures.sql"));
     setPhase("source access controls");
     sql(source, read("tests/recovery/verify-access.sql"));
+    // Control run: wrong test arguments fail here, before any restore.
+    setPhase("source write paths");
+    sql(source, read("tests/recovery/verify-writes.sql"));
     const before = snapshot(source);
     check(
-      before.catalog.relations.length === 15 &&
+      before.catalog.relations.length === 16 &&
         before.catalog.functions.length === 29,
       "Review the application inventory before extending this rehearsal",
     );
@@ -51,7 +69,7 @@ await withIsolatedDatabase(
       "Missing migration history",
     );
     console.log(
-      "Isolated source prepared: 15 populated application tables, two fictional users, access controls verified.",
+      "Isolated source prepared: 16 populated application tables, two fictional users, access controls verified.",
     );
 
     setPhase("logical backup");
@@ -93,13 +111,17 @@ await withIsolatedDatabase(
     );
     setPhase("restored access controls and writable owner flow");
     sql(target, read("tests/recovery/verify-access.sql"));
+    setPhase("restored write paths and account deletion");
+    sql(target, read("tests/recovery/verify-writes.sql"));
     same(
       snapshot(target).rows,
       before.rows,
-      "Access checks must roll back their test writes",
+      "Access and write checks must roll back their test writes",
     );
+    setPhase("comparison sensitivity");
+    verifyComparisonSensitivity({ sql, snapshot }, target, before);
     console.log(
-      `Restore passed: all rows, schema definitions, constraints, indexes, triggers, rights and ${migrations.length} migration records match; owner/foreign/anonymous checks passed.`,
+      `Restore passed: all rows, schema definitions, constraints, indexes, triggers, rights and ${migrations.length} migration records match; owner/foreign/anonymous checks, restored write paths and account deletion passed; the comparison detected a changed amount, grant and CHECK.`,
     );
   },
 );

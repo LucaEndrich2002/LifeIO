@@ -20,7 +20,17 @@ describe("profile validation", () => {
       );
     },
   );
-  it.each(["invalid", "+01:00", "CET", ""])(
+  it.each([
+    "invalid",
+    "+01:00",
+    "CET",
+    "",
+    // Postgres knows these aliases, the frozen CLDR list does not.
+    "US/Eastern",
+    "Etc/UTC",
+    "EST5EDT",
+    "Asia/Kolkata",
+  ])(
     "requires an IANA zone, not an implicit offset or abbreviation",
     (time_zone) => {
       expect(profileSchema.safeParse({ ...valid, time_zone }).success).toBe(

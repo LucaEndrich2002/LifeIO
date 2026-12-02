@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "@/lib/env/public";
 import { createContentSecurityPolicy } from "@/server/content-security-policy";
+import { sessionCookieOptions } from "@/server/session-cookies";
 
 export async function proxy(request: NextRequest) {
   const { nonce, policy } = createContentSecurityPolicy();
@@ -31,7 +32,7 @@ export async function proxy(request: NextRequest) {
         response = nextResponse();
         for (const cookie of previousCookies) response.cookies.set(cookie);
         for (const { name, value, options } of items)
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, sessionCookieOptions(options, url));
         for (const [name, value] of Object.entries(headers))
           response.headers.set(name, value);
         response.headers.set("Content-Security-Policy", policy);

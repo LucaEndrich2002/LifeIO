@@ -56,7 +56,7 @@ Supabase Auth / PostgreSQL mit RLS
 | `src/components/ui` | Lokale Card nach shadcn/ui und nativer HTML-Fortschrittsbalken                          |
 | `src/components`    | Gemeinsame Shell, Navigation, Darstellung und Theme                                     |
 | `src/features/home` | Dashboard-Prototyp mit Beispieldaten, Leerzustand und lokalem Ansichtswechsel           |
-| `src/lib`           | Konfiguration, Browserclient und allgemeine UI-Hilfen                                   |
+| `src/lib`           | Konfiguration und allgemeine UI-Hilfen                                                  |
 | `src/server`        | Durch `server-only` geschützte Infrastruktur; später autorisierte Repository-Funktionen |
 | `supabase`          | Lokale Konfiguration, Auth-Mailtemplates und Profilmigration mit RLS                    |
 | `tests/e2e`         | Playwright-Flows gegen den Produktionsbuild                                             |
@@ -67,10 +67,10 @@ Eine Route ruft einen konkreten Anwendungsfall auf. Dieser validiert Eingaben un
 
 ## Supabase- und Auth-Grenzen
 
-- Der Browserclient verwendet ausschließlich Projekt-URL und Publishable Key; ein alter lokaler `anon`-Key wird zur Kompatibilität ebenfalls akzeptiert. Private Schlüssel werden von der Konfigurationsprüfung abgewiesen.
+- Supabase-Clients entstehen nur serverseitig (der ungenutzte Browserclient ist seit 01.12.2026 entfernt) und verwenden ausschließlich Projekt-URL und Publishable Key; ein alter lokaler `anon`-Key wird zur Kompatibilität ebenfalls akzeptiert. Private Schlüssel werden von der Konfigurationsprüfung abgewiesen.
 - `src/server/supabase.ts` erzeugt einen neuen Client pro Aufruf mit den Cookies der aktuellen Anfrage. Keine globalen, zwischen Nutzern geteilten Serverclients.
 - Die schreibfähige Serverfabrik wird in Server Actions verwendet. Für Server Components gibt es einen separaten Read-Client ohne Cookie-Setter. Fehler beim Cookie-Schreiben werden nicht verschluckt.
-- Der Proxy erneuert Sitzungen über `getClaims()` und überträgt die aktualisierten Cookies in Anfrage und Antwort. `requireIdentity()` ruft für geschützte Seiten und Profilmutationen zusätzlich `getUser()` auf. Ein aus Cookies gelesenes `getSession()` wird nicht als Autorisierungsnachweis verwendet.
+- Der Proxy erneuert Sitzungen über `getClaims()` und überträgt die aktualisierten Cookies in Anfrage und Antwort. Beide Cookie-Setter schreiben die Sitzungscookies über `src/server/session-cookies.ts`: `HttpOnly`, `Secure` bei HTTPS-Supabase-URL, höchstens 30 Tage. `requireIdentity()` ruft für geschützte Seiten und Profilmutationen zusätzlich `getUser()` auf. Ein aus Cookies gelesenes `getSession()` wird nicht als Autorisierungsnachweis verwendet.
 - Jede Fachoperation prüft Identität und Eigentümerschaft serverseitig. RLS ist eine zusätzliche Datenbankgrenze; die Clientfabriken sind kein Ersatz dafür.
 - Personalisierte Antworten dürfen nicht in einen nutzerübergreifenden Cache gelangen. Die öffentliche Home-Vorschau ohne Nutzerdaten ist davon klar getrennt.
 - Die lokale API-Konfiguration deaktiviert die automatische Freigabe neuer Tabellen. Jede künftige Migration benötigt explizite Grants, aktivierte RLS und passende Policies; diese müssen auch in Cloud-Projekten eingerichtet werden.
