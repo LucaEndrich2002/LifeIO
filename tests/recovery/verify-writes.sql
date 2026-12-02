@@ -79,7 +79,9 @@ do $$ begin
   begin
     perform public.delete_own_account();
     raise exception 'Account deletion without a recent password sign-in accepted';
-  exception when insufficient_privilege then null; end;
+  exception when insufficient_privilege then
+    if sqlerrm <> 'Recent password sign-in required' then raise; end if;
+  end;
   perform set_config('request.jwt.claims',jsonb_build_object('sub','11111111-1111-4111-8111-111111111111','role','authenticated',
     'amr',jsonb_build_array(jsonb_build_object('method','password','timestamp',extract(epoch from clock_timestamp())::bigint)))::text,true);
   perform public.delete_own_account();

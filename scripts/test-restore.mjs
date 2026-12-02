@@ -23,6 +23,18 @@ await withIsolatedDatabase(
     setPhase,
   }) => {
     const snapshot = recoverySnapshot(sql);
+    // GoTrue creates auth.jwt() in production; the bare image lacks it.
+    setPhase("GoTrue auth.jwt() stand-in");
+    sql(
+      source,
+      `create function auth.jwt() returns jsonb language sql stable as $$
+        select coalesce(
+          nullif(current_setting('request.jwt.claim', true), ''),
+          nullif(current_setting('request.jwt.claims', true), '')
+        )::jsonb
+      $$;
+      alter function auth.jwt() owner to supabase_auth_admin;`,
+    );
     for (const filename of migrations) migrate(filename);
     setPhase("fictional data setup");
     sql(source, read("tests/recovery/fixtures.sql"));
