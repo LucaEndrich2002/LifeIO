@@ -29,7 +29,7 @@ Der erste Push-Lauf auf `360bfb1` bestand vollständig; im parallelen PR-Lauf sc
 
 ## Abgelaufenes Zugriffstoken und widerrufene Sitzung
 
-Nachtrag 01.12.2026, Branch `claude/v1-haertung-20261201`. Der zweite Fall in `tests/auth-e2e/session-boundaries.spec.ts` läuft auf Desktop und Mobil, nur in CI; in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026) auf beiden bestanden. Nach Anmeldung über die Oberfläche und dem Mitschnitt der Profil-Action schreibt der Test das Sitzungscookie in drei Stufen um:
+Nachtrag 01.12.2026, Branch `claude/v1-haertung-20261201`. Der zweite Fall in `tests/auth-e2e/session-boundaries.spec.ts` läuft auf Desktop und Mobil nur in CI und bestand dort in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026) auf beiden. Nach Anmeldung über die Oberfläche und dem Mitschnitt der Profil-Action schreibt der Test das Sitzungscookie in drei Stufen um:
 
 1. Positive Kontrolle: Das Zugriffstoken ist eine Kopie des echten Tokens mit `exp` fünf Minuten in der Zukunft, neu signiert mit dem lokalen JWT-Secret. `/account` zeigt das Profil, die mitgeschnittene Action schreibt.
 2. Dieselbe Kopie mit `exp` fünf Minuten in der Vergangenheit. `expires_at` im Cookie liegt in der Zukunft, damit `@supabase/auth-js` nicht vorher erneuert und der Server das Token selbst ablehnen muss. `/account` führt zur Anmeldung; die Action antwortet mit `x-action-redirect` auf `/auth/login`, das Profil bleibt unverändert.

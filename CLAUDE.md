@@ -37,15 +37,15 @@ Branch-Stapel über PR #45 (`codex/recovery-task-completion`), seit dem 01.12.20
 ## Offene Punkte
 
 - Vollständige Restliste (67 Punkte, mit Zuständigkeit): `D:\Luca\Restarbeiten-V1.md`; fortgeschrieben in [V1_STATUS.md](docs/product/V1_STATUS.md).
-- Braucht den Nutzer: Merges des Stapels #46–#50 und weitere Pushes (`gh` abgemeldet), Docker-Sicherungsziel und Reparatur, KI in der Beta ja/nein (+ OpenAI-Guthaben), Produktentscheidungen (O02, O07 Region/Empfänger, O08, Beta-Zugang, Browser, Funktionsgrenzen), Aufbewahrung, Hosting-Konten, Testpersonen.
+- Braucht den Nutzer: Merges des Stapels #1–#50 und weitere Pushes (`gh` abgemeldet), Docker-Sicherungsziel und Reparatur, KI in der Beta ja/nein (+ OpenAI-Guthaben), Produktentscheidungen (O02, O07 Region/Empfänger, O08, Beta-Zugang, Browser, Funktionsgrenzen), Aufbewahrung, Hosting-Konten, Testpersonen.
 - Offene Entscheidungen zu Sitzungs-Restrisiken: Das vorletzte Refresh-Token erhält ohne Zeitgrenze das aktive zurück; der JWKS-Cache im Proxy hält einen widerrufenen Schlüssel bis zu zehn Minuten ([SECURITY_REVIEW_STATUS.md](docs/SECURITY_REVIEW_STATUS.md), „Sitzungen, Tokenablauf und Signierschlüssel“).
 - Cloud-Aufgaben vor der Freigabe (Mailvorlagen nur `{{ .Token }}`, „Secure password change“, Sitzungs- und Schlüsselwerte, Sitzungsende nach Restore, Kontolöschung): [V1_STATUS.md](docs/product/V1_STATUS.md), Zeile „Hosting“.
 - Sichtprüfung der Konto-Seiten über CI-Screenshots (Artefakt `playwright-report`, 7 Tage); Safe-Area auf einem iPhone.
 
 ## Nächste Schritte (Reihenfolge)
 
-1. PRs #46–#50 in Reihenfolge integrieren (nach #45), danach `main` voll prüfen.
-2. Nutzerentscheidungen aus „Offene Punkte“, dann Hosting und Beta laut V1_STATUS.md.
+1. Den Stapel #1–#50 in Reihenfolge integrieren (#46–#50 nach #45), danach `main` voll prüfen.
+2. Nutzerentscheidungen aus „Offene Punkte“ einholen, dann Hosting und Beta laut V1_STATUS.md.
 
 ## Starten
 

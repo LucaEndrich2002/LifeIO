@@ -25,29 +25,29 @@ Dieses Dokument ordnet die Anforderungen R01–R14, die Journeys J01–J05, die 
 
 ## Übersicht
 
-| Punkt | Bewertung       | Lücke                                                                                                          |
-| ----- | --------------- | -------------------------------------------------------------------------------------------------------------- |
-| R01   | teilweise       | Rückmeldung bei ungültiger Registrierungseingabe nicht im Browser geprüft; Tokenablauf in Supabase Cloud offen |
-| R02   | abgedeckt       | –                                                                                                              |
-| R03   | abgedeckt       | 3.050,00 EUR nur indirekt über den verfügbaren Betrag geprüft                                                  |
-| R04   | abgedeckt       | –                                                                                                              |
-| R05   | abgedeckt       | Regel für historische Korrekturen (O02) ist eine offene Produktentscheidung                                    |
-| R06   | abgedeckt       | §5-Beispiel „Verfügbar 1.050,00 EUR“ ohne Test mit exakten Zahlen                                              |
-| R07   | abgedeckt       | –                                                                                                              |
-| R08   | abgedeckt       | –                                                                                                              |
-| R09   | abgedeckt       | –                                                                                                              |
-| R10   | abgedeckt       | –                                                                                                              |
-| R11   | teilweise       | Verständlichkeitstest J05 offen; Ladezustände ungetestet                                                       |
-| R12   | teilweise       | echte Modellantworten nicht geprüft (auf Nutzerwunsch ausgesetzt)                                              |
-| R13   | abgedeckt       | –                                                                                                              |
-| R14   | abgedeckt       | –                                                                                                              |
-| J01   | abgedeckt       | in zwei Teiltests, kein durchgehender Lauf                                                                     |
-| J02   | abgedeckt       | –                                                                                                              |
-| J03   | abgedeckt       | –                                                                                                              |
-| J04   | abgedeckt       | –                                                                                                              |
-| J05   | nicht abgedeckt | manuelle Prüfung mit fünf Personen, nicht durchgeführt                                                         |
-| §5    | teilweise       | 5 von 6 Beispielen mit exakten Zahlen; Beispiel 1 fehlt                                                        |
-| §6    | teilweise       | Bedienbarkeit, Darstellung, Secrets/Logs und Beta-Punkte nur teilweise automatisiert                           |
+| Punkt | Bewertung       | Lücke                                                                                                                               |
+| ----- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| R01   | teilweise       | Rückmeldung bei ungültiger Registrierungseingabe nicht im Browser geprüft; Tokenablauf und Schlüsselwechsel in Supabase Cloud offen |
+| R02   | abgedeckt       | –                                                                                                                                   |
+| R03   | abgedeckt       | 3.050,00 EUR nur indirekt über den verfügbaren Betrag geprüft                                                                       |
+| R04   | abgedeckt       | –                                                                                                                                   |
+| R05   | abgedeckt       | Regel für historische Korrekturen (O02) ist eine offene Produktentscheidung                                                         |
+| R06   | abgedeckt       | §5-Beispiel „Verfügbar 1.050,00 EUR“ ohne Test mit exakten Zahlen                                                                   |
+| R07   | abgedeckt       | –                                                                                                                                   |
+| R08   | abgedeckt       | –                                                                                                                                   |
+| R09   | abgedeckt       | –                                                                                                                                   |
+| R10   | abgedeckt       | –                                                                                                                                   |
+| R11   | teilweise       | Verständlichkeitstest J05 offen; Ladezustände ungetestet                                                                            |
+| R12   | teilweise       | echte Modellantworten nicht geprüft (auf Nutzerwunsch ausgesetzt)                                                                   |
+| R13   | abgedeckt       | –                                                                                                                                   |
+| R14   | abgedeckt       | –                                                                                                                                   |
+| J01   | abgedeckt       | in zwei Teiltests, kein durchgehender Lauf                                                                                          |
+| J02   | abgedeckt       | –                                                                                                                                   |
+| J03   | abgedeckt       | –                                                                                                                                   |
+| J04   | abgedeckt       | –                                                                                                                                   |
+| J05   | nicht abgedeckt | manuelle Prüfung mit fünf Personen, nicht durchgeführt                                                                              |
+| §5    | teilweise       | 5 von 6 Beispielen mit exakten Zahlen; Beispiel 1 fehlt                                                                             |
+| §6    | teilweise       | Bedienbarkeit, Darstellung, Secrets/Logs und Beta-Punkte nur teilweise automatisiert                                                |
 
 ## Abnahmebeispiele aus PRD §5
 
@@ -220,10 +220,10 @@ PRD.md:46–52.
 
 ## Stand der funktionalen V1-Abnahme nach PRD §7
 
-- J01–J04 sind mit wiederholbaren, fiktiven Testdaten automatisiert. Jeder private Browserfall legt eigene fiktive Konten an und entfernt sie danach. Auf `claude/v1-haertung-20261201` bestanden sie in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026); für `main` fehlt die Integration.
+- J01–J04 sind mit wiederholbaren, fiktiven Testdaten automatisiert. Jeder private Browserfall legt eigene fiktive Konten an und entfernt sie danach. Auf `claude/v1-haertung-20261201` bestanden die Browserfälle zu J01–J04 in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026); für `main` fehlt die Integration.
 - §5-Beispiele: fünf von sechs mit exakten Zahlen. Beispiel 1 (verfügbar 1.050,00 EUR) fehlt. Das R03-Beispiel 3.050,00 EUR ist nur indirekt geprüft.
 - J05: offen, siehe oben.
-- Negativtests für fremde Daten: vorhanden (§6 Nutzer-Isolation, R01). Eine statische Sicherheitsprüfung vom 28.11.2026 ([SECURITY_REVIEW_STATUS.md](SECURITY_REVIEW_STATUS.md)) fand keinen kritischen Befund. Von zwei mittleren Befunden ist die Vorab-Registrierung (B1) mit `9fbecb7` behoben (in CI bestanden). Offen ist der mittlere Befund B2 (alle Auth-Aufrufe laufen über die Server-IP, die Supabase-Limits pro IP gelten damit für alle Nutzer gemeinsam). B3 (Passwortänderung ohne aktuelles Passwort, Cookie-Attribute), B4 (gelöschte Geldeinträge kamen durch ein wiederholtes Anlegen zurück) und B5 (Datenbank und App prüften verschiedene Zeitzonenlisten) sind seit 01.12.2026 im Code behoben; die Nachweise (Auth-E2E bzw. Datenbanktests und Migrationsproben) bestanden in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026). B6 ist als Restrisiko angenommen. Die Gesamt-Sicherheitsabnahme ist ein eigener offener Punkt in [V1_STATUS.md](product/V1_STATUS.md).
+- Negativtests für fremde Daten: vorhanden (§6 Nutzer-Isolation, R01). Eine statische Sicherheitsprüfung vom 28.11.2026 ([SECURITY_REVIEW_STATUS.md](SECURITY_REVIEW_STATUS.md)) fand keinen kritischen Befund. Von zwei mittleren Befunden ist die Vorab-Registrierung (B1) mit `9fbecb7` behoben (in CI bestanden). Offen ist der mittlere Befund B2 (alle Auth-Aufrufe laufen über die Server-IP, die Supabase-Limits pro IP gelten damit für alle Nutzer gemeinsam). B3 (Passwortänderung ohne aktuelles Passwort, Cookie-Attribute), B4 (gelöschte Geldeinträge kamen durch ein wiederholtes Anlegen zurück) und B5 (Datenbank und App prüften verschiedene Zeitzonenlisten) sind seit 01.12.2026 im Code behoben; ihre Tests (Auth-E2E bzw. Datenbanktests und Migrationsproben) bestanden in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026). B6 ist als Restrisiko angenommen. Die Gesamt-Sicherheitsabnahme ist ein eigener offener Punkt in [V1_STATUS.md](product/V1_STATUS.md).
 - Beta mit 10–30 Personen: nicht begonnen.
 
 ## Offene Schritte für diese Zuordnung
@@ -232,6 +232,6 @@ PRD.md:46–52.
 2. In `tests/integration/money.test.ts:98` nach der Änderung auf 250 EUR zusätzlich `totals.income` = 305000 erwarten.
 3. Optional §5-Beispiel 3 auch in der Budgetanzeige mit 500/550 EUR prüfen; `plans.spec.ts:98` nutzt 400/450.
 4. Meldung bei ungültiger Registrierung im Browser prüfen; Ladezustände prüfen.
-5. Erledigt am 02.12.2026: Der Branch `claude/v1-haertung-20261201` ist gepusht; in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) bestanden auf `6b131b0` die DB-abhängigen Tests einschließlich der oben genannten neuen.
+5. Erledigt am 02.12.2026: Der Branch `claude/v1-haertung-20261201` ist gepusht. Die DB-abhängigen Tests, auch die oben genannten neuen, bestanden auf `6b131b0` in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856).
 6. Nach Integration in `main` diese Zuordnung auf dem integrierten Stand wiederholen.
 7. J05 mit fünf Personen durchführen; R12 nach Entscheidung über die KI in der Beta abnehmen oder ausdrücklich ausnehmen.
