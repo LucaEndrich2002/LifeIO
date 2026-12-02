@@ -95,4 +95,4 @@ Ergänzung 01.12.2026. Gilt für jedes Zurückspielen einer Sicherung, lokal wie
 3. Konten löschen, deren ID in der gesicherten Liste fehlt; danach die Gesamtliste löschen.
 4. Prüfen wie in [PRODUCTION_RECOVERY_DRAFT.md](PRODUCTION_RECOVERY_DRAFT.md), Abschnitt „Nach dem Eingriff in Produktion“.
 
-Schritt 2 prüft `pnpm test:auth:restore` im unabhängigen Restore-Ziel; dass `delete_own_account()` und die übrigen Schreibwege auf einem zurückgespielten Schema funktionieren, prüft `pnpm test:restore`. Beides ist geschrieben, CI ausstehend. Schritt 3 prüft kein Test.
+Schritt 2 prüft `pnpm test:auth:restore` im unabhängigen Restore-Ziel; dass `delete_own_account()` und die übrigen Schreibwege auf einem zurückgespielten Schema funktionieren, prüft `pnpm test:restore`. Beides bestand in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026). Schritt 3 prüft kein Test.

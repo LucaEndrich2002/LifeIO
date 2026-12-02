@@ -29,13 +29,13 @@ Der erste Push-Lauf auf `360bfb1` bestand vollständig; im parallelen PR-Lauf sc
 
 ## Abgelaufenes Zugriffstoken und widerrufene Sitzung
 
-Nachtrag 01.12.2026, Branch `claude/v1-haertung-20261201`. Der zweite Fall in `tests/auth-e2e/session-boundaries.spec.ts` läuft auf Desktop und Mobil, nur in CI; noch nicht ausgeführt. Nach Anmeldung über die Oberfläche und dem Mitschnitt der Profil-Action schreibt der Test das Sitzungscookie in drei Stufen um:
+Nachtrag 01.12.2026, Branch `claude/v1-haertung-20261201`. Der zweite Fall in `tests/auth-e2e/session-boundaries.spec.ts` läuft auf Desktop und Mobil, nur in CI; in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026) auf beiden bestanden. Nach Anmeldung über die Oberfläche und dem Mitschnitt der Profil-Action schreibt der Test das Sitzungscookie in drei Stufen um:
 
 1. Positive Kontrolle: Das Zugriffstoken ist eine Kopie des echten Tokens mit `exp` fünf Minuten in der Zukunft, neu signiert mit dem lokalen JWT-Secret. `/account` zeigt das Profil, die mitgeschnittene Action schreibt.
 2. Dieselbe Kopie mit `exp` fünf Minuten in der Vergangenheit. `expires_at` im Cookie liegt in der Zukunft, damit `@supabase/auth-js` nicht vorher erneuert und der Server das Token selbst ablehnen muss. `/account` führt zur Anmeldung; die Action antwortet mit `x-action-redirect` auf `/auth/login`, das Profil bleibt unverändert.
-3. Die echte Sitzung wird bei Auth lokal abgemeldet; das Cookie behält ihre Tokens und meldet sie als abgelaufen. Die App muss erneuern, die Erneuerung scheitert. Action und `/account` führen zur Anmeldung, das Profil bleibt unverändert, und die Sitzungscookies sind danach gelöscht (`@supabase/auth-js` 2.116.0 entfernt die Sitzung bei endgültig gescheiterter Erneuerung eines abgelaufenen Tokens; im ersten CI-Lauf zu bestätigen).
+3. Die echte Sitzung wird bei Auth lokal abgemeldet; das Cookie behält ihre Tokens und meldet sie als abgelaufen. Die App muss erneuern, die Erneuerung scheitert. Action und `/account` führen zur Anmeldung, das Profil bleibt unverändert, und die Sitzungscookies sind danach gelöscht (`@supabase/auth-js` 2.116.0 entfernt die Sitzung bei endgültig gescheiterter Erneuerung eines abgelaufenen Tokens; die gelöschten Cookies bestätigte CI 46940808856, 02.12.2026).
 
-Der Fall soll belegen, dass die App einem korrekt signierten, aber abgelaufenen Token keine Daten gibt (CI ausstehend): `requireIdentity` fragt Auth über `getUser()`. API-seitige Fälle und die Grenzen kopierter Tokens: [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md), Nachtrag 01.12.2026.
+Der Fall belegt, dass die App einem korrekt signierten, aber abgelaufenen Token keine Daten gibt (CI 46940808856, 02.12.2026): `requireIdentity` fragt Auth über `getUser()`. API-seitige Fälle und die Grenzen kopierter Tokens: [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md), Nachtrag 01.12.2026.
 
 ## Umfang und Grenzen
 
