@@ -288,3 +288,40 @@ test("a frame with trailing text after the statement kind is dropped", () => {
   assert.ok(!result.includes("280000"));
   assert.match(result, /1 frame\(s\) withheld\.$/);
 });
+
+test("identifiers longer than PostgreSQL allows are withheld", () => {
+  for (const name of [`f(${"t".repeat(64)})`, `${"s".repeat(64)}.f()`]) {
+    const result = sqlFailureLocator(
+      ["psql:<stdin>:1: ERROR:  P0001: x", frame(2, name)].join("\n"),
+    );
+    assert.equal(
+      result,
+      "SQL failed at input line 1, SQLSTATE P0001; 1 frame(s) withheld.",
+    );
+  }
+});
+
+test("100 arguments are listed and 101 are withheld", () => {
+  const args = (n) => `f(${Array(n).fill("t").join(",")})`;
+  const result = sqlFailureLocator(
+    [
+      "psql:<stdin>:1: ERROR:  P0001: x",
+      frame(2, args(100)),
+      frame(3, args(101)),
+    ].join("\n"),
+  );
+  assert.ok(result.includes(`${args(100)} line 2`));
+  assert.ok(!result.includes("line 3"));
+  assert.match(result, /1 frame\(s\) withheld\.$/);
+});
+
+test("frames before the real error line are ignored", () => {
+  const result = sqlFailureLocator(
+    [
+      "psql:<stdin>:3: NOTICE:  00000: note",
+      "CONTEXT:  PL/pgSQL function inline_code_block line 2 at RAISE",
+      "psql:<stdin>:9: ERROR:  P0001: real",
+    ].join("\n"),
+  );
+  assert.equal(result, "SQL failed at input line 9, SQLSTATE P0001.");
+});
