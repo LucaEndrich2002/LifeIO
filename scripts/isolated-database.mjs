@@ -14,9 +14,9 @@ const literal = (value) => `'${value.replaceAll("'", "''")}'`;
 class RehearsalError extends Error {}
 // Names only identifiers, never messages, DETAIL or statement text.
 const sqlType =
-  /(?:[a-z_][a-z0-9_]*|character varying|double precision|(?:timestamp|time) with(?:out)? time zone)(?:\[\])?/
+  /(?:[a-z_][a-z0-9_]{0,62}|character varying|double precision|(?:timestamp|time) with(?:out)? time zone)(?:\[\])?/
     .source;
-const sqlName = /(?:[a-z_][a-z0-9_]*\.)?[a-z_][a-z0-9_]*/.source;
+const sqlName = /(?:[a-z_][a-z0-9_]{0,62}\.)?[a-z_][a-z0-9_]{0,62}/.source;
 const sqlFrame = new RegExp(
   "^(?:CONTEXT:  )?PL/pgSQL function (" +
     sqlName +
@@ -24,7 +24,7 @@ const sqlFrame = new RegExp(
     sqlType +
     "(?:," +
     sqlType +
-    ")*)?\\)|inline_code_block) line (\\d{1,6}) at [A-Za-z][A-Za-z ]{0,39}\\r?$",
+    "){0,99})?\\)|inline_code_block) line (\\d{1,6}) at [A-Za-z][A-Za-z ]{0,39}\\r?$",
   "gm",
 );
 export function sqlFailureLocator(stderr) {
@@ -36,9 +36,8 @@ export function sqlFailureLocator(stderr) {
     ) ?? /^psql:<stdin>:(\d{1,7}): (?:error|ERROR|FATAL|PANIC):/m.exec(text);
   if (!head) return "SQL failed; location unavailable.";
   // Skip the rest of the head line: its message is database text.
-  const rest = text.slice(
-    (text.indexOf("\n", head.index) + 1 || text.length + 1) - 1,
-  );
+  const end = text.indexOf("\n", head.index);
+  const rest = end < 0 ? "" : text.slice(end);
   const strict = [...rest.matchAll(sqlFrame)].map(
     (frame) => `${frame[1]} line ${frame[2]}`,
   );
@@ -51,7 +50,9 @@ export function sqlFailureLocator(stderr) {
     head[1] +
     (head[2] ? ", SQLSTATE " + head[2] : "") +
     (frames.length ? "; PL/pgSQL: " + frames.join("; ") : "") +
-    (withheld ? "; " + withheld + " frame(s) withheld" : "") +
+    (withheld
+      ? "; " + (withheld > 9 ? "9+" : withheld) + " frame(s) withheld"
+      : "") +
     "."
   );
 }

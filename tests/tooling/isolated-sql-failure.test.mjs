@@ -117,18 +117,12 @@ test("line-only psql errors keep the line", () => {
   );
 });
 
-test("harness passes -f - and VERBOSITY and prints only the locator", async (t) => {
+// Runs the real harness with simulated subprocesses; psqlReply answers failing SQL.
+async function failingRestore(t, psqlReply) {
   const container = "c".repeat(64);
   const calls = [];
   let name;
   const output = [];
-  const stderr = [
-    `psql:<stdin>:8: ERROR:  P0001: ${canary}`,
-    `DETAIL:  ${canary}`,
-    `CONTEXT:  SQL statement "select '${canary}'"`,
-    "PL/pgSQL function inline_code_block line 2 at SQL statement",
-    "LOCATION:  exec_stmt_raise, pl_exec.c:3911",
-  ].join("\n");
   const subprocess = t.mock.method(
     childProcess,
     "spawnSync",
@@ -153,7 +147,7 @@ test("harness passes -f - and VERBOSITY and prints only the locator", async (t) 
             stdout: "/var/lib/postgresql/data\n",
             stderr: "",
           };
-        return { status: 3, stdout: canary, stderr };
+        return psqlReply;
       }
       return { status: 0, stdout: "", stderr: canary };
     },
@@ -166,11 +160,13 @@ test("harness passes -f - and VERBOSITY and prints only the locator", async (t) 
     DOCKER_CONTEXT: process.env.DOCKER_CONTEXT,
     DOCKER_HOST: process.env.DOCKER_HOST,
   };
+  let exitCode;
   try {
     delete process.env.DOCKER_CONTEXT;
     process.env.DOCKER_HOST = "tcp://127.0.0.1:2375";
     process.exitCode = undefined;
     await withIsolatedDatabase("restore", async () => {});
+    exitCode = process.exitCode;
   } finally {
     subprocess.mock.restore();
     syncBuiltinESMExports();
@@ -180,15 +176,115 @@ test("harness passes -f - and VERBOSITY and prints only the locator", async (t) 
       else process.env[key] = previous[key];
     }
   }
-  const psql = calls.find((op) => op[0] === "exec" && op.includes("psql"));
-  assert.ok(psql.join(" ").includes("--set VERBOSITY=verbose"));
-  assert.ok(psql.join(" ").includes("-f -"));
-  const text = output.join("\n");
+  return {
+    psql: calls.find((op) => op[0] === "exec" && op.includes("psql")),
+    text: output.join("\n"),
+    exitCode,
+  };
+}
+
+const realisticStderr = [
+  `psql:<stdin>:8: ERROR:  P0001: ${canary}`,
+  `DETAIL:  ${canary}`,
+  `CONTEXT:  SQL statement "select '${canary}'"`,
+  "PL/pgSQL function inline_code_block line 2 at SQL statement",
+  "LOCATION:  exec_stmt_raise, pl_exec.c:3911",
+].join("\n");
+
+test("harness passes -f - and VERBOSITY and prints only the locator", async (t) => {
+  const run = await failingRestore(t, {
+    status: 3,
+    stdout: canary,
+    stderr: realisticStderr,
+  });
+  assert.ok(run.psql.join(" ").includes("--set VERBOSITY=verbose"));
+  assert.equal(run.psql[run.psql.indexOf("-f") + 1], "-");
   assert.ok(
-    text.includes(
+    run.text.includes(
       "SQL failed at input line 8, SQLSTATE P0001; PL/pgSQL: inline_code_block line 2.",
     ),
-    text,
+    run.text,
   );
-  assert.ok(!text.includes(canary));
+  assert.ok(!run.text.includes(canary));
+});
+
+test("harness reports a psql spawn error without stderr", async (t) => {
+  const run = await failingRestore(t, {
+    error: new Error(canary),
+    status: null,
+    stdout: "",
+    stderr: realisticStderr,
+  });
+  assert.ok(run.text.includes("SQL command did not complete."), run.text);
+  assert.ok(!run.text.includes(canary));
+  assert.equal(run.exitCode, 1);
+});
+
+const frame = (n, text = "a()", at = "RAISE") =>
+  `PL/pgSQL function ${text} line ${n} at ${at}`;
+
+test("oversized line numbers and identifiers are dropped and counted", () => {
+  const result = sqlFailureLocator(
+    [
+      "psql:<stdin>:1: ERROR:  P0001: x",
+      frame("4111111111111111"),
+      frame(3, `${"a".repeat(70)}()`),
+      frame(4, "ok()"),
+    ].join("\n"),
+  );
+  assert.equal(
+    result,
+    "SQL failed at input line 1, SQLSTATE P0001; PL/pgSQL: ok() line 4; 2 frame(s) withheld.",
+  );
+});
+
+test("a head-like string inside a NOTICE message is not the head", () => {
+  const result = sqlFailureLocator(
+    [
+      "psql:<stdin>:3: NOTICE:  00000: x psql:<stdin>:4: ERROR:  SECRT: y",
+      "psql:<stdin>:9: ERROR:  P0001: real",
+    ].join("\n"),
+  );
+  assert.equal(result, "SQL failed at input line 9, SQLSTATE P0001.");
+});
+
+test("an error without SQLSTATE never echoes its message", () => {
+  assert.equal(
+    sqlFailureLocator("psql:<stdin>:4: ERROR:  owner jane has 280000: x"),
+    "SQL failed at input line 4.",
+  );
+});
+
+test("at most five distinct frames are listed", () => {
+  const result = sqlFailureLocator(
+    [
+      "psql:<stdin>:1: ERROR:  P0001: x",
+      ...[1, 2, 3, 4, 5, 6, 7].map((n) => frame(n, `f${n}()`)),
+    ].join("\n"),
+  );
+  assert.match(result, /f5\(\) line 5\.$/);
+  assert.ok(!result.includes("f6") && !result.includes("f7"));
+});
+
+test("the withheld count is capped", () => {
+  const result = sqlFailureLocator(
+    [
+      "psql:<stdin>:1: ERROR:  P0001: x",
+      ...Array.from({ length: 12 }, (_, n) => frame(n, "Bad Name()")),
+    ].join("\n"),
+  );
+  assert.equal(
+    result,
+    "SQL failed at input line 1, SQLSTATE P0001; 9+ frame(s) withheld.",
+  );
+});
+
+test("a frame with trailing text after the statement kind is dropped", () => {
+  const result = sqlFailureLocator(
+    ["psql:<stdin>:1: ERROR:  P0001: x", frame(4, "a()", "RAISE 280000")].join(
+      "\n",
+    ),
+  );
+  assert.ok(!result.includes("280000"));
+  assert.match(result, /1 frame\(s\) withheld\.$/);
 });
