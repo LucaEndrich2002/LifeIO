@@ -13,25 +13,47 @@ export const read = (path) => readFileSync(new URL(path, root), "utf8");
 const literal = (value) => `'${value.replaceAll("'", "''")}'`;
 class RehearsalError extends Error {}
 // Names only identifiers, never messages, DETAIL or statement text.
+const sqlType =
+  /(?:[a-z_][a-z0-9_]*|character varying|double precision|(?:timestamp|time) with(?:out)? time zone)(?:\[\])?/
+    .source;
+const sqlName = /(?:[a-z_][a-z0-9_]*\.)?[a-z_][a-z0-9_]*/.source;
+const sqlFrame = new RegExp(
+  "^(?:CONTEXT:  )?PL/pgSQL function (" +
+    sqlName +
+    "\\((?:" +
+    sqlType +
+    "(?:," +
+    sqlType +
+    ")*)?\\)|inline_code_block) line (\\d{1,6}) at [A-Za-z][A-Za-z ]{0,39}\\r?$",
+  "gm",
+);
 export function sqlFailureLocator(stderr) {
   const text = Buffer.isBuffer(stderr) ? stderr.toString("utf8") : stderr;
   if (typeof text !== "string") return "SQL failed; location unavailable.";
-  const head = text.match(
-    /^psql:<stdin>:(\d+): (?:ERROR|FATAL|PANIC):\s+([0-9A-Z]{5}):/m,
-  );
-  const frames = [
-    ...new Set(
-      [
-        ...text.matchAll(
-          /PL\/pgSQL function ((?:[a-z_][a-z0-9_]*\.)?[a-z_][a-z0-9_]*\([a-z0-9_ ,\[\]]*\)|inline_code_block) line (\d+) at /g,
-        ),
-      ].map((frame) => `${frame[1]} line ${frame[2]}`),
-    ),
-  ].slice(0, 5);
+  const head =
+    /^psql:<stdin>:(\d{1,7}): (?:ERROR|FATAL|PANIC):  ([0-9A-Z]{5}): /m.exec(
+      text,
+    ) ?? /^psql:<stdin>:(\d{1,7}): (?:error|ERROR|FATAL|PANIC):/m.exec(text);
   if (!head) return "SQL failed; location unavailable.";
-  return `SQL failed at input line ${head[1]}, SQLSTATE ${head[2]}${
-    frames.length ? `; PL/pgSQL: ${frames.join("; ")}` : ""
-  }.`;
+  // Skip the rest of the head line: its message is database text.
+  const rest = text.slice(
+    (text.indexOf("\n", head.index) + 1 || text.length + 1) - 1,
+  );
+  const strict = [...rest.matchAll(sqlFrame)].map(
+    (frame) => `${frame[1]} line ${frame[2]}`,
+  );
+  const loose =
+    rest.match(/^(?:CONTEXT:  )?PL\/pgSQL function /gm)?.length ?? 0;
+  const frames = [...new Set(strict)].slice(0, 5);
+  const withheld = Math.max(0, loose - strict.length);
+  return (
+    "SQL failed at input line " +
+    head[1] +
+    (head[2] ? ", SQLSTATE " + head[2] : "") +
+    (frames.length ? "; PL/pgSQL: " + frames.join("; ") : "") +
+    (withheld ? "; " + withheld + " frame(s) withheld" : "") +
+    "."
+  );
 }
 const activeCleanups = new Map();
 async function interruptRehearsals() {
@@ -133,11 +155,14 @@ export async function withIsolatedDatabase(kind, run) {
         "ON_ERROR_STOP=1",
         "--set",
         "VERBOSITY=verbose",
+        "-f",
+        "-",
         "-qAt",
       ],
       { input: query, optional: true },
     );
-    if (result.error || result.status !== 0)
+    if (result.error) throw new RehearsalError("SQL command did not complete.");
+    if (result.status !== 0)
       throw new RehearsalError(sqlFailureLocator(result.stderr));
     return result.stdout.trim();
   }

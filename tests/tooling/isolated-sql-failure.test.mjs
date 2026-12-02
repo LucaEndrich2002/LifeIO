@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import childProcess from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
 import test from "node:test";
-import { sqlFailureLocator } from "../../scripts/isolated-database.mjs";
+import {
+  sqlFailureLocator,
+  withIsolatedDatabase,
+} from "../../scripts/isolated-database.mjs";
 
 const unavailable = "SQL failed; location unavailable.";
 
@@ -52,12 +57,138 @@ test("drops frames with names outside the allowed set", () => {
   const stderr = [
     "psql:<stdin>:2: ERROR:  P0001: x",
     "PL/pgSQL function bad\"name'() line 4 at RAISE",
-    "PL/pgSQL function ok_fn(text, integer[]) line 6 at RAISE",
+    "PL/pgSQL function ok_fn(text,integer[]) line 6 at RAISE",
   ].join("\n");
   const result = sqlFailureLocator(stderr);
   assert.equal(
     result,
-    "SQL failed at input line 2, SQLSTATE P0001; PL/pgSQL: ok_fn(text, integer[]) line 6.",
+    "SQL failed at input line 2, SQLSTATE P0001; PL/pgSQL: ok_fn(text,integer[]) line 6; 1 frame(s) withheld.",
   );
   assert.ok(!result.includes("bad"));
+});
+
+const canary = "fictional-canary-280000-must-not-escape";
+
+test("frame-shaped text inside message, DETAIL and statement never leaks", () => {
+  const result = sqlFailureLocator(
+    [
+      `psql:<stdin>:12: ERROR:  P0001: PL/pgSQL function leak_280000() line 4 at RAISE`,
+      `DETAIL:  PL/pgSQL function leak_280000() line 5 at RAISE`,
+      `CONTEXT:  SQL statement "PL/pgSQL function leak_280000() line 6 at RAISE"`,
+      "PL/pgSQL function inline_code_block line 3 at RAISE",
+      "LOCATION:  exec_stmt_raise, pl_exec.c:3911",
+    ].join("\n"),
+  );
+  assert.ok(!result.includes("280000"), result);
+  assert.match(result, /inline_code_block line 3/);
+});
+
+test("argument lists outside the allowed set are dropped and counted", () => {
+  const result = sqlFailureLocator(
+    [
+      "psql:<stdin>:2: ERROR:  P0001: x",
+      "CONTEXT:  PL/pgSQL function f(jane doe 280000) line 4 at RAISE",
+      'PL/pgSQL function f(text,"Foo") line 5 at RAISE',
+      "PL/pgSQL function g(character varying[],double precision) line 6 at RAISE",
+    ].join("\n"),
+  );
+  assert.equal(
+    result,
+    "SQL failed at input line 2, SQLSTATE P0001; PL/pgSQL: g(character varying[],double precision) line 6; 2 frame(s) withheld.",
+  );
+});
+
+test("a forged head after a NOTICE cannot echo long digits", () => {
+  const result = sqlFailureLocator(
+    [
+      "psql:<stdin>:3: NOTICE:  00000: note",
+      "psql:<stdin>:4111111111111111: ERROR:  SECRT: forged",
+      "psql:<stdin>:9: ERROR:  P0001: real",
+    ].join("\n"),
+  );
+  assert.ok(!result.includes("4111111111111111"));
+  assert.match(result, /^SQL failed at input line 9, SQLSTATE P0001/);
+});
+
+test("line-only psql errors keep the line", () => {
+  assert.equal(
+    sqlFailureLocator("psql:<stdin>:7: error: connection to server was lost"),
+    "SQL failed at input line 7.",
+  );
+});
+
+test("harness passes -f - and VERBOSITY and prints only the locator", async (t) => {
+  const container = "c".repeat(64);
+  const calls = [];
+  let name;
+  const output = [];
+  const stderr = [
+    `psql:<stdin>:8: ERROR:  P0001: ${canary}`,
+    `DETAIL:  ${canary}`,
+    `CONTEXT:  SQL statement "select '${canary}'"`,
+    "PL/pgSQL function inline_code_block line 2 at SQL statement",
+    "LOCATION:  exec_stmt_raise, pl_exec.c:3911",
+  ].join("\n");
+  const subprocess = t.mock.method(
+    childProcess,
+    "spawnSync",
+    (command, args, options) => {
+      const operation = args[0] === "--host" ? args.slice(2) : args;
+      calls.push(operation);
+      if (operation[0] === "info") return { status: 0, stdout: "linux" };
+      if (operation[0] === "create") {
+        name = operation[operation.indexOf("--name") + 1];
+        return { status: 0, stdout: container, stderr: canary };
+      }
+      if (operation[0] === "inspect")
+        return {
+          status: 0,
+          stdout: operation[1] === "--format" ? name : "",
+          stderr: "",
+        };
+      if (operation[0] === "exec" && operation.includes("psql")) {
+        if (options.input === "show data_directory;")
+          return {
+            status: 0,
+            stdout: "/var/lib/postgresql/data\n",
+            stderr: "",
+          };
+        return { status: 3, stdout: canary, stderr };
+      }
+      return { status: 0, stdout: "", stderr: canary };
+    },
+  );
+  syncBuiltinESMExports();
+  t.mock.method(console, "error", (...args) => output.push(...args));
+  t.mock.method(console, "log", (...args) => output.push(...args));
+  const previous = {
+    exitCode: process.exitCode,
+    DOCKER_CONTEXT: process.env.DOCKER_CONTEXT,
+    DOCKER_HOST: process.env.DOCKER_HOST,
+  };
+  try {
+    delete process.env.DOCKER_CONTEXT;
+    process.env.DOCKER_HOST = "tcp://127.0.0.1:2375";
+    process.exitCode = undefined;
+    await withIsolatedDatabase("restore", async () => {});
+  } finally {
+    subprocess.mock.restore();
+    syncBuiltinESMExports();
+    process.exitCode = previous.exitCode;
+    for (const key of ["DOCKER_CONTEXT", "DOCKER_HOST"]) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  }
+  const psql = calls.find((op) => op[0] === "exec" && op.includes("psql"));
+  assert.ok(psql.join(" ").includes("--set VERBOSITY=verbose"));
+  assert.ok(psql.join(" ").includes("-f -"));
+  const text = output.join("\n");
+  assert.ok(
+    text.includes(
+      "SQL failed at input line 8, SQLSTATE P0001; PL/pgSQL: inline_code_block line 2.",
+    ),
+    text,
+  );
+  assert.ok(!text.includes(canary));
 });
