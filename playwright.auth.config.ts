@@ -24,6 +24,11 @@ export default defineConfig({
       name: "mobile-auth",
       use: { ...devices["Pixel 7"], viewport: { width: 375, height: 812 } },
     },
+    {
+      name: "iphone-auth",
+      testIgnore: /accessibility/,
+      use: { ...devices["iPhone 13 Mini"] },
+    },
   ],
   webServer: {
     command: "pnpm start --port 3100",

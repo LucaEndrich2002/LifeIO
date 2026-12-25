@@ -43,6 +43,8 @@ const args =
         mode === "home-study"
           ? "playwright.home-study.config.ts"
           : "playwright.auth.config.ts",
+        // For example --project=iphone-auth.
+        ...process.argv.slice(3),
       ];
 const result = spawnSync(process.execPath, args, {
   env,

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { tabTo } from "../keyboard";
 
 test("all five areas are reachable and distinguish the preview from real data", async ({
   page,
@@ -82,12 +83,15 @@ test("theme can be switched and survives a reload without horizontal overflow", 
   await expect(page.locator("html")).toHaveClass(/light/);
 });
 
-test("keyboard users can skip the navigation", async ({ page }) => {
+test("keyboard users can skip the navigation", async ({
+  page,
+  browserName,
+}) => {
   await page.goto("/");
-  await page.keyboard.press("Tab");
-  await expect(
+  await tabTo(
     page.getByRole("link", { name: "Zum Inhalt springen" }),
-  ).toBeFocused();
+    browserName,
+  );
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 });

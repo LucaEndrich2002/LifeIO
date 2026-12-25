@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createPlanFixture } from "../supabase/plan-fixtures";
 import { removeFixture } from "../supabase/fixtures";
+import { tabTo } from "../keyboard";
 import { dateInZone } from "../../src/domain/transactions";
 
 async function login(
@@ -219,6 +220,7 @@ test("real deposits can exceed the target and are cancelled only after confirmat
 
 test("forecast explains future contributions, flags deadlines and follows saved pauses and restarts", async ({
   page,
+  browserName,
 }, testInfo) => {
   const user = await createPlanFixture();
   try {
@@ -270,8 +272,7 @@ test("forecast explains future contributions, flags deadlines and follows saved 
     await page
       .getByRole("link", { name: "Sparziel bearbeiten", exact: true })
       .focus();
-    await page.keyboard.press("Tab");
-    await expect(explanation).toBeFocused();
+    await tabTo(explanation, browserName);
     await page.keyboard.press("Enter");
     await expect(explanation).toBeFocused();
     await expect(

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { documentPolicy, observePolicyViolations } from "../csp";
+import { tabTo } from "../keyboard";
 import {
   createFixture,
   fixtureCredentials,
@@ -284,6 +285,7 @@ test("changing the password of a signed-in session requires the current password
 test("anonymous and forged-session requests cannot read private data", async ({
   page,
   context,
+  browserName,
 }, testInfo) => {
   await context.addCookies([
     {
@@ -317,10 +319,10 @@ test("anonymous and forged-session requests cannot read private data", async ({
   await expect(page).toHaveURL("/auth/login");
   expect(response?.headers()["cache-control"]).toContain("no-store");
   await expect(page.getByLabel("Anzeigename")).toHaveCount(0);
-  await page.keyboard.press("Tab");
-  await expect(
+  await tabTo(
     page.getByRole("link", { name: "Zum Inhalt springen" }),
-  ).toBeFocused();
+    browserName,
+  );
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
   await page.screenshot({
