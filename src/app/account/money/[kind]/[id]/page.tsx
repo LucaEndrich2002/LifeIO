@@ -8,7 +8,11 @@ export default async function TransactionPage({
   searchParams,
 }: {
   params: Promise<{ kind: string; id: string }>;
-  searchParams: Promise<{ month?: string; delete?: string }>;
+  searchParams: Promise<{
+    month?: string;
+    delete?: string;
+    remove?: string;
+  }>;
 }) {
   const route = await params;
   const query = await searchParams;
@@ -19,6 +23,7 @@ export default async function TransactionPage({
         id={route.id}
         month={query.month}
         ending={query.delete === "1"}
+        removing={route.kind === "fixed" && query.remove === "1"}
       />
     );
   const kind = transactionKindSchema.safeParse(route.kind);

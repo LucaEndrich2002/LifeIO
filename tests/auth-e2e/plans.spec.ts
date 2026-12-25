@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { createPlanFixture } from "../supabase/plan-fixtures";
 import { removeFixture } from "../supabase/fixtures";
+import { monthInZone } from "../../src/domain/money";
 
 async function login(
   page: Page,
@@ -89,6 +90,57 @@ test("fixed costs preserve earlier amounts and include a confirmed final month",
     ).toBeVisible();
     await expect(
       page.getByText("Ab September 2026 bis einschließlich September 2026"),
+    ).toBeVisible();
+  } finally {
+    await removeFixture(user.id);
+  }
+});
+
+test("a mistaken fixed cost can be removed while its first month lasts", async ({
+  page,
+}) => {
+  const user = await createPlanFixture();
+  const current = monthInZone(new Date(), "Europe/Berlin");
+  try {
+    await login(page, user);
+    await page.goto(`/account/money/fixed/new?month=${current}`);
+    await page.getByLabel("Bezeichnung", { exact: true }).fill("Internet");
+    await page.getByLabel("Monatlicher Betrag (€)").fill("5000");
+    await save(page, "Fixkosten speichern", current);
+    await page.getByRole("link", { name: "Fixkosten verwalten" }).click();
+    // The rent started in an earlier month and can only be ended.
+    await expect(
+      page.getByRole("link", { name: "Miete Endmonat festlegen" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Miete entfernen" }),
+    ).toHaveCount(0);
+    await page.getByRole("link", { name: "Internet entfernen" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Fixkosten entfernen" }),
+    ).toBeVisible();
+    const remove = page.getByRole("button", {
+      name: "Fixkosten entfernen",
+      exact: true,
+    });
+    await remove.click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Bitte bestätige",
+    );
+    await page.getByLabel("Diesen Eintrag endgültig entfernen").check();
+    await save(page, "Fixkosten entfernen", current);
+    await page.getByRole("link", { name: "Fixkosten verwalten" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Miete", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText("Internet");
+    // A bookmarked removal of an older entry explains itself.
+    const rent = await page
+      .getByRole("link", { name: "Miete Endmonat festlegen" })
+      .getAttribute("href");
+    await page.goto(rent!.replace("delete=1", "remove=1"));
+    await expect(
+      page.getByRole("heading", { name: "Entfernen nicht mehr möglich" }),
     ).toBeVisible();
   } finally {
     await removeFixture(user.id);

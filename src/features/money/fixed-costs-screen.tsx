@@ -18,9 +18,8 @@ export async function FixedCostsScreen({
   query: { month?: string; page?: string };
 }) {
   const { supabase, user, profile } = await requireMoneyAccount();
-  const month = monthSchema.safeParse(
-    query.month ?? monthInZone(new Date(), profile.time_zone),
-  );
+  const current = monthInZone(new Date(), profile.time_zone);
+  const month = monthSchema.safeParse(query.month ?? current);
   if (
     !month.success ||
     !/^\d{1,7}$/.test(query.page ?? "0") ||
@@ -42,7 +41,7 @@ export async function FixedCostsScreen({
     <div className="mx-auto w-full max-w-4xl space-y-8">
       <PageHeader
         title="Fixkosten verwalten"
-        description="Die jeweils letzte Fassung deiner Fixkosten, einschließlich künftig geplanter und beendeter Einträge. Frühere Beträge findest du im jeweiligen Monat der Finanzübersicht."
+        description="Die jeweils letzte Fassung deiner Fixkosten, einschließlich künftig geplanter und beendeter Einträge. Frühere Beträge findest du im jeweiligen Monat der Finanzübersicht. Ein irrtümlicher Eintrag lässt sich entfernen, bis sein erster Monat vorbei ist."
         actions={
           <ButtonLink href={`/account/money/fixed/new?month=${month.data}`}>
             Fixkosten hinzufügen
@@ -87,6 +86,14 @@ export async function FixedCostsScreen({
                 >
                   Endmonat festlegen
                 </TextLink>
+                {row.start_month!.slice(0, 7) >= current && (
+                  <TextLink
+                    href={`/account/money/fixed/${row.id}?month=${month.data}&remove=1`}
+                    aria-label={`${row.name} entfernen`}
+                  >
+                    Entfernen
+                  </TextLink>
+                )}
               </div>
             </li>
           ))}

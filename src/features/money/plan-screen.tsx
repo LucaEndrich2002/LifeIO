@@ -13,20 +13,21 @@ export async function PlanScreen({
   id,
   month,
   ending,
+  removing,
 }: {
   kind: "fixed" | "budget";
   id: string;
   month?: string;
   ending: boolean;
+  removing: boolean;
 }) {
   const { supabase, user, profile } = await requireMoneyAccount();
-  const selected = monthSchema.safeParse(
-    month ?? monthInZone(new Date(), profile.time_zone),
-  );
+  const current = monthInZone(new Date(), profile.time_zone);
+  const selected = monthSchema.safeParse(month ?? current);
   if (
     !selected.success ||
     (id !== "new" && !z.uuid().safeParse(id).success) ||
-    (id === "new" && ending)
+    (id === "new" && (ending || removing))
   )
     notFound();
   let initial: PlanInitial = {
@@ -74,8 +75,26 @@ export async function PlanScreen({
           </div>
         );
       const start = data.start_month!.slice(0, 7);
+      if (removing && start < current)
+        return (
+          <div className="mx-auto w-full max-w-2xl space-y-8">
+            <PageHeader
+              title="Entfernen nicht mehr möglich"
+              description="Der erste Monat dieses Eintrags ist vorbei. Vergangene Monate bleiben erhalten. Du kannst stattdessen einen Endmonat festlegen."
+            />
+            <TextLink
+              href={`/account/money/fixed/${data.id}?month=${selected.data}&delete=1`}
+            >
+              Endmonat festlegen
+            </TextLink>
+          </div>
+        );
       const firstChange = nextMonth(start);
-      if (!ending && (!firstChange || data.end_month?.slice(0, 7) === start))
+      if (
+        !ending &&
+        !removing &&
+        (!firstChange || data.end_month?.slice(0, 7) === start)
+      )
         return (
           <div className="mx-auto w-full max-w-2xl space-y-8">
             <PageHeader
@@ -87,7 +106,16 @@ export async function PlanScreen({
             </TextLink>
           </div>
         );
-      const min = ending ? start : firstChange!;
+      const previous = removing
+        ? await supabase
+            .from("expenses")
+            .select("amount_minor")
+            .eq("user_id", user.id)
+            .eq("superseded_by", data.id)
+            .maybeSingle()
+        : undefined;
+      if (previous?.error) throw new Error("Fixed cost unavailable.");
+      const min = ending || removing ? start : firstChange!;
       const end = data.end_month?.slice(0, 7) ?? "";
       const candidate = selected.data < min ? min : selected.data;
       initial = {
@@ -103,7 +131,8 @@ export async function PlanScreen({
           : end && candidate > end
             ? end
             : candidate,
-        operation: ending ? "end" : "change",
+        operation: removing ? "remove" : ending ? "end" : "change",
+        previous_amount: previous?.data?.amount_minor,
       };
     } else {
       const { data, error } = await supabase
@@ -134,9 +163,11 @@ export async function PlanScreen({
             ? "anlegen"
             : initial.operation === "end"
               ? "beenden"
-              : initial.operation === "delete"
-                ? "löschen"
-                : "ändern"
+              : initial.operation === "remove"
+                ? "entfernen"
+                : initial.operation === "delete"
+                  ? "löschen"
+                  : "ändern"
         }`}
       />
       <PlanForm

@@ -28,13 +28,13 @@ export async function savePlan(
   if (
     !(
       kind === "fixed"
-        ? ["create", "change", "end"]
+        ? ["create", "change", "end", "remove"]
         : ["create", "update", "delete"]
     ).includes(operation)
   )
     return { status: "error", message: "Diese Änderung ist nicht verfügbar." };
   if (
-    (operation === "end" || operation === "delete") &&
+    ["end", "remove", "delete"].includes(operation) &&
     form.get("confirm") !== "yes"
   )
     return {
@@ -44,7 +44,7 @@ export async function savePlan(
   let payload: Json = {};
   let destination = return_month;
   try {
-    if (operation !== "delete") {
+    if (operation !== "delete" && operation !== "remove") {
       const input =
         operation === "end"
           ? budgetInputSchema.pick({ month: true }).safeParse(raw)
@@ -120,7 +120,9 @@ export async function savePlan(
         message:
           result.error.code === "40001"
             ? "Dieser Plan wurde inzwischen geändert oder für diesen Monat bereits angelegt. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
-            : "Die Änderung konnte nicht gespeichert werden. Bitte öffne den aktuellen Stand und prüfe die Angaben.",
+            : operation === "remove" && result.error.code === "22023"
+              ? "Der erste Monat dieses Eintrags ist vorbei. Du kannst stattdessen einen Endmonat festlegen."
+              : "Die Änderung konnte nicht gespeichert werden. Bitte öffne den aktuellen Stand und prüfe die Angaben.",
       };
   } catch {
     return {

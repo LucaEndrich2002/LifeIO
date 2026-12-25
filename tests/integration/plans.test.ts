@@ -6,7 +6,8 @@ import {
   availableMinor,
   moneySnapshotSchema,
 } from "../../src/domain/transactions";
-import { budgetStatus } from "../../src/domain/plans";
+import { monthInZone } from "../../src/domain/money";
+import { budgetStatus, nextMonth } from "../../src/domain/plans";
 import type { Json } from "../../src/types/database";
 
 type Account = Awaited<ReturnType<typeof createPlanFixture>>;
@@ -117,6 +118,98 @@ describe("fixed-cost history and monthly variable-expense budgets", () => {
     expect(results.find((r) => r.error)?.error?.code).toBe("40001");
     expect((await month(a)).totals.fixed).toBe(5000);
     expect((await month(a, "2026-12")).fixed).toHaveLength(1);
+  });
+  it("removes a mistaken entry for good while its first month lasts", async () => {
+    const a = await account();
+    const current = monthInZone(new Date(), "Europe/Berlin");
+    const id = randomUUID();
+    const mistake = { ...fixedInput, amount: 500000, month: current };
+    expect((await fixed(a, "create", id, mistake)).error).toBeNull();
+    expect((await month(a, current)).totals.fixed).toBe(590000);
+    expect((await fixed(a, "remove", id, {}, 1)).error?.code).toBe("40001");
+    expect((await fixed(a, "remove", id, {})).error).toBeNull();
+    expect((await month(a, current)).totals.fixed).toBe(90000);
+    // Neither a repeated form nor a change may bring the removed ID back.
+    expect((await fixed(a, "create", id, mistake)).error?.code).toBe("40001");
+    const rent = (await month(a)).fixed[0]!.id;
+    const change = { ...fixedInput, month: nextMonth(current)! };
+    expect((await fixed(a, "change", rent, change, 0, id)).error?.code).toBe(
+      "40001",
+    );
+    expect((await fixed(a, "remove", id, {})).error?.code).toBe("42501");
+    expect((await month(a, current)).totals.fixed).toBe(90000);
+  });
+  it("brings the previous version back when a mistaken change is removed", async () => {
+    const a = await account();
+    const current = monthInZone(new Date(), "Europe/Berlin");
+    const next = nextMonth(current)!;
+    const rent = (await month(a)).fixed[0]!.id;
+    const successor = randomUUID();
+    const change = { ...fixedInput, name: "Miete", amount: 9500000 };
+    expect(
+      (
+        await fixed(
+          a,
+          "change",
+          rent,
+          { ...change, month: next, end_month: "2100-11" },
+          0,
+          successor,
+        )
+      ).error,
+    ).toBeNull();
+    expect((await month(a, next)).totals.fixed).toBe(9500000);
+    // The replaced version itself cannot be removed.
+    expect((await fixed(a, "remove", rent, {}, 1)).error?.code).toBe("40001");
+    expect((await fixed(a, "remove", successor, {})).error).toBeNull();
+    for (const value of ["2026-09", current, next, "2100-11"])
+      expect((await month(a, value)).totals.fixed, value).toBe(90000);
+    expect((await month(a, "2100-12")).totals.fixed).toBe(0);
+    expect((await month(a, next)).fixed[0]).toMatchObject({
+      id: rent,
+      end_month: "2100-11-01",
+      superseded_by: null,
+    });
+    // A form opened before the change stays stale; the current one still works.
+    const again = { ...change, amount: 95000, month: next };
+    expect((await fixed(a, "change", rent, again, 0)).error?.code).toBe(
+      "40001",
+    );
+    expect((await fixed(a, "change", rent, again, 2)).error).toBeNull();
+    expect((await month(a, next)).totals.fixed).toBe(95000);
+  });
+  it("keeps entries whose first month is over, foreign entries and single expenses", async () => {
+    const a = await account();
+    const b = await account();
+    const rent = (await month(a)).fixed[0]!.id;
+    const past = await fixed(a, "remove", rent, {});
+    expect(past.error?.code).toBe("22023");
+    expect((await month(a)).totals.fixed).toBe(90000);
+    const foreign = randomUUID();
+    const current = monthInZone(new Date(), "Europe/Berlin");
+    const entry = { ...fixedInput, month: current };
+    expect((await fixed(b, "create", foreign, entry)).error).toBeNull();
+    expect((await fixed(a, "remove", foreign, {})).error?.code).toBe("42501");
+    expect((await month(b, current)).totals.fixed).toBe(95000);
+    const once = randomUUID();
+    expect(
+      (
+        await a.client.rpc("mutate_money", {
+          p_kind: "expense",
+          p_operation: "create",
+          p_id: once,
+          p_revision: 0,
+          p_payload: {
+            name: "Einmalig",
+            amount: 100,
+            spent_on: `${current}-01`,
+            category: "other",
+          },
+        })
+      ).error,
+    ).toBeNull();
+    expect((await fixed(a, "remove", once, {})).error?.code).toBe("42501");
+    expect((await month(a, current)).totals.variable).toBe(100);
   });
   it("derives full budget usage across pages, categories, overspending and month moves without an extra deduction", async () => {
     const a = await account();

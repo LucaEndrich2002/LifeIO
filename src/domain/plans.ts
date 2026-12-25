@@ -26,7 +26,7 @@ export const planMutationSchema = z.object({
   id: z.uuid(),
   new_id: z.uuid(),
   revision: z.coerce.number().int().min(0).max(2147483646),
-  operation: z.enum(["create", "change", "end", "update", "delete"]),
+  operation: z.enum(["create", "change", "end", "remove", "update", "delete"]),
   return_month: monthSchema,
 });
 

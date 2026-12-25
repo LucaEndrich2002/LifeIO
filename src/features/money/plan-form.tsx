@@ -12,13 +12,15 @@ export type PlanInitial = {
   id: string;
   new_id: string;
   revision: number;
-  operation: "create" | "change" | "end" | "update" | "delete";
+  operation: "create" | "change" | "end" | "remove" | "update" | "delete";
   name: string;
   amount: number | null;
   month: string;
   end_month: string;
   start_month: string;
   return_month: string;
+  /** Amount of the version that applies again after a removal. */
+  previous_amount?: number;
 };
 export function PlanForm({
   kind,
@@ -37,8 +39,9 @@ export function PlanForm({
     end_month: initial.end_month,
   });
   const [confirmed, setConfirmed] = useState(false);
-  const destructive =
-    initial.operation === "end" || initial.operation === "delete";
+  const removing =
+    initial.operation === "remove" || initial.operation === "delete";
+  const destructive = initial.operation === "end" || removing;
   const errors = state.errors ?? {};
   const fields = [
     ...(!destructive
@@ -52,7 +55,7 @@ export function PlanForm({
           },
         ]
       : []),
-    ...(initial.operation !== "delete"
+    ...(!removing
       ? [
           {
             name: "month" as const,
@@ -109,9 +112,11 @@ export function PlanForm({
             ? "Dieses Limit gilt für alle erfassten variablen Ausgaben dieses Monats, unabhängig von ihrer Kategorie. Fixkosten und Sparraten zählen nicht dazu. Das Limit wird nicht zusätzlich vom verfügbaren Betrag abgezogen."
             : initial.operation === "end"
               ? "Der gewählte letzte Monat zählt noch vollständig. Ab dem Folgemonat entfällt diese Fixkostenposition. Frühere Monate bleiben erhalten."
-              : initial.operation === "change"
-                ? "Der neue Betrag gilt ab einem späteren Monat innerhalb der bisherigen Laufzeit. Monate davor behalten ihre bisherigen Werte. Die bisherigen Angaben werden als Verlauf aufbewahrt."
-                : "Die Fixkosten zählen in jedem gültigen Monat einmal. Der letzte Monat zählt noch mit; ohne Endmonat läuft die Planung weiter. Erfasse diese Beträge nicht zusätzlich als variable Ausgabe."}
+              : initial.operation === "remove"
+                ? `Für irrtümlich angelegte Einträge. Der Eintrag zählt dann in keinem Monat mehr.${initial.previous_amount === undefined ? "" : ` Die vorherige Fassung mit ${formatEuro(initial.previous_amount)} gilt dann wieder, ${initial.end_month ? `bis einschließlich ${monthLabel(initial.end_month)}` : "ohne Endmonat"}.`}`
+                : initial.operation === "change"
+                  ? "Der neue Betrag gilt ab einem späteren Monat innerhalb der bisherigen Laufzeit. Monate davor behalten ihre bisherigen Werte. Die bisherigen Angaben werden als Verlauf aufbewahrt."
+                  : "Die Fixkosten zählen in jedem gültigen Monat einmal. Der letzte Monat zählt noch mit; ohne Endmonat läuft die Planung weiter. Erfasse diese Beträge nicht zusätzlich als variable Ausgabe."}
         </p>
         {fields.map((field) => (
           <Field
@@ -157,7 +162,9 @@ export function PlanForm({
           >
             {initial.operation === "end"
               ? "Fixkosten nach dem gewählten Monat beenden"
-              : "Dieses Monatsbudget endgültig löschen. Meine Ausgaben bleiben erhalten."}
+              : initial.operation === "remove"
+                ? "Diesen Eintrag endgültig entfernen"
+                : "Dieses Monatsbudget endgültig löschen. Meine Ausgaben bleiben erhalten."}
           </ConfirmCheckbox>
         )}
         <Button
@@ -170,11 +177,13 @@ export function PlanForm({
             ? "Speichern …"
             : initial.operation === "end"
               ? "Fixkosten beenden"
-              : initial.operation === "delete"
-                ? "Budget löschen"
-                : kind === "fixed"
-                  ? "Fixkosten speichern"
-                  : "Budget speichern"}
+              : initial.operation === "remove"
+                ? "Fixkosten entfernen"
+                : initial.operation === "delete"
+                  ? "Budget löschen"
+                  : kind === "fixed"
+                    ? "Fixkosten speichern"
+                    : "Budget speichern"}
         </Button>
       </fieldset>
       <FormAlert
