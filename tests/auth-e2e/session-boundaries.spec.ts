@@ -3,6 +3,7 @@ import {
   test,
   type BrowserContext,
   type Cookie,
+  type Page,
 } from "@playwright/test";
 import { capturedAction } from "../server-actions";
 import { createFixture, removeFixture } from "../supabase/fixtures";
@@ -234,6 +235,64 @@ test("an expired access token or a revoked refresh session in the cookie leads t
         .filter((name) => sessionCookie.test(name)),
     ).toEqual([]);
   } finally {
+    await removeFixture(user.id);
+  }
+});
+
+test("signing out on all devices ends another session, the ordinary sign-out does not", async ({
+  page,
+  browser,
+}) => {
+  const user = await createFixture();
+  const otherContext = await browser.newContext();
+  const displayName = "Privater Anzeigename";
+  async function signIn(target: Page) {
+    await target.goto("/auth/login");
+    await target.getByLabel("E-Mail-Adresse").fill(user.email);
+    await target.getByLabel("Passwort", { exact: true }).fill(user.password);
+    await target.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await expect(target).toHaveURL("/account");
+  }
+  // Everything the server sends to the other session, before any redirect.
+  async function otherResponse() {
+    const response = await otherContext.request.get("/account");
+    const body = await response.text();
+    await response.dispose();
+    return body;
+  }
+  try {
+    const { error } = await user.client.from("profiles").insert({
+      user_id: user.id,
+      display_name: displayName,
+      time_zone: "Europe/Berlin",
+      currency: "EUR",
+    });
+    expect(error).toBeNull();
+    const other = await otherContext.newPage();
+    await signIn(page);
+    await signIn(other);
+
+    await page.getByRole("button", { name: "Abmelden", exact: true }).click();
+    await expect(page).toHaveURL("/auth/login");
+    await other.reload();
+    await expect(other).toHaveURL("/account");
+    await expect(other.getByLabel("Anzeigename")).toHaveValue(displayName);
+    expect(await otherResponse()).toContain(displayName);
+
+    await signIn(page);
+    await page
+      .getByRole("button", { name: "Auf allen Geräten abmelden", exact: true })
+      .click();
+    await expect(page).toHaveURL("/auth/login");
+    await page.goto("/account");
+    await expect(page).toHaveURL("/auth/login");
+
+    expect(await otherResponse()).not.toContain(displayName);
+    await other.reload();
+    await expect(other).toHaveURL("/auth/login");
+    await expect(other.getByLabel("Anzeigename")).toHaveCount(0);
+  } finally {
+    await otherContext.close();
     await removeFixture(user.id);
   }
 });

@@ -85,7 +85,7 @@ export async function ProfileScreen({
           Mein Dashboard öffnen
         </ButtonLink>
       )}
-      <SignOutButton />
+      <SignOutButton allDevices />
       <Card>
         <CardHeader>
           <CardTitle>Konto löschen</CardTitle>

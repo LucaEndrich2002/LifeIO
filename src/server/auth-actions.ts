@@ -13,7 +13,10 @@ import {
 } from "@/domain/auth";
 import type { FormState } from "@/features/auth/form-state";
 import { passwordChangeNeedsCurrent } from "@/server/identity";
-import { createSupabaseServerClient } from "@/server/supabase";
+import {
+  createSupabaseReadClient,
+  createSupabaseServerClient,
+} from "@/server/supabase";
 
 function invalid(error: z.ZodError): FormState {
   return {
@@ -210,6 +213,21 @@ export async function signOut(): Promise<FormState> {
       message: "Abmelden ist gerade nicht möglich. Bitte versuche es erneut.",
     };
   redirect("/auth/login");
+}
+
+export async function signOutAllDevices(): Promise<FormState> {
+  // After an Auth error signOut would still clear this session's cookies. The
+  // page would then go to login as if every device were signed out. The read
+  // client cannot write cookies, so the error stays visible and a retry works.
+  const supabase = await createSupabaseReadClient();
+  const { error } = await supabase.auth.signOut({ scope: "global" });
+  if (error)
+    return {
+      status: "error",
+      message:
+        "Abmelden auf allen Geräten ist gerade nicht möglich. Bitte versuche es erneut.",
+    };
+  return signOut();
 }
 
 export async function deleteAccount(
