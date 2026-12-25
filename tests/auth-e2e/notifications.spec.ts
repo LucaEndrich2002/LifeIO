@@ -232,15 +232,29 @@ test("pagination reaches every stored notification and unread filtering starts o
       .getByRole("link", { name: "Zur ersten Seite", exact: true })
       .click();
     await expect(page.getByRole("article")).toHaveCount(25);
-    await page
+    // In a long list the next notification takes the focus; nothing jumps.
+    const next = await page
       .getByRole("article")
-      .first()
-      .getByRole("button", { name: "Als gelesen markieren", exact: true })
-      .press("Enter");
+      .nth(11)
+      .getAttribute("aria-labelledby");
+    const toggle = page
+      .getByRole("article")
+      .nth(10)
+      .getByRole("button", { name: "Als gelesen markieren", exact: true });
+    await toggle.focus();
+    const scrolled = await page.evaluate(() => window.scrollY);
+    expect(scrolled).toBeGreaterThan(0);
+    await page.keyboard.press("Enter");
     await expect(page.getByRole("article")).toHaveCount(24);
     await expect(
-      page.getByText("24 ungelesen · 24 in dieser Ansicht", { exact: true }),
+      page
+        .locator(`article[aria-labelledby="${next}"]`)
+        .getByRole("button", { name: "Als gelesen markieren", exact: true }),
     ).toBeFocused();
+    // The status line above adds a little height; the old jump was thousands.
+    expect(
+      Math.abs((await page.evaluate(() => window.scrollY)) - scrolled),
+    ).toBeLessThan(200);
   } finally {
     await removeFixture(user.id);
   }

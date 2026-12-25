@@ -180,6 +180,34 @@ describe("NotificationsScreen", () => {
     expect(screen.getByRole("status")).toHaveTextContent(read.message);
   });
 
+  it.each([
+    ["Alpha", ["Beta", "Gamma"], "Beta"],
+    ["Beta", ["Alpha", "Gamma"], "Gamma"],
+    ["Gamma", ["Alpha", "Beta"], "Beta"],
+  ])(
+    "setzt den Fokus nach %s ohne Scrollen auf den benachbarten Hinweis",
+    async (removed, rest, expected) => {
+      const request = deferred();
+      change.mockReturnValue(request.promise);
+      const search = { filter: "unread" };
+      const all = ["Alpha", "Beta", "Gamma"].map((name) => notice(name));
+      const { rerender } = render(await view(all, search));
+      fireEvent.click(card(removed).getByRole("button"));
+      const focus = vi.spyOn(HTMLElement.prototype, "focus");
+      const next = await view(
+        rest.map((name) => notice(name)),
+        search,
+      );
+      await act(async () => {
+        rerender(next);
+        request.resolve(read);
+      });
+      expect(card(expected).getByRole("button")).toHaveFocus();
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+      focus.mockRestore();
+    },
+  );
+
   it("lässt den Fokus in Ruhe, wenn er beim Verschwinden schon woanders ist", async () => {
     const request = deferred();
     change.mockReturnValue(request.promise);
@@ -237,6 +265,10 @@ describe("NotificationsScreen", () => {
     expect(screen.queryByRole("alert")).toBeNull();
 
     await fail();
+    // A repeated error is a new element, so it is announced again.
+    const first = card("Alpha").getByRole("alert");
+    await fail();
+    expect(card("Alpha").getByRole("alert")).not.toBe(first);
     change.mockResolvedValue(read);
     await act(async () => {
       fireEvent.click(card("Alpha").getByRole("button"));

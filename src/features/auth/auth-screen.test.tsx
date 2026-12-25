@@ -20,6 +20,13 @@ describe("AuthScreen", () => {
     );
   });
 
+  it("says that other devices are still signed in", () => {
+    render(<AuthScreen mode="login" notice="devices-not-signed-out" />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Andere Geräte wurden deshalb nicht abgemeldet.",
+    );
+  });
+
   it("shows no notice otherwise", () => {
     render(<AuthScreen mode="login" />);
     expect(screen.queryByRole("status")).toBeNull();

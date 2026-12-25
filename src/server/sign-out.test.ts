@@ -26,6 +26,7 @@ vi.mock("@/lib/env/public", () => ({
 import { signOut, signOutAllDevices } from "./auth-actions";
 
 const auth = vi.fn<(url: string) => Response>();
+const user = vi.fn<() => Response>();
 const scopes = () =>
   auth.mock.calls.map(([url]) => new URL(url).searchParams.get("scope"));
 const done = () => new Response(null, { status: 204 });
@@ -33,6 +34,7 @@ const revoked = () =>
   Response.json({ error_code: "session_not_found" }, { status: 403 });
 
 beforeEach(() => {
+  auth.mockReset();
   jar.clear();
   jar.set(
     "sb-127-auth-token",
@@ -45,7 +47,10 @@ beforeEach(() => {
         }),
       ).toString("base64url"),
   );
-  vi.stubGlobal("fetch", async (url: string) => auth(url));
+  user.mockImplementation(() => Response.json({ id: "test-user" }));
+  vi.stubGlobal("fetch", async (url: string) =>
+    new URL(url).pathname === "/auth/v1/user" ? user() : auth(url),
+  );
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -67,17 +72,28 @@ describe("signOutAllDevices", () => {
     expect(jar.size).toBe(0);
   });
 
-  it("leads an already revoked session to login", async () => {
-    auth.mockImplementation(revoked);
-    await expect(signOutAllDevices()).rejects.toThrow("redirect:/auth/login");
-    expect(jar.size).toBe(0);
-  });
-
-  it("leads a request without a session to login", async () => {
-    jar.clear();
-    await expect(signOutAllDevices()).rejects.toThrow("redirect:/auth/login");
+  // Nothing can be sent without a valid session. That must not look like success.
+  it.each([
+    ["was already revoked", () => user.mockImplementation(revoked)],
+    // The proxy drops a session whose refresh fails before the action runs.
+    ["is missing", () => jar.clear()],
+  ])("says so when this session %s", async (_case, prepare) => {
+    prepare();
+    await expect(signOutAllDevices()).rejects.toThrow(
+      "redirect:/auth/login?notice=devices-not-signed-out",
+    );
     expect(auth).not.toHaveBeenCalled();
   });
+
+  it.each([429, 500])(
+    "reports an unavailable session check (%i) without ending anything",
+    async (status) => {
+      user.mockImplementation(() => Response.json({}, { status }));
+      expect((await signOutAllDevices()).status).toBe("error");
+      expect(auth).not.toHaveBeenCalled();
+      expect(jar.size).toBe(1);
+    },
+  );
 
   it.each([429, 500])(
     "reports a failure (%i) and keeps this session for the retry",

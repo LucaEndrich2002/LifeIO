@@ -70,7 +70,7 @@ export function AuthScreen({
   requireCurrentPassword,
 }: {
   mode: AuthMode;
-  notice?: "account-deleted" | "password-not-set";
+  notice?: "account-deleted" | "devices-not-signed-out" | "password-not-set";
   requireCurrentPassword?: boolean;
 }) {
   const screen = screens[mode];
@@ -81,6 +81,13 @@ export function AuthScreen({
           role="status"
           tone="success"
           message="Dein Konto und alle deine Daten wurden gelöscht."
+        />
+      )}
+      {notice === "devices-not-signed-out" && (
+        <FormAlert
+          role="status"
+          tone="info"
+          message="Du warst hier bereits abgemeldet. Andere Geräte wurden deshalb nicht abgemeldet. Melde dich an und versuche es erneut."
         />
       )}
       {notice === "password-not-set" && (

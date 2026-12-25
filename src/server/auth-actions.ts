@@ -1,6 +1,7 @@
 "use server";
 
 import "server-only";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
@@ -220,13 +221,25 @@ export async function signOutAllDevices(): Promise<FormState> {
   // page would then go to login as if every device were signed out. The read
   // client cannot write cookies, so the error stays visible and a retry works.
   const supabase = await createSupabaseReadClient();
+  const unavailable: FormState = {
+    status: "error",
+    message:
+      "Abmelden auf allen Geräten ist gerade nicht möglich. Bitte versuche es erneut.",
+  };
+  // Without a valid session signOut sends nothing and still reports no error.
+  const session = await supabase.auth.getUser();
+  if (session.error) {
+    const status = session.error.status ?? 0;
+    if (
+      status === 429 ||
+      status >= 500 ||
+      isAuthRetryableFetchError(session.error)
+    )
+      return unavailable;
+    redirect("/auth/login?notice=devices-not-signed-out");
+  }
   const { error } = await supabase.auth.signOut({ scope: "global" });
-  if (error)
-    return {
-      status: "error",
-      message:
-        "Abmelden auf allen Geräten ist gerade nicht möglich. Bitte versuche es erneut.",
-    };
+  if (error) return unavailable;
   return signOut();
 }
 

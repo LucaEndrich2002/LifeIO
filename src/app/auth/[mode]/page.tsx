@@ -12,12 +12,16 @@ export default async function AuthPage({
     .enum(["login", "signup", "confirm", "recover", "recovery", "resend"])
     .safeParse((await params).mode);
   if (!mode.success) notFound();
-  const deleted =
-    mode.data === "login" && (await searchParams).notice === "account-deleted";
+  const { notice } = await searchParams;
   return (
     <AuthScreen
       mode={mode.data}
-      notice={deleted ? "account-deleted" : undefined}
+      notice={
+        mode.data === "login" &&
+        (notice === "account-deleted" || notice === "devices-not-signed-out")
+          ? notice
+          : undefined
+      }
     />
   );
 }

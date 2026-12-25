@@ -64,14 +64,23 @@ export function NotificationForm({
   );
   useLayoutEffect(() => {
     const node = button.current;
-    // Runs while the removed button is still in the document and focused.
+    // Runs while the removed button is still in the document and focused. The
+    // neighbor takes its place, so the page must not scroll.
     return () => {
-      if (document.activeElement === node)
-        document.getElementById("notification-counter")?.focus();
+      if (document.activeElement !== node) return;
+      const entry = node?.closest("li");
+      const target =
+        (
+          entry?.nextElementSibling ?? entry?.previousElementSibling
+        )?.querySelector("button") ??
+        document.getElementById("notification-counter");
+      target?.focus({ preventScroll: true });
     };
   }, []);
   // A refreshed revision settles an earlier error of this item.
+  // Hidden while pending, so a repeated error is announced again.
   const failed =
+    !pending &&
     state.status === "error" &&
     (state.revision ?? item?.revision) === item?.revision;
   // Only a form submitted before hydration has a state without `latest`.
