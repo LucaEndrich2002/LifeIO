@@ -24,4 +24,18 @@ describe("AuthScreen", () => {
     render(<AuthScreen mode="login" />);
     expect(screen.queryByRole("status")).toBeNull();
   });
+
+  it("offers recovery on the password page", () => {
+    render(<AuthScreen mode="password" />);
+    expect(
+      screen.getByRole("link", { name: "Passwort vergessen?" }),
+    ).toHaveAttribute("href", "/auth/recover");
+  });
+
+  it("says when a password after an e-mail code was not saved", () => {
+    render(<AuthScreen mode="password" notice="password-not-set" />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Dein Passwort wurde noch nicht gespeichert. Lege es hier fest.",
+    );
+  });
 });

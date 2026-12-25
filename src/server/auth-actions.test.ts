@@ -7,6 +7,7 @@ const client = vi.hoisted(() => ({
     signOut: vi.fn(),
     getUser: vi.fn(),
     signInWithPassword: vi.fn(),
+    getClaims: vi.fn(),
   },
   rpc: vi.fn(),
 }));
@@ -19,7 +20,12 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${to}`);
   },
 }));
-import { confirmEmail, deleteAccount } from "./auth-actions";
+import {
+  changePassword,
+  confirmEmail,
+  deleteAccount,
+  verifyRecovery,
+} from "./auth-actions";
 
 const form = (password = "victim password 1") => {
   const data = new FormData();
@@ -62,7 +68,7 @@ describe("confirmEmail", () => {
   it("keeps the owner's session and asks for a new password when it cannot be set", async () => {
     client.auth.updateUser.mockResolvedValue({ error: { code: "weak" } });
     await expect(confirmEmail({ status: "idle" }, form())).rejects.toThrow(
-      "redirect:/account/password",
+      "redirect:/account/password?notice=password-not-set",
     );
     expect(client.auth.signOut).not.toHaveBeenCalled();
   });
@@ -71,6 +77,63 @@ describe("confirmEmail", () => {
     const state = await confirmEmail({ status: "idle" }, form("short"));
     expect(state.status).toBe("error");
     expect(client.auth.verifyOtp).not.toHaveBeenCalled();
+  });
+});
+
+describe("verifyRecovery", () => {
+  beforeEach(() => {
+    client.auth.verifyOtp.mockResolvedValue({ error: null });
+    client.auth.updateUser.mockResolvedValue({ error: null });
+    client.auth.signOut.mockResolvedValue({ error: null });
+  });
+
+  it("sets the new password together with the recovery code", async () => {
+    await expect(verifyRecovery({ status: "idle" }, form())).rejects.toThrow(
+      "redirect:/account?notice=password-updated",
+    );
+    expect(client.auth.verifyOtp).toHaveBeenCalledWith({
+      email: "person@example.test",
+      token: "123456",
+      type: "recovery",
+    });
+    expect(client.auth.updateUser).toHaveBeenCalledWith({
+      password: "victim password 1",
+    });
+  });
+
+  it("requires a valid new password before verifying the code", async () => {
+    const state = await verifyRecovery({ status: "idle" }, form("short"));
+    expect(state.status).toBe("error");
+    expect(state.errors?.password).toBeDefined();
+    expect(client.auth.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("keeps the session and asks for a new password when it cannot be set", async () => {
+    client.auth.updateUser.mockResolvedValue({
+      error: { code: "weak_password" },
+    });
+    await expect(verifyRecovery({ status: "idle" }, form())).rejects.toThrow(
+      "redirect:/account/password?notice=password-not-set",
+    );
+    expect(client.auth.updateUser).toHaveBeenCalled();
+    expect(client.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("accepts an unchanged password", async () => {
+    client.auth.updateUser.mockResolvedValue({
+      error: { code: "same_password" },
+    });
+    await expect(verifyRecovery({ status: "idle" }, form())).rejects.toThrow(
+      "redirect:/account?notice=password-updated",
+    );
+  });
+
+  it("rejects an invalid code without touching the password", async () => {
+    client.auth.verifyOtp.mockResolvedValue({ error: {} });
+    const state = await verifyRecovery({ status: "idle" }, form());
+    expect(state.status).toBe("error");
+    expect(state.message).toContain("ungültig oder abgelaufen");
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
   });
 });
 
@@ -139,5 +202,185 @@ describe("deleteAccount", () => {
     expect(state.status).toBe("error");
     expect(state.errors).toBeUndefined();
     expect(client.rpc).not.toHaveBeenCalled();
+    expect(client.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("drops the session of another account without deleting", async () => {
+    client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: { id: "u2" } },
+      error: null,
+    });
+    const state = await deleteAccount({ status: "idle" }, deletion());
+    expect(state.status).toBe("error");
+    expect(state.errors).toBeUndefined();
+    expect(client.rpc).not.toHaveBeenCalled();
+    expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+});
+
+const change = (current?: string, password = "a new long password") => {
+  const data = new FormData();
+  if (current !== undefined) data.set("currentPassword", current);
+  data.set("password", password);
+  return data;
+};
+const seconds = () => Math.floor(Date.now() / 1000);
+const session = (...amr: { method: string; timestamp: number }[]) => ({
+  data: { claims: { sub: "u1", amr } },
+  error: null,
+});
+
+describe("changePassword", () => {
+  beforeEach(() => {
+    client.auth.getUser.mockResolvedValue({
+      data: { user: { id: "u1", email: "person@example.test" } },
+    });
+    client.auth.getClaims.mockResolvedValue(
+      session({ method: "password", timestamp: seconds() - 3600 }),
+    );
+    client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: { id: "u1" } },
+      error: null,
+    });
+    client.auth.updateUser.mockResolvedValue({ error: null });
+  });
+
+  it("asks a password session for the current password", async () => {
+    const state = await changePassword({ status: "idle" }, change());
+    expect(state).toEqual({
+      status: "error",
+      message: "Bitte gib zur Sicherheit dein aktuelles Passwort ein.",
+      errors: { currentPassword: "Bitte gib dein aktuelles Passwort ein." },
+    });
+    expect(client.auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("re-authenticates with the current password, then changes it", async () => {
+    await expect(
+      changePassword({ status: "idle" }, change("current password")),
+    ).rejects.toThrow("redirect:/account?notice=password-updated");
+    expect(client.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: "person@example.test",
+      password: "current password",
+    });
+    expect(client.auth.updateUser).toHaveBeenCalledWith({
+      password: "a new long password",
+    });
+    expect(
+      client.auth.signInWithPassword.mock.invocationCallOrder[0],
+    ).toBeLessThan(client.auth.updateUser.mock.invocationCallOrder[0]!);
+  });
+
+  it("rejects a wrong current password without changing it", async () => {
+    client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: { code: "invalid_credentials" },
+    });
+    const state = await changePassword(
+      { status: "idle" },
+      change("wrong password"),
+    );
+    expect(state.message).toBe(
+      "Das aktuelle Passwort stimmt nicht. Dein Passwort wurde nicht geändert.",
+    );
+    expect(state.errors).toEqual({
+      currentPassword: "Bitte gib dein aktuelles Passwort ein.",
+    });
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      "an Auth outage",
+      { data: { user: null }, error: { code: "over_request_rate_limit" } },
+    ],
+    ["another account", { data: { user: { id: "u2" } }, error: null }],
+  ])("does not blame the password for %s", async (_name, login) => {
+    client.auth.signInWithPassword.mockResolvedValue(login);
+    const state = await changePassword(
+      { status: "idle" },
+      change("current password"),
+    );
+    expect(state.status).toBe("error");
+    expect(state.errors).toBeUndefined();
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("drops the session of another account instead of keeping it", async () => {
+    client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: { id: "u2" } },
+      error: null,
+    });
+    await changePassword({ status: "idle" }, change("current password"));
+    expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("keeps the session when Auth is unavailable", async () => {
+    client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: { code: "over_request_rate_limit" },
+    });
+    await changePassword({ status: "idle" }, change("current password"));
+    expect(client.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("lets a fresh recovery session set a new password without the current one", async () => {
+    client.auth.getClaims.mockResolvedValue(
+      session({ method: "otp", timestamp: seconds() - 60 }),
+    );
+    await expect(changePassword({ status: "idle" }, change())).rejects.toThrow(
+      "redirect:/account?notice=password-updated",
+    );
+    expect(client.auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(client.auth.updateUser).toHaveBeenCalledWith({
+      password: "a new long password",
+    });
+  });
+
+  it("requires the current password once the code session is older than 15 minutes", async () => {
+    client.auth.getClaims.mockResolvedValue(
+      session({ method: "otp", timestamp: seconds() - 15 * 60 - 5 }),
+    );
+    const state = await changePassword({ status: "idle" }, change());
+    expect(state.errors?.currentPassword).toBeDefined();
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("requires the current password when the session claims cannot be read", async () => {
+    client.auth.getClaims.mockResolvedValue({
+      data: null,
+      error: { code: "bad_jwt" },
+    });
+    const state = await changePassword({ status: "idle" }, change());
+    expect(state.errors?.currentPassword).toBeDefined();
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("explains an unchanged password", async () => {
+    client.auth.updateUser.mockResolvedValue({
+      error: { code: "same_password" },
+    });
+    const state = await changePassword(
+      { status: "idle" },
+      change("current password"),
+    );
+    expect(state.errors).toEqual({
+      password: "Wähle ein anderes Passwort als dein aktuelles.",
+    });
+  });
+
+  it("points to recovery when Auth refuses the change", async () => {
+    client.auth.updateUser.mockResolvedValue({
+      error: { code: "reauthentication_needed" },
+    });
+    const state = await changePassword(
+      { status: "idle" },
+      change("current password"),
+    );
+    expect(state.message).toBe(
+      "Das Passwort konnte nicht geändert werden. Versuche es erneut oder fordere über „Passwort vergessen?“ einen neuen Code an.",
+    );
+    expect(state.errors).toBeUndefined();
   });
 });

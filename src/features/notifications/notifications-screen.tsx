@@ -49,7 +49,7 @@ export async function NotificationsScreen({
           </p>
         </Card>
       </section>
-      <p role="status" className="text-sm font-medium">
+      <p className="text-sm font-medium">
         {data.unread} ungelesen · {data.total}{" "}
         {query.filter === "unread" ? "in dieser Ansicht" : "insgesamt"}
       </p>

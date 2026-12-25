@@ -5,10 +5,17 @@ import {
   same,
   withIsolatedDatabase,
 } from "./isolated-database.mjs";
-import { prepareAuthSource, request, waitForAuth } from "./auth-rehearsal.mjs";
+import {
+  prepareAuthSource,
+  request,
+  waitForAuth,
+  waitForDataApi,
+} from "./auth-rehearsal.mjs";
 import { recoverySnapshot } from "./recovery-snapshot.mjs";
 import { restoreArchive } from "./restore-archive.mjs";
+import { verifyKeyRotation } from "./recovery-key-rotation.mjs";
 import { verifyRefreshSessions } from "./recovery-refresh-sessions.mjs";
+import { endRestoredSessions } from "./recovery-restored-sessions.mjs";
 
 export async function rehearseAuthRestore(
   verifyApplication,
@@ -182,26 +189,9 @@ export async function rehearseAuthRestore(
         target.setPhase("restored Auth and Data API startup");
         const services = target.startAuthServices(database);
         await waitForAuth(services);
-        let restReady = false;
-        for (let attempt = 0; attempt < 30; attempt++) {
-          try {
-            const response = await request(
-              services.restOrigin,
-              "/profiles?select=user_id",
-            );
-            if (response.status === 401 && response.data.code === "42501") {
-              restReady = true;
-              break;
-            }
-          } catch {
-            /* Readiness only; raw service errors are withheld. */
-          }
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
-        check(
-          restReady,
-          "Data API did not become ready with anonymous access denied",
-        );
+        await waitForDataApi(services);
+        // Runbook step after every restore; all later phases log in afresh.
+        await endRestoredSessions({ target, database, services, accounts });
         async function login(account) {
           const response = await request(
             services.origin,
@@ -383,6 +373,9 @@ export async function rehearseAuthRestore(
           { status: 200, data: [{ display_name: "Im Ziel gespeichert" }] },
           "Target write did not persist after restart",
         );
+        const applicationTables = Object.keys(before.rows).filter((table) =>
+          table.startsWith("public."),
+        );
         await verifyRefreshSessions({
           source,
           target,
@@ -391,10 +384,19 @@ export async function rehearseAuthRestore(
           accounts,
           initial: initialSessions,
           controls: controlSessions,
-          applicationTables: Object.keys(before.rows).filter((table) =>
-            table.startsWith("public."),
-          ),
+          applicationTables,
         });
+        // Only the plain Auth target can change its key; the browser target's
+        // gateway keeps an anon key signed with the first secret.
+        if (!verifyApplication)
+          await verifyKeyRotation({
+            source,
+            target,
+            database,
+            services,
+            accounts,
+            applicationTables,
+          });
         if (verifyApplication)
           await verifyApplication({
             source,

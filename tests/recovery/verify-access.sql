@@ -6,7 +6,7 @@ set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-111111111111","r
 do $$
 declare tab text; own_count bigint; foreign_count bigint;
 begin
-  foreach tab in array array['profiles','onboarding','incomes','expenses','budgets','goals','goal_rates','goal_contributions','goal_milestones','tasks','calendar_events','entity_links','weekly_reviews','notifications','ai_request_limits'] loop
+  foreach tab in array array['profiles','onboarding','incomes','expenses','money_removals','budgets','goals','goal_rates','goal_contributions','goal_milestones','tasks','calendar_events','entity_links','weekly_reviews','notifications','ai_request_limits'] loop
     execute format('select count(*),count(*) filter(where user_id <> auth.uid()) from public.%I',tab) into own_count,foreign_count;
     if own_count=0 or foreign_count<>0 then raise exception 'Owner isolation failed'; end if;
   end loop;

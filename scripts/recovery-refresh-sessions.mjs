@@ -2,7 +2,7 @@ import { check, same } from "./isolated-database.mjs";
 import { request } from "./auth-rehearsal.mjs";
 
 // Tokens remain in memory. Only a validated session UUID is used in test SQL.
-function session(response, account) {
+export function session(response, account) {
   check(
     response.status === 200 &&
       response.data.user?.id === account.id &&
@@ -32,6 +32,21 @@ function session(response, account) {
   };
 }
 
+/** One JSON value per application table, for before/after comparisons. */
+export function applicationSnapshotQuery(applicationTables) {
+  for (const table of applicationTables)
+    check(
+      /^public\.[a-z_][a-z0-9_]*$/.test(table),
+      "Unexpected application table",
+    );
+  return `select jsonb_build_object(${applicationTables
+    .map(
+      (table) =>
+        `'${table}',(select coalesce(jsonb_agg(to_jsonb(r) order by to_jsonb(r)::text),'[]'::jsonb) from ${table} r)`,
+    )
+    .join(",")});`;
+}
+
 export async function verifyRefreshSessions({
   source,
   target,
@@ -42,17 +57,7 @@ export async function verifyRefreshSessions({
   controls,
   applicationTables,
 }) {
-  for (const table of applicationTables)
-    check(
-      /^public\.[a-z_][a-z0-9_]*$/.test(table),
-      "Unexpected application table",
-    );
-  const query = `select jsonb_build_object(${applicationTables
-    .map(
-      (table) =>
-        `'${table}',(select coalesce(jsonb_agg(to_jsonb(r) order by to_jsonb(r)::text),'[]'::jsonb) from ${table} r)`,
-    )
-    .join(",")});`;
+  const query = applicationSnapshotQuery(applicationTables);
   const sourceBefore = source.sql(source.source, query);
   const targetBefore = target.sql(database, query);
   const current = initial.map((response, index) =>
@@ -201,6 +206,6 @@ export async function verifyRefreshSessions({
     );
   }
   console.log(
-    "Restored refresh sessions passed: same-key restart, rotation, owner-isolated Data API, local logout rejection and independent-session controls. Access-token expiry and signing-key rotation remain separate checks.",
+    "Restored refresh sessions passed: same-key restart, rotation, owner-isolated Data API, local logout rejection and independent-session controls. Access-token expiry and refresh-token reuse are covered by the session-token integration tests.",
   );
 }

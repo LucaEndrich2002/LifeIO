@@ -42,7 +42,7 @@ test("explicit checks create own source links and preserve chosen read state on 
       .getByRole("button", { name: "Hinweise prüfen", exact: true })
       .focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("main")).toContainText(
+    await expect(page.getByRole("main").getByRole("status")).toContainText(
       "4 neue Hinweise gespeichert",
     );
     await expect(page.getByRole("article")).toHaveCount(4);
@@ -77,7 +77,7 @@ test("explicit checks create own source links and preserve chosen read state on 
     await page
       .getByRole("button", { name: "Hinweise prüfen", exact: true })
       .click();
-    await expect(page.getByRole("main")).toContainText(
+    await expect(page.getByRole("main").getByRole("status")).toContainText(
       "0 neue Hinweise gespeichert",
     );
     await expect(page.getByRole("article")).toHaveCount(3);
@@ -242,7 +242,7 @@ test("empty and invalid views never expose foreign notifications or change read 
     await page
       .getByRole("button", { name: "Hinweise prüfen", exact: true })
       .click();
-    await expect(page.getByRole("main")).toContainText(
+    await expect(page.getByRole("main").getByRole("status")).toContainText(
       "0 neue Hinweise gespeichert",
     );
     await expect(page.getByRole("main")).not.toContainText(

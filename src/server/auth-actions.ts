@@ -10,9 +10,9 @@ import {
   newPasswordSchema,
   signupConfirmationSchema,
   signupSchema,
-  verificationSchema,
 } from "@/domain/auth";
 import type { FormState } from "@/features/auth/form-state";
+import { passwordChangeNeedsCurrent } from "@/server/identity";
 import { createSupabaseServerClient } from "@/server/supabase";
 
 function invalid(error: z.ZodError): FormState {
@@ -81,14 +81,19 @@ export async function confirmEmail(
   // The code proves the address, not who chose the password: Auth keeps the
   // password of an earlier unconfirmed sign-up. Setting the one entered now
   // locks out anyone who pre-registered this address.
-  const update = await supabase.auth.updateUser({
-    password: input.data.password,
-  });
+  await setPasswordAfterCode(supabase, input.data.password);
+  redirect("/account");
+}
+
+async function setPasswordAfterCode(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  password: string,
+) {
+  const update = await supabase.auth.updateUser({ password });
   // If that fails, keep the fresh session and have the owner set a password
   // now; signing out would leave the earlier password in place.
   if (update.error && update.error.code !== "same_password")
-    redirect("/account/password");
-  redirect("/account");
+    redirect("/account/password?notice=password-not-set");
 }
 
 export async function requestRecovery(
@@ -118,11 +123,12 @@ export async function verifyRecovery(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const input = verificationSchema.safeParse(Object.fromEntries(form));
+  const input = signupConfirmationSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({
-    ...input.data,
+    email: input.data.email,
+    token: input.data.token,
     type: "recovery",
   });
   if (error)
@@ -131,7 +137,11 @@ export async function verifyRecovery(
       message:
         "Der Code ist ungültig oder abgelaufen. Fordere bei Bedarf einen neuen Code an.",
     };
-  redirect("/account/password");
+  // Auth also confirms an unconfirmed sign-up with a recovery code and keeps
+  // its password, which may be someone else's. Replace it in the same step,
+  // as in confirmEmail.
+  await setPasswordAfterCode(supabase, input.data.password);
+  redirect("/account?notice=password-updated");
 }
 
 export async function changePassword(
@@ -142,16 +152,52 @@ export async function changePassword(
   if (!input.success) return invalid(input.error);
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect("/auth/login");
+  if (!data.user?.email) redirect("/auth/login");
+  const failed: FormState = {
+    status: "error",
+    message:
+      "Das Passwort konnte nicht geändert werden. Versuche es erneut oder fordere über „Passwort vergessen?“ einen neuen Code an.",
+  };
+  // Re-authenticate: an open session alone must not take over the account.
+  // Only right after an e-mail code can the person not know a password.
+  if (await passwordChangeNeedsCurrent(supabase)) {
+    const errors = {
+      currentPassword: "Bitte gib dein aktuelles Passwort ein.",
+    };
+    if (!input.data.currentPassword)
+      return {
+        status: "error",
+        message: "Bitte gib zur Sicherheit dein aktuelles Passwort ein.",
+        errors,
+      };
+    const login = await supabase.auth.signInWithPassword({
+      email: data.user.email,
+      password: input.data.currentPassword,
+    });
+    if (login.error?.code === "invalid_credentials")
+      return {
+        status: "error",
+        message:
+          "Das aktuelle Passwort stimmt nicht. Dein Passwort wurde nicht geändert.",
+        errors,
+      };
+    if (login.error) return failed;
+    if (login.data.user?.id !== data.user.id) {
+      // The sign-in already wrote that account's session; do not keep it.
+      await supabase.auth.signOut({ scope: "local" });
+      return failed;
+    }
+  }
   const { error } = await supabase.auth.updateUser({
     password: input.data.password,
   });
-  if (error)
+  if (error?.code === "same_password")
     return {
       status: "error",
-      message:
-        "Das Passwort konnte nicht geändert werden. Fordere einen neuen Bestätigungscode an und versuche es erneut.",
+      message: "Bitte prüfe deine Eingaben.",
+      errors: { password: "Wähle ein anderes Passwort als dein aktuelles." },
     };
+  if (error) return failed;
   redirect("/account?notice=password-updated");
 }
 
@@ -191,7 +237,12 @@ export async function deleteAccount(
       message: "Das Passwort stimmt nicht. Dein Konto wurde nicht gelöscht.",
       errors: { password: "Bitte gib dein aktuelles Passwort ein." },
     };
-  if (login.error || login.data.user?.id !== data.user.id) return unavailable;
+  if (login.error) return unavailable;
+  if (login.data.user?.id !== data.user.id) {
+    // The sign-in already wrote that account's session; do not keep it.
+    await supabase.auth.signOut({ scope: "local" });
+    return unavailable;
+  }
   // The database function also requires this fresh password sign-in.
   const { error } = await supabase.rpc("delete_own_account");
   if (error) return unavailable;

@@ -10,15 +10,26 @@ export function AuthForm({
   mode,
   action,
   submitLabel,
+  requireCurrentPassword,
 }: {
   mode: AuthMode;
   action: (previous: FormState, form: FormData) => Promise<FormState>;
   submitLabel: string;
+  requireCurrentPassword?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {
     status: "idle",
   });
-  const [values, setValues] = useState({ email: "", password: "", token: "" });
+  const [values, setValues] = useState({
+    email: "",
+    currentPassword: "",
+    password: "",
+    token: "",
+  });
+  // The server also asks when an e-mail-code session expired meanwhile. Keep
+  // the field from then on, even after other errors or while it is empty.
+  const [askedCurrent, setAskedCurrent] = useState(false);
+  if (state.errors?.currentPassword && !askedCurrent) setAskedCurrent(true);
   const fields = [
     ...(mode !== "password"
       ? [
@@ -31,11 +42,25 @@ export function AuthForm({
           },
         ]
       : []),
-    ...(["login", "signup", "password", "confirm"].includes(mode)
+    ...(mode === "password" && (requireCurrentPassword || askedCurrent)
+      ? [
+          {
+            name: "currentPassword" as const,
+            label: "Aktuelles Passwort",
+            type: "password",
+            autoComplete: "current-password",
+            maxLength: 128,
+          },
+        ]
+      : []),
+    ...(["login", "signup", "password", "confirm", "recovery"].includes(mode)
       ? [
           {
             name: "password" as const,
-            label: mode === "password" ? "Neues Passwort" : "Passwort",
+            label:
+              mode === "password" || mode === "recovery"
+                ? "Neues Passwort"
+                : "Passwort",
             type: "password",
             autoComplete: ["login", "confirm"].includes(mode)
               ? "current-password"

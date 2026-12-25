@@ -52,8 +52,8 @@ const screens = {
   recovery: {
     title: "Prüfe dein Postfach.",
     description:
-      "Falls ein Konto zu dieser Adresse besteht, erhältst du einen sechsstelligen Code. Er gilt eine Stunde und kann einmal verwendet werden.",
-    submitLabel: "Code prüfen",
+      "Falls ein Konto zu dieser Adresse besteht, erhältst du einen sechsstelligen Code. Er gilt eine Stunde und kann einmal verwendet werden. Gib ihn zusammen mit deinem neuen Passwort ein.",
+    submitLabel: "Passwort speichern",
     action: verifyRecovery,
   },
   password: {
@@ -67,9 +67,11 @@ const screens = {
 export function AuthScreen({
   mode,
   notice,
+  requireCurrentPassword,
 }: {
   mode: AuthMode;
-  notice?: "account-deleted";
+  notice?: "account-deleted" | "password-not-set";
+  requireCurrentPassword?: boolean;
 }) {
   const screen = screens[mode];
   return (
@@ -79,6 +81,13 @@ export function AuthScreen({
           role="status"
           tone="success"
           message="Dein Konto und alle deine Daten wurden gelöscht."
+        />
+      )}
+      {notice === "password-not-set" && (
+        <FormAlert
+          role="status"
+          tone="info"
+          message="Dein Passwort wurde noch nicht gespeichert. Lege es hier fest."
         />
       )}
       <PageHeader
@@ -93,6 +102,7 @@ export function AuthScreen({
             mode={mode}
             action={screen.action}
             submitLabel={screen.submitLabel}
+            requireCurrentPassword={requireCurrentPassword}
           />
         </CardContent>
       </Card>
@@ -118,6 +128,11 @@ export function AuthScreen({
         {mode === "recovery" && (
           <TextLink href="/auth/recover" tone="primary">
             Neuen Code anfordern
+          </TextLink>
+        )}
+        {mode === "password" && (
+          <TextLink href="/auth/recover" tone="primary">
+            Passwort vergessen?
           </TextLink>
         )}
         {mode === "confirm" && (

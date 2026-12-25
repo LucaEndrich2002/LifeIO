@@ -116,6 +116,41 @@ describe("browser policy and session proxy", () => {
     );
   });
 
+  it("hardens refreshed Auth cookies", async () => {
+    mocks.environment.mockReturnValue({
+      url: "http://localhost:54321",
+      publishableKey: "test",
+    });
+    mocks.claims.mockImplementationOnce(async (cookies: CookieAdapter) => {
+      cookies.setAll(
+        [
+          {
+            name: "session",
+            value: "refreshed",
+            options: { httpOnly: false, maxAge: 400 * 24 * 60 * 60 },
+          },
+          { name: "session.1", value: "", options: { maxAge: 0 } },
+        ],
+        {},
+      );
+    });
+    const response = await proxy(
+      new NextRequest("http://localhost:3000/account", {
+        headers: { Cookie: "session=old; session.1=old" },
+      }),
+    );
+    expect(response.cookies.get("session")).toMatchObject({
+      value: "refreshed",
+      httpOnly: true,
+      secure: false,
+      maxAge: 30 * 24 * 60 * 60,
+    });
+    expect(response.cookies.get("session.1")).toMatchObject({
+      httpOnly: true,
+      maxAge: 0,
+    });
+  });
+
   it.each(["/auth/login", "/account/home"])(
     "refreshes identity only for the private boundary %s",
     async (path) => {

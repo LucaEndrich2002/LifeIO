@@ -460,6 +460,32 @@ export type Database = {
           },
         ];
       };
+      money_removals: {
+        Row: {
+          id: string;
+          removed_at: string;
+          user_id: string;
+        };
+        Insert: {
+          id: string;
+          removed_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          removed_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "money_removals_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["user_id"];
+          },
+        ];
+      };
       onboarding: {
         Row: {
           tasks_status: string;

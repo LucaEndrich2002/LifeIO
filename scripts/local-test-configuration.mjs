@@ -23,7 +23,9 @@ function credential(value) {
   return value;
 }
 
-// Only the four values required by local fixtures leave this boundary.
+// Only the five values required by local fixtures leave this boundary. The
+// JWT secret is the local stack's own signing secret; tests use it to re-sign
+// copies of real session tokens, never to reach a hosted project.
 // Never retain the parse/URL error as a cause: it can contain raw credentials.
 export function parseLocalTestConfiguration(output) {
   try {
@@ -36,6 +38,7 @@ export function parseLocalTestConfiguration(output) {
       key: credential(status.PUBLISHABLE_KEY ?? status.ANON_KEY),
       serviceKey: credential(status.SECRET_KEY ?? status.SERVICE_ROLE_KEY),
       mailUrl: loopbackOrigin(status.MAILPIT_URL ?? status.INBUCKET_URL),
+      jwtSecret: credential(status.JWT_SECRET),
     };
   } catch {
     throw new Error(invalidConfiguration);

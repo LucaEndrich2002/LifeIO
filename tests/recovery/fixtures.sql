@@ -5,7 +5,7 @@ insert into auth.users(id,email) values
   ('22222222-2222-4222-8222-222222222222','restore-other@example.test');
 set local role authenticated;
 do $$
-declare actor uuid; goal uuid; budget uuid; task uuid; event uuid;
+declare actor uuid; goal uuid; budget uuid; task uuid; event uuid; entry uuid;
 begin
   foreach actor in array array['11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid] loop
     perform set_config('request.jwt.claim.sub',actor::text,true);
@@ -16,6 +16,9 @@ begin
     perform public.save_onboarding_step('goal','{"decision":"saved","name":"Fiktive Reserve","target":1000000,"current":350000,"monthly":50000}',2);
     perform public.save_onboarding_step('tasks','{"decision":"skipped"}',3);
     perform public.save_onboarding_step('complete','{}',4);
+    entry := gen_random_uuid();
+    perform public.mutate_money('expense','create',entry,0,'{"name":"Fiktive entfernte Ausgabe","amount":1234,"spent_on":"2026-09-15","category":"other"}');
+    perform public.mutate_money('expense','delete',entry,0,'{}');
     select id into strict goal from public.goals where user_id=actor;
     perform public.mutate_goal('contribute',goal,gen_random_uuid(),0,'{"amount":12345,"date":"2026-10-04","note":"Fiktive Einzahlung"}');
     perform public.mutate_goal_milestone('create',goal,gen_random_uuid(),0,'Fiktiver Meilenstein');

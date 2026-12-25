@@ -197,6 +197,20 @@ describe("fixed-cost history and monthly variable-expense budgets", () => {
     expect(edits.filter((r) => !r.error)).toHaveLength(1);
     expect((await budget(a, "delete", id)).error?.code).toBe("40001");
   });
+  it("keeps a deleted budget ID reserved against a repeated create", async () => {
+    const a = await account();
+    const id = randomUUID();
+    expect((await budget(a, "create", id)).error).toBeNull();
+    expect((await budget(a, "delete", id, {}, 0)).error).toBeNull();
+    expect((await budget(a, "create", id)).error?.code).toBe("40001");
+    expect((await month(a)).budget).toBeNull();
+    expect((await a.client.from("money_removals").select("id")).data).toEqual([
+      { id },
+    ]);
+    // The month itself is free again for a new budget with a fresh ID.
+    expect((await budget(a, "create", randomUUID())).error).toBeNull();
+    expect((await month(a)).budget?.amount_minor).toBe(50000);
+  });
   it("isolates both plans, denies direct writes and rejects foreign successor IDs atomically", async () => {
     const a = await account();
     const b = await account();

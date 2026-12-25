@@ -213,6 +213,62 @@ describe("Money ledger mutations and complete monthly snapshots", () => {
       (await mutate(user, "expense", "create", id, expense)).error,
     ).not.toBeNull();
   });
+  it("keeps deleted income and expense IDs reserved so a repeated create never restores them", async () => {
+    const user = await account();
+    const removed: string[] = [];
+    for (const [kind, payload] of [
+      ["income", income],
+      ["expense", expense],
+    ] as const) {
+      const id = randomUUID();
+      removed.push(id);
+      expect(
+        (await mutate(user, kind, "create", id, payload)).error,
+      ).toBeNull();
+      expect((await mutate(user, kind, "delete", id)).error).toBeNull();
+      expect(
+        (await mutate(user, kind, "create", id, payload)).error?.code,
+      ).toBe("40001");
+    }
+    // One reservation list for both kinds: a removed income ID stays blocked as an expense.
+    expect(
+      (await mutate(user, "expense", "create", removed[0]!, expense)).error
+        ?.code,
+    ).toBe("40001");
+    expect((await snapshot(user)).totals).toMatchObject({
+      income: 280000,
+      income_count: 1,
+      variable: 0,
+      expense_count: 0,
+    });
+    const reserved = await user.client.from("money_removals").select("id");
+    expect(reserved.error).toBeNull();
+    expect(reserved.data?.map((row) => row.id).sort()).toEqual(
+      [...removed].sort(),
+    );
+    expect(
+      (await user.client.from("money_removals").delete().eq("id", removed[0]!))
+        .error,
+    ).not.toBeNull();
+    expect(
+      (
+        await user.client
+          .from("money_removals")
+          .insert({ user_id: user.id, id: randomUUID() })
+      ).error,
+    ).not.toBeNull();
+    expect(
+      (await mutate(user, "income", "create", removed[0]!, income)).error?.code,
+    ).toBe("40001");
+    const other = await account();
+    expect(
+      (await other.client.from("money_removals").select("id")).data,
+    ).toEqual([]);
+    expect(
+      (await mutate(user, "expense", "create", randomUUID(), expense)).error,
+    ).toBeNull();
+    expect((await snapshot(user)).totals.expense_count).toBe(1);
+  });
   it("totals every row beyond the first page with deterministic disjoint lists", async () => {
     const user = await account();
     for (let index = 0; index < 28; index++)
