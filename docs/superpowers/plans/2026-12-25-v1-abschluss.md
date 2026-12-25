@@ -12,7 +12,7 @@
 
 - Kleinste vollständige Änderung. Kein Service-Role-Client im App-Code. Deutsche Oberflächentexte. Testrelevante Texte, Rollen und IDs bleiben, außer die Aufgabe verlangt es.
 - Keine neue Laufzeit-Abhängigkeit. Einzige neue Entwicklungsabhängigkeit: `@axe-core/playwright` (Task 3).
-- Keine neue Migration.
+- Einzige Migration: `20261225090000_fixed_cost_removal.sql` (Task 7).
 - Lokal prüfbar: `format:check`, `lint`, `typecheck`, `test`, `test:tooling`, `build`, `test:e2e`. Alles mit Datenbank läuft nur in CI, weil Docker lokal defekt ist.
 - Keine Zugangsdaten, Schlüssel oder Finanzwerte in Ausgaben, Tests oder Doku. Rechtstexte bleiben als Entwurf mit Platzhaltern gekennzeichnet.
 
@@ -28,7 +28,7 @@ Der Nutzer hat am 25.12.2026 freigegeben, ohne Rückfragen weiterzuarbeiten. Fes
 
 ### Task 1: Lesestatus umschalten ohne Fokusverlust
 
-`src/features/notifications/*`, `tests/auth-e2e/notifications.spec.ts`. Nach „Als gelesen/ungelesen markieren“ bleibt der Fokus auf dem umgeschalteten Knopf desselben Hinweises. Verschwindet der Hinweis aus der Ansicht (Filter „Nur ungelesene“), geht der Fokus auf die Zählerzeile. Die Seite hat weiterhin höchstens ein `role="status"`; die jeweils letzte Meldung (Prüfung oder Umschalten) steht dort. Meldungen: „Hinweis als gelesen markiert.“ und „Hinweis als ungelesen markiert.“ Fehler bleiben als `alert` am Hinweis.
+`src/features/notifications/*`, `tests/auth-e2e/notifications.spec.ts`. Nach „Als gelesen/ungelesen markieren“ bleibt der Fokus auf dem umgeschalteten Knopf desselben Hinweises. Verschwindet der Hinweis aus der Ansicht (Filter „Nur ungelesene“), geht der Fokus ohne Scrollen auf den benachbarten Hinweis, bei leerer Liste auf die Zählerzeile. Die Seite hat weiterhin höchstens ein `role="status"`; die jeweils letzte Meldung (Prüfung oder Umschalten) steht dort. Meldungen: „Hinweis als gelesen markiert.“ und „Hinweis als ungelesen markiert.“ Fehler bleiben als `alert` am Hinweis.
 
 ### Task 2: Auf allen Geräten abmelden
 
@@ -45,6 +45,14 @@ Der Nutzer hat am 25.12.2026 freigegeben, ohne Rückfragen weiterzuarbeiten. Fes
 ### Task 5: Betriebs-, Beta- und Datenschutzentwürfe, Entscheidungsliste
 
 `docs/BETA_OPERATIONS_DRAFT.md`, `docs/PRIVACY_NOTICE_DRAFT.md`, `docs/OPEN_DECISIONS.md`. Je offene Entscheidung eine Empfehlung mit Begründung und Folge.
+
+### Task 7: Irrtümliche Fixkosten entfernen (nachträglich aufgenommen)
+
+`mutate_fixed_cost` erhält die Operation `remove`, bis der erste Monat des Eintrags vorbei ist. Eine entfernte Änderung bringt die vorherige Fassung zurück; die ID bleibt in `money_removals` gesperrt. Ohne verbliebenen Eintrag gelten Fixkosten wieder als unbekannt. Grund: Nach der Einrichtung ließ sich ein Tippfehler im ersten Monat nie mehr korrigieren.
+
+### Task 8: Eingaben vor dem Laden behalten (Fund aus Task 3)
+
+Der iPhone-Lauf zeigte: Was jemand vor der Hydration tippt oder automatisch ausfüllen lässt, löschte React beim nächsten Tastendruck; „Anmelden“ blieb dann wirkungslos. `src/components/ui/control.tsx` meldet solche Werte einmal als Änderung, für alle Formulare.
 
 ### Task 6: Abschluss
 

@@ -2,7 +2,7 @@
 
 Stand: 25.12.2026. **Nichts auf dieser Liste ist entschieden.** Jeder Vorschlag ist auf eine Beta mit 10–30 Personen zugeschnitten, die eine einzelne Person betreibt. Keine Rechtsberatung.
 
-**So antwortest du:** „Ja“ übernimmt den Vorschlag. Beispiel: `1 ja, 2 ja, 4 nein (nur Supabase Pro), 21a nein` oder `alle ja außer 4 und 21a`.
+**So antwortest du:** „Ja“ übernimmt den Vorschlag. Beispiel: `1 ja, 2 ja, 4 nein (nur Supabase Pro), 21a ja` oder `alle ja außer 4`.
 
 Preise und Grenzen der Anbieter stammen von deren Seiten, abgerufen am 25.12.2026 ([Links unten](#anbieterangaben)). Vor einer Buchung erneut prüfen.
 
@@ -47,7 +47,7 @@ Preise und Grenzen der Anbieter stammen von deren Seiten, abgerufen am 25.12.202
 
 ## B. Vor der ersten Einladung klären
 
-Dazu gehören auch 21a und 22 aus Teil C.
+Dazu gehören auch 21a (schon gebaut, dein Ja fehlt noch) und 22 aus Teil C.
 
 10. **Restrisiko: Ein kopiertes vorletztes Refresh-Token führt die Sitzung weiter.** Vorschlag: für die Beta akzeptieren und in Supabase eine Höchstdauer von 30 Tagen je Sitzung setzen (ab Pro).
     - Grund: Supabase beschreibt das als gewollt für unzuverlässige Verbindungen. Ein Angreifer müsste das Token bereits kopiert haben, etwa vom Gerät. Gegenmittel ist seit dem 25.12.2026 der Knopf „Auf allen Geräten abmelden“.
@@ -84,7 +84,7 @@ Dazu gehören auch 21a und 22 aus Teil C.
 
 ## C. Produktregeln bestätigen
 
-18. **O02: Lassen sich Fixkosten rückwirkend korrigieren?** Vorschlag: nein, vergangene Monate bleiben wie gespeichert. Ausnahme nur nach 21a.
+18. **O02: Lassen sich Fixkosten rückwirkend korrigieren?** Vorschlag: nein, es bleibt bei der heutigen Regel. Beträge lassen sich nicht rückwirkend überschreiben, und auch das Entfernen nach 21a ändert keine vergangenen Monate. Beenden und Ändern gehen aber schon heute auch ab einem vergangenen Monat nach dem Start und ändern dann dessen Summe.
     - Grund: Sonst ändern sich alte Monatsergebnisse im Nachhinein, während gespeicherte Rückblicke den alten Stand zeigen.
     - Sonst: Eine eigene Korrekturregel mit Migration und sichtbarer Kennzeichnung festlegen.
     - Quelle: [FIXED_COSTS_BUDGET_STATUS.md](FIXED_COSTS_BUDGET_STATUS.md)
@@ -96,16 +96,16 @@ Dazu gehören auch 21a und 22 aus Teil C.
     - Grund: So ist die App gebaut und getestet.
     - Sonst: Mehrere Budgets brauchen zuerst eine Regel, welche Ausgabe zu welchem Budget zählt.
     - Quelle: [PRD.md](product/PRD.md) O01, O04, O07
-21. **Welche fehlenden Funktionen braucht die Beta?** Vorschlag: nur 21a. Quelle: Abschnitt 4, Punkt 26 der Restliste des Projektinhabers und die Statusberichte der Bereiche.
+21. **Welche fehlenden Funktionen braucht die Beta?** Vorschlag: nur 21a. Es ist seit dem 25.12.2026 gebaut und braucht noch dein Ja; alles andere fehlt. Quelle: Abschnitt 4, Punkt 26 der Restliste des Projektinhabers und die Statusberichte der Bereiche.
 
-    | Nr. | Fehlt heute                                                               | Vorschlag                                                                         | Wenn es fehlt                                                                                                                                                                                                                     |
-    | --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | 21a | Irrtümlich angelegte Fixkosten entfernen                                  | **Vor der Beta bauen**, nur solange der erste Monat des Eintrags nicht vorbei ist | Nach der Einrichtung lässt sich ein Tippfehler im ersten Monat nicht mehr korrigieren; der Monat bleibt falsch (`supabase/migrations/20260921150000_fixed_costs_and_budgets.sql:84,87`). Braucht Migration, Oberfläche und Tests. |
-    | 21b | Ziele löschen oder archivieren                                            | Nach der Beta                                                                     | Name, Betrag und Datum sind änderbar, die Rate erst ab einem späteren Monat. Das Ziel bleibt in der Liste.                                                                                                                        |
-    | 21c | Geld aus Sparzielen entnehmen, Einzahlungen bearbeiten, Zieltyp umwandeln | Nach der Beta                                                                     | Einzahlung stornieren und neu erfassen; Ziel neu anlegen.                                                                                                                                                                         |
-    | 21d | Meilensteine umsortieren, Entferntes wiederherstellen                     | Nach der Beta                                                                     | Neu anlegen.                                                                                                                                                                                                                      |
-    | 21e | Rückblick einzeln löschen, Rückblick für die laufende Woche               | Nach der Beta                                                                     | Rückblicke verschwinden nur mit dem Konto.                                                                                                                                                                                        |
-    | 21f | E-Mail-Adresse ändern                                                     | Nach der Beta                                                                     | Neues Konto, alle Angaben neu eingeben. Für Berichtigungswünsche (Art. 16 DSGVO) einen Weg von Hand festlegen.                                                                                                                    |
+    | Nr. | Funktion                                                                  | Vorschlag                                                                     | Wenn es fehlt                                                                                                                                                                                                                                    |
+    | --- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+    | 21a | Irrtümlich angelegte Fixkosten entfernen                                  | **Behalten wie gebaut:** möglich, bis der erste Monat des Eintrags vorbei ist | Nach der Einrichtung lässt sich ein Tippfehler im ersten Monat nicht mehr korrigieren; der Monat bleibt falsch. Bei „nein“ wird „Entfernen“ vor der Beta wieder ausgebaut. Regeln: [FIXED_COSTS_BUDGET_STATUS.md](FIXED_COSTS_BUDGET_STATUS.md). |
+    | 21b | Ziele löschen oder archivieren                                            | Nach der Beta                                                                 | Name, Betrag und Datum sind änderbar, die Rate erst ab einem späteren Monat. Das Ziel bleibt in der Liste.                                                                                                                                       |
+    | 21c | Geld aus Sparzielen entnehmen, Einzahlungen bearbeiten, Zieltyp umwandeln | Nach der Beta                                                                 | Einzahlung stornieren und neu erfassen; Ziel neu anlegen.                                                                                                                                                                                        |
+    | 21d | Meilensteine umsortieren, Entferntes wiederherstellen                     | Nach der Beta                                                                 | Neu anlegen.                                                                                                                                                                                                                                     |
+    | 21e | Rückblick einzeln löschen, Rückblick für die laufende Woche               | Nach der Beta                                                                 | Rückblicke verschwinden nur mit dem Konto.                                                                                                                                                                                                       |
+    | 21f | E-Mail-Adresse ändern                                                     | Nach der Beta                                                                 | Neues Konto, alle Angaben neu eingeben. Für Berichtigungswünsche (Art. 16 DSGVO) einen Weg von Hand festlegen.                                                                                                                                   |
 
     Aus derselben Liste nicht mehr offen: Kontolöschung und „Auf allen Geräten abmelden“ sind vorhanden.
 

@@ -88,7 +88,7 @@ Supabase, Vercel und der Mailversender müssen dir Pannen in ihrem Bereich unver
 
 ## Einladung und Feedback
 
-**Vor der ersten Einladung:** Entscheidungen 1–17, 21a und 22 beantwortet, 21a umgesetzt, falls ja, Rechtstexte geprüft und in der App, Zielumgebung geprüft ([DEPLOYMENT.md](DEPLOYMENT.md)), Restore-Probe und Störungsfall durchgespielt, Support-Adresse getestet.
+**Vor der ersten Einladung:** Entscheidungen 1–17, 21a und 22 beantwortet (21a ist gebaut; bei „nein“ vorher ausbauen), Rechtstexte geprüft und in der App, Zielumgebung geprüft ([DEPLOYMENT.md](DEPLOYMENT.md)), Restore-Probe und Störungsfall durchgespielt, Support-Adresse getestet.
 
 **Konten bei abgeschalteter Registrierung** (die Seite „Konto erstellen“ bleibt sichtbar und meldet dann nur, dass die Registrierung nicht möglich ist):
 

@@ -63,4 +63,16 @@ describe("transaction dates and exact month totals", () => {
       availableMinor({ ...totals, income: Number.MAX_SAFE_INTEGER + 1 }),
     ).toThrow();
   });
+  it("matches the PRD example with 1,050 EUR available", () => {
+    expect(
+      availableMinor({
+        income: 300000,
+        variable: 45000,
+        fixed: 120000,
+        savings: 30000,
+        income_count: 1,
+        expense_count: 1,
+      }),
+    ).toBe(105000);
+  });
 });

@@ -78,7 +78,7 @@ Die nächste externe Voraussetzung für J05 sind fünf Testpersonen. Für Hostin
 
 Die Planungserklärung zeigt offene Aufgaben dieser Woche und noch anstehende Termine. Der gespeicherte Wochenrückblick ist zusätzlich umgesetzt und benötigt keine KI-Anfragen. Einzelne Sparprognosen und eine seitenweise Einordnung mehrerer Ziele sind vorhanden. Monat, Woche und Zielseite lassen sich auch direkt im KI-Bereich auf Home erklären; die Abnahme echter Antworten bleibt ausgesetzt.
 
-Schreibende KI-Aktionen, externe Kalender, Bankanbindung und die späteren Produktversionen gehören nicht in diesen Restumfang. Eine Zahlungsintegration folgt erst nach belegtem Produktnutzen. Historische Fixkostenkorrekturen benötigen eine eigene Regelentscheidung; bestehende Fassungen bleiben erhalten, rückwirkendes Umschreiben wird nicht stillschweigend eingeführt.
+Schreibende KI-Aktionen, externe Kalender, Bankanbindung und die späteren Produktversionen gehören nicht in diesen Restumfang. Eine Zahlungsintegration folgt erst nach belegtem Produktnutzen. Historische Fixkostenkorrekturen benötigen eine eigene Regelentscheidung; bestehende Fassungen bleiben erhalten, rückwirkendes Umschreiben wird nicht stillschweigend eingeführt. Irrtümlich angelegte Fixkosten lassen sich seit dem 25.12.2026 entfernen, bis ihr erster Monat vorbei ist; vergangene Monate ändern sich dabei nicht. Die Bestätigung dieser Regel steht aus ([OPEN_DECISIONS.md](../OPEN_DECISIONS.md), 21a).
 
 Grundlage: [PRD](PRD.md), [Roadmap](ROADMAP.md), [Home-KI](../HOME_AI_STATUS.md).
 
