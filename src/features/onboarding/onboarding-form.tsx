@@ -171,12 +171,10 @@ export function OnboardingForm({
                     label={`Bezeichnung ${index + 1}`}
                     maxLength={80}
                     value={item.name}
-                    onChange={(event) =>
-                      setItems(
-                        items.map((row) =>
-                          row.key === item.key
-                            ? { ...row, name: event.target.value }
-                            : row,
+                    onChange={({ target: { value } }) =>
+                      setItems((current) =>
+                        current.map((row) =>
+                          row.key === item.key ? { ...row, name: value } : row,
                         ),
                       )
                     }
@@ -188,11 +186,11 @@ export function OnboardingForm({
                     label={`Monatsbetrag ${index + 1} (€)`}
                     inputMode="decimal"
                     value={item.amount}
-                    onChange={(event) =>
-                      setItems(
-                        items.map((row) =>
+                    onChange={({ target: { value } }) =>
+                      setItems((current) =>
+                        current.map((row) =>
                           row.key === item.key
-                            ? { ...row, amount: event.target.value }
+                            ? { ...row, amount: value }
                             : row,
                         ),
                       )

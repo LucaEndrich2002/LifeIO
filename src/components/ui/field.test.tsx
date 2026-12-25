@@ -44,6 +44,21 @@ describe("Field", () => {
 });
 
 describe("Input", () => {
+  it("nennt und prüft das Format in Browsern ohne Monatswähler", () => {
+    render(<Input aria-label="Monat" type="month" />);
+    const input = screen.getByLabelText("Monat");
+    expect(input).toHaveAttribute("placeholder", "JJJJ-MM");
+    const pattern = new RegExp(`^(?:${input.getAttribute("pattern")})$`, "v");
+    for (const value of ["2000-01", "2026-12", "2100-12"])
+      expect(value).toMatch(pattern);
+    for (const value of ["12.2026", "2026-13", "2026-1", "1999-12", "2101-01"])
+      expect(value).not.toMatch(pattern);
+  });
+  it("lässt andere Felder ohne Monatsformat", () => {
+    render(<Input aria-label="Name" />);
+    expect(screen.getByLabelText("Name")).not.toHaveAttribute("pattern");
+    expect(screen.getByLabelText("Name")).not.toHaveAttribute("placeholder");
+  });
   it("keeps readOnly inputs read-only", () => {
     render(<Input aria-label="Budgetmonat" readOnly defaultValue="2026-09" />);
     expect(screen.getByLabelText("Budgetmonat")).toHaveAttribute("readonly");

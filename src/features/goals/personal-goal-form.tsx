@@ -51,8 +51,8 @@ export function PersonalGoalForm({
                 min={key === "deadline" ? "2000-01-01" : undefined}
                 max={key === "deadline" ? "2100-12-31" : undefined}
                 value={values[key]}
-                onChange={(e) =>
-                  setValues({ ...values, [key]: e.target.value })
+                onChange={({ target: { value } }) =>
+                  setValues((current) => ({ ...current, [key]: value }))
                 }
               />
             )}

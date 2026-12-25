@@ -67,8 +67,8 @@ export function CalendarForm({
                   {...control}
                   name="title"
                   value={values.title}
-                  onChange={(e) =>
-                    setValues({ ...values, title: e.target.value })
+                  onChange={({ target: { value } }) =>
+                    setValues((current) => ({ ...current, title: value }))
                   }
                   maxLength={160}
                 />
@@ -85,8 +85,8 @@ export function CalendarForm({
                   {...control}
                   name="time_zone"
                   value={values.time_zone}
-                  onChange={(e) =>
-                    setValues({ ...values, time_zone: e.target.value })
+                  onChange={({ target: { value } }) =>
+                    setValues((current) => ({ ...current, time_zone: value }))
                   }
                 >
                   {timeZones.map((zone) => (
@@ -113,8 +113,11 @@ export function CalendarForm({
                         max="2100-12-31T23:59"
                         step="60"
                         value={values[name]}
-                        onChange={(e) =>
-                          setValues({ ...values, [name]: e.target.value })
+                        onChange={({ target: { value } }) =>
+                          setValues((current) => ({
+                            ...current,
+                            [name]: value,
+                          }))
                         }
                       />
                     )}
@@ -129,11 +132,11 @@ export function CalendarForm({
                         {...control}
                         name={occurrence}
                         value={values[occurrence]}
-                        onChange={(e) =>
-                          setValues({
-                            ...values,
-                            [occurrence]: e.target.value,
-                          })
+                        onChange={({ target: { value } }) =>
+                          setValues((current) => ({
+                            ...current,
+                            [occurrence]: value,
+                          }))
                         }
                       >
                         <option value="auto">Nur eindeutige Uhrzeit</option>

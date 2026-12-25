@@ -1,32 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Checkbox, Input, Select, Textarea } from "./control";
 
-export const controlClasses =
-  "min-h-12 w-full min-w-0 rounded-md border border-input-border bg-card px-3 text-base text-foreground read-only:bg-muted disabled:opacity-60";
-
-export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(controlClasses, className)} {...props} />;
-}
-
-export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return (
-    <textarea className={cn(controlClasses, "py-3", className)} {...props} />
-  );
-}
-
-export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(controlClasses, className)} {...props} />;
-}
-
-export function Checkbox({ className, ...props }: ComponentProps<"input">) {
-  return (
-    <input
-      type="checkbox"
-      className={cn("size-5 shrink-0 rounded-sm accent-primary", className)}
-      {...props}
-    />
-  );
-}
+export { Checkbox, Input, Select, Textarea };
 
 export function ConfirmCheckbox({
   children,

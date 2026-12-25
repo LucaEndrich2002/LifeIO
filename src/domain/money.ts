@@ -51,7 +51,7 @@ export const monthSchema = z
   .string()
   .regex(
     /^(20\d{2}|2100)-(0[1-9]|1[0-2])$/,
-    "Bitte wähle einen Monat zwischen 2000 und 2100.",
+    "Bitte wähle einen Monat zwischen 2000 und 2100, zum Beispiel 2027-01.",
   );
 
 export function monthInZone(now: Date, timeZone: string): string {

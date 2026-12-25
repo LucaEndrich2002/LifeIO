@@ -115,8 +115,11 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
                         : undefined
                   }
                   value={values[field.name]}
-                  onChange={(event) =>
-                    setValues({ ...values, [field.name]: event.target.value })
+                  onChange={({ target: { value } }) =>
+                    setValues((current) => ({
+                      ...current,
+                      [field.name]: value,
+                    }))
                   }
                 />
               )}

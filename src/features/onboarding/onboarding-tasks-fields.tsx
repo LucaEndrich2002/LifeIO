@@ -26,8 +26,8 @@ export function OnboardingTasksFields({
     ).map((item, key) => ({ ...item, key })),
   );
   function change(key: number, field: keyof TaskInput, value: string) {
-    setItems(
-      items.map((item) =>
+    setItems((current) =>
+      current.map((item) =>
         item.key === key ? { ...item, [field]: value } : item,
       ),
     );

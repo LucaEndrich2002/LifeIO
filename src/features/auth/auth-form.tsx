@@ -112,8 +112,8 @@ export function AuthForm({
               inputMode={field.name === "token" ? "numeric" : undefined}
               pattern={field.name === "token" ? "[0-9]{6}" : undefined}
               value={values[field.name]}
-              onChange={(event) =>
-                setValues({ ...values, [field.name]: event.target.value })
+              onChange={({ target: { value } }) =>
+                setValues((current) => ({ ...current, [field.name]: value }))
               }
             />
           )}
