@@ -1,7 +1,10 @@
 "use server";
 
 import "server-only";
-import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import {
+  isAuthApiError,
+  isAuthSessionMissingError,
+} from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
@@ -229,13 +232,12 @@ export async function signOutAllDevices(): Promise<FormState> {
   // Without a valid session signOut sends nothing and still reports no error.
   const session = await supabase.auth.getUser();
   if (session.error) {
-    const status = session.error.status ?? 0;
-    if (
-      status === 429 ||
-      status >= 500 ||
-      isAuthRetryableFetchError(session.error)
-    )
-      return unavailable;
+    // Only Auth itself can say that the session is gone; a gateway cannot.
+    const ended =
+      isAuthSessionMissingError(session.error) ||
+      (isAuthApiError(session.error) &&
+        [401, 403, 404].includes(session.error.status));
+    if (!ended) return unavailable;
     redirect("/auth/login?notice=devices-not-signed-out");
   }
   const { error } = await supabase.auth.signOut({ scope: "global" });

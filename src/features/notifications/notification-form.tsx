@@ -75,6 +75,13 @@ export function NotificationForm({
         )?.querySelector("button") ??
         document.getElementById("notification-counter");
       target?.focus({ preventScroll: true });
+      // The neighbor may leave in the same update, with the whole list.
+      queueMicrotask(() => {
+        if (!target?.isConnected)
+          document
+            .getElementById("notification-counter")
+            ?.focus({ preventScroll: true });
+      });
     };
   }, []);
   // A refreshed revision settles an earlier error of this item.

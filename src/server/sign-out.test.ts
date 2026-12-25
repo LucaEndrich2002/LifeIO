@@ -85,10 +85,16 @@ describe("signOutAllDevices", () => {
     expect(auth).not.toHaveBeenCalled();
   });
 
-  it.each([429, 500])(
-    "reports an unavailable session check (%i) without ending anything",
-    async (status) => {
-      user.mockImplementation(() => Response.json({}, { status }));
+  it.each([
+    [429, "{}"],
+    [500, "{}"],
+    // A gateway in front of Auth answers with a page instead of JSON.
+    [429, "<html></html>"],
+    [403, "<html></html>"],
+  ])(
+    "reports an unavailable session check (%i, %s) without ending anything",
+    async (status, body) => {
+      user.mockImplementation(() => new Response(body, { status }));
       expect((await signOutAllDevices()).status).toBe("error");
       expect(auth).not.toHaveBeenCalled();
       expect(jar.size).toBe(1);

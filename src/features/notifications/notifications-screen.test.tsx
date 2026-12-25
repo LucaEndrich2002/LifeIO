@@ -208,6 +208,23 @@ describe("NotificationsScreen", () => {
     },
   );
 
+  it("setzt den Fokus auf die Zählerzeile, wenn alle Hinweise zugleich verschwinden", async () => {
+    const request = deferred();
+    change.mockReturnValue(request.promise);
+    const search = { filter: "unread" };
+    const { rerender } = render(
+      await view([notice("Alpha"), notice("Beta")], search),
+    );
+    // The neighbor was read in another tab and leaves in the same update.
+    fireEvent.click(card("Beta").getByRole("button"));
+    const next = await view([], search);
+    await act(async () => {
+      rerender(next);
+      request.resolve(read);
+    });
+    expect(screen.getByText("0 ungelesen · 0 in dieser Ansicht")).toHaveFocus();
+  });
+
   it("lässt den Fokus in Ruhe, wenn er beim Verschwinden schon woanders ist", async () => {
     const request = deferred();
     change.mockReturnValue(request.promise);
