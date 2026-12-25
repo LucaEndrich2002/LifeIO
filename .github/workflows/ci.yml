@@ -13,6 +13,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Separate job: a registry outage or a new advisory must not hide the
+  # results of the main checks.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      # Fails on high or critical advisories in production dependencies.
+      - run: pnpm audit --prod --audit-level high
   check:
     runs-on: ubuntu-latest
     # Restore rehearsals plus 124 serial Auth browser cases exceed 20 minutes.

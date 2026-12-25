@@ -5,10 +5,10 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 
 export default function ErrorPage({
-  reset,
+  retry,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }) {
   return (
     <Card role="alert" className="mx-auto w-full max-w-2xl items-start">
@@ -17,7 +17,7 @@ export default function ErrorPage({
         title="Das hat gerade nicht geklappt."
         description="Bitte versuche, die Ansicht erneut zu laden."
       />
-      <Button type="button" onClick={reset}>
+      <Button type="button" onClick={retry}>
         Erneut versuchen
       </Button>
     </Card>

@@ -1,0 +1,180 @@
+# LifeOS – Entwurf: produktiver Wiederanlauf und Rückfall
+
+Stand: 28.11.2026, Branch `claude/v1-restarbeiten-20261128`. **Entwurf, nicht erprobt.** Es gibt noch keine Produktionsumgebung, kein Cloud-Projekt und kein Backupziel ([DEVELOPMENT.md](DEVELOPMENT.md):156, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):52). Kein Schritt dieses Dokuments wurde gegen Vercel, Supabase Cloud oder echte Daten ausgeführt. Grundlage sind der lokale [Wiederanlaufleitfaden](RECOVERY_RUNBOOK.md), die [logische Restore-Probe](BACKUP_RESTORE_STATUS.md), die [Auth-Wiederherstellung](AUTH_RECOVERY_ACCEPTANCE.md) und die bisherige Praxis in `supabase/migrations`. Keine Produktions- oder Beta-Freigabe.
+
+Kennzeichnung:
+
+- **[Konto]**: braucht ein Hosting-Konto bzw. Zugang zu Vercel oder Supabase Cloud.
+- **[Entscheidung]**: braucht eine Entscheidung des Projektinhabers. Kein technischer Default ersetzt sie.
+- **[Anbieter prüfen]**: Anbieterverhalten nach allgemeiner Dokumentation. In diesem Repository nicht nachgewiesen. Vor Verwendung in der aktuellen Anbieterdokumentation und am eigenen Projekt prüfen.
+
+## Ausgangslage
+
+| Bereich       | Stand 28.11.2026                                                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Weder Projekt noch Deployment eingerichtet. **[Konto]**              |
+| Codebasis     | `main` enthält nur den Initial-Commit. Der Arbeitsstand liegt in gestapelten Branches, PRs #1–#49 sind offen. Ein produktiver Deploy setzt die Integration voraus. **[Entscheidung]** |
+| Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Ihre Datenbanktests und die Restore-Proben bestanden am 28.11.2026 in CI.                              |
+| Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                   |
+| Nicht erprobt | Deploy, App-Rückfall, Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung; Auth-Konfiguration eines Cloud-Projekts.    |
+
+## Wer entscheidet
+
+LifeOS hat derzeit einen Betreiber: den Projektinhaber. Zuständigkeit, Support- und Störungsablauf sind nicht festgelegt ([V1_STATUS.md](product/V1_STATUS.md), Zeile „Betrieb“). **[Entscheidung]**
+
+| Schritt                                             | Entscheidet                                                | Ausführung                                  |
+| --------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------- |
+| Störung feststellen und einordnen (Fall A–E)        | Projektinhaber                                             | Agent darf lesen, einordnen und vorschlagen |
+| App auf früheren Deploy zurücksetzen                | Projektinhaber                                             | Person mit Vercel-Zugang **[Konto]**        |
+| Migration in Produktion anwenden, Vorwärtskorrektur | Projektinhaber, erst nach grünem CI-Lauf desselben Commits | Person mit Supabase-Zugang **[Konto]**      |
+| Datenbank zurückspielen                             | Ausschließlich Projektinhaber, ausdrücklich je Vorfall     | Person mit Supabase-Zugang **[Konto]**      |
+| Nutzer informieren, Datenpanne melden               | Projektinhaber; Meldeweg offen **[Entscheidung]**          | Projektinhaber                              |
+
+Agenten führen ohne ausdrückliche Freigabe keinen schreibenden Produktionsschritt aus: kein Restore, kein Reset, kein `supabase migration repair`, keine Löschung, kein Wechsel von Schlüsseln oder Secrets. Das erweitert die lokalen Regeln in [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):34–38 (kein `migration repair`, keine Rückwärtsmigration, kein Reset echter Daten, keine manuelle Historienänderung) um Löschungen und den Wechsel von Schlüsseln oder Secrets.
+
+## Schema-Kompatibilität (Expand/Contract)
+
+Ein App-Rückfall ist nur sicher, wenn der alte Code mit dem vorhandenen Schema läuft ([RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):38). Beim App-Rückfall bleibt das Schema, wie es ist. Daraus folgen Regeln für jede Migration ab dem ersten produktiven Deploy:
+
+1. **Zwischen zwei Deploys nur additiv (Expand).** Erlaubt sind neue Tabellen, neue Spalten mit Default oder ohne Pflicht, neue Funktionen, Indizes, Policies und Grants. Die zuletzt deployte App-Version muss danach unverändert weiterlaufen.
+2. **Entfernen erst später (Contract).** Spalten, Tabellen, Funktionen, Parameter oder erlaubte CHECK-Werte, die die vorherige App-Version nutzt, frühestens im übernächsten Deploy entfernen. Voraussetzung: Kein Rückfallziel nutzt sie noch. Umbenennen zählt als Hinzufügen plus späteres Entfernen.
+3. **Funktionssignaturen stabil halten.** Die App ruft Datenbankfunktionen per RPC auf, z. B. `read_money_month` in `src/server/money.ts:27`. Neue Parameter oder geänderte Bedeutung als neue Funktion mit eigenem Namen. Die alte Signatur bleibt bis zum Contract unverändert. Keine Überladung mit Default-Parametern, weil Aufrufe mit den alten Argumenten sonst mehrdeutig werden. JSON-Antworten dürfen neue Felder erhalten: Die Leseschemas verwenden `z.object` und verwerfen unbekannte Felder (`src/domain/transactions.ts:86`). Entfernte, umbenannte oder anders typisierte Felder brechen dagegen die Validierung der älteren App (`src/server/money.ts:33`, `src/server/calendar.ts:18`).
+4. **Neue Pflichtregeln nur, wenn alte Schreibpfade sie erfüllen.** Neue Pflichtspalten, CHECK-Constraints oder Pflichtschritte in Funktionen brechen sonst die vorherige App. Beispiel aus der Historie: `20261011090000_onboarding_tasks.sql:7–9` und `:48` verlangen einen Aufgabenschritt vor dem Abschluss der Einrichtung. Eine App ohne diesen Schritt kann offene Einrichtungen gegen das neue Schema nicht mehr abschließen. Lokal war das unkritisch, weil App und Schema gemeinsam wechselten. In Produktion wäre ein Rückfall hinter diese Migration nur mit dieser Einschränkung möglich.
+5. **Rechte gehören zur Migration.** Jede neue Tabelle braucht ausdrückliche Grants, aktivierte RLS und Policies ([SYSTEM.md](architecture/SYSTEM.md):76). Im Cloud-Projekt muss die automatische API-Freigabe neuer Tabellen wie lokal abgeschaltet sein (`supabase/config.toml:11`). **[Konto]**
+6. **Historie nicht umschreiben.** Angewendete Migrationen bleiben unverändert. Fehler werden mit einer zusätzlichen, geprüften Vorwärtskorrektur behoben. Keine Rückwärtsmigration, kein `migration repair`, kein manuelles Setzen der Historie ([RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):34–37).
+7. **Reihenfolge.** Beim Deploy zuerst die Migration, danach die App. Beim Rückfall zuerst die App; das Schema bleibt.
+8. **Transaktionsgrenzen beachten.** Drei Migrationen setzen eigene `begin`/`commit`: `20261011090000_onboarding_tasks.sql:3`, `20261011130000_weekly_reviews.sql:1`, `20261012090000_notifications.sql:1`. Die CLI-Probe prüft explizite Transaktionsgrenzen nicht ([RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):81). Nach einem Fehler deshalb den tatsächlichen Stand lesen und nicht aus der Fehlermeldung schließen.
+
+Einordnung der bisherigen 18 Migrationen: überwiegend additiv. Dazu kommen gelockerte Pflichtfelder (`drop not null`, z. B. `20260921120000_money_transactions.sql:2–5`), ersetzte CHECK-Constraints (`20260921120000_money_transactions.sql:6`, `20260930190000_goal_plan_links.sql:5`) und acht `create or replace function` mit gleicher Signatur, davon dreimal `read_money_month`. Außerdem neue CHECK-Constraints auf bestehenden Tabellen (`20260921120000_money_transactions.sql:10`, `20260921150000_fixed_costs_and_budgets.sql:7`, `20260927120000_personal_goals.sql:7`, `20261011090000_onboarding_tasks.sql:7–9`), eine Datenänderung (`20261011090000_onboarding_tasks.sql:6`) und der Pflichtschritt aus Regel 4. Die Kontolöschung ist rein additiv. Diese Einordnung ist eine Leseprüfung, kein Test eines Rückfalls auf alte Commits. Für den ersten produktiven Deploy spielt die Historie keine Rolle; die Regeln gelten ab dann.
+
+## App-Rückfall
+
+Ziel: den letzten funktionierenden Produktionsstand wieder ausliefern, ohne die Datenbank anzufassen.
+
+Voraussetzungen:
+
+- Rückfallziel ist ein bekanntes, zuvor produktives Deployment mit grünem CI-Lauf seines Commits.
+- Alle seitdem angewendeten Migrationen sind nach den obigen Regeln additiv. Sonst zuerst klären, welche Funktionen eingeschränkt wären (Regel 4), und bewusst entscheiden. **[Entscheidung]**
+
+Ablauf **[Konto]**:
+
+1. Zeitpunkt, aktuelles Deployment, Rückfallziel und letzte angewendete Migration notieren. Keine Finanzinhalte, Cookies, Schlüssel oder Verbindungsadressen mit Passwort übernehmen ([RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):7).
+2. Früheres Produktions-Deployment wieder zur Produktion machen (bei Vercel „Instant Rollback“ bzw. erneutes Promoten). Welche früheren Deployments zurückholbar sind, hängt vom Tarif ab. **[Anbieter prüfen]**
+3. Umgebungsvariablen beachten: `NEXT_PUBLIC_SUPABASE_URL` und `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` werden beim Build eingebunden ([SYSTEM.md](architecture/SYSTEM.md):80). Ein altes Deployment verwendet die Werte seines Builds. Wurden Supabase-Projekt oder Publishable Key seitdem gewechselt, ist ein neuer Build des alten Commits nötig. Ob serverseitige Variablen wie `OPENAI_API_KEY` beim Zurückholen neu gelesen werden, ist offen. **[Anbieter prüfen]**
+4. Alternative ohne Anbieterfunktion: Revert-Commit auf dem Produktionsbranch, vollständige CI abwarten, neu deployen. Langsamer, aber in Git nachvollziehbar. Welcher Weg gilt, hängt von der Branch-Strategie ab. **[Entscheidung]**
+5. Prüfen wie unter „Nach dem Eingriff in Produktion“.
+6. Ursache auf einem Arbeitsbranch beheben. Wiederaufnahme nur über einen normalen PR mit grüner CI.
+
+## Fehlgeschlagene Migration in Produktion
+
+Gilt zusätzlich zu [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):34–38.
+
+1. Weitere Migrationen und Deploys anhalten. Die App bleibt auf dem bisherigen Stand.
+2. Tatsächlichen Stand nur lesend prüfen: `supabase_migrations.schema_migrations` und die betroffenen Objekte. **[Konto]**
+3. Fehler mit fiktiven Daten reproduzieren, lokal bzw. in CI (`pnpm test:migrations`, `pnpm test:migrations:cli`).
+4. Vorwärtskorrektur als neue Migration, vollständiger CI-Lauf, Anwendung erst nach Freigabe. **[Entscheidung]**
+5. Nur bei beschädigten Daten: „Datenbank zurückspielen“.
+
+Wie Migrationen in Produktion überhaupt angewendet werden, ist offen: manuell per Supabase-CLI mit verknüpftem Projekt oder über einen eigenen CI-Job mit Secrets. Der bestehende Workflow hat nur `contents: read`, keine Secrets und keine Deployments (`.github/workflows/ci.yml:8–9`). **[Entscheidung]** **[Konto]**
+
+## Datenbank zurückspielen
+
+Ein Restore ist der letzte Schritt. Er verwirft alle Änderungen nach dem Sicherungszeitpunkt, auch neue Registrierungen, Passwortwechsel und Kontolöschungen. Vor jedem Restore klären und festhalten: Umfang, Ziel (gleiches oder neues Projekt), Sicherungszeitpunkt und damit Verlustfenster, Auth- und Schlüsselzustand ([RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):38). **[Entscheidung]**
+
+| Option                                             | Zeitpunkt                                                         | Wirkung                                                                          | Auth                                                                                                                                                                                                                                                     | Im Repo erprobt                                                                                                                                   | Voraussetzung                                                                                 |
+| -------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Anbieter-Backup (Supabase)                         | Sicherungszeitpunkt, typischerweise täglich **[Anbieter prüfen]** | Ersetzt die Projektdaten; Ausfallzeit während des Restores **[Anbieter prüfen]** | `auth`-Schema enthalten; Schlüssel und Konfiguration bleiben im selben Projekt **[Anbieter prüfen]**                                                                                                                                                     | Nein                                                                                                                                              | Passender Tarif **[Konto]** **[Entscheidung]**                                                |
+| Point-in-Time-Recovery (Supabase-Erweiterung)      | Beliebig im Aufbewahrungsfenster **[Anbieter prüfen]**            | Wie Anbieter-Backup                                                              | Wie Anbieter-Backup                                                                                                                                                                                                                                      | Nein                                                                                                                                              | Zusatzkosten **[Entscheidung]**                                                               |
+| Restore in ein neues Projekt, falls angeboten      | Wie oben                                                          | Bisherige Produktion bleibt bis zum Umschalten unberührt                         | Neuer Signierschlüssel: Zugriffstokens der Quelle scheitern (lokal belegt). Refresh-Tokens kommen mit dem `auth`-Schema zurück, ihr Verhalten ist ungeprüft ([RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):20). Auth-Konfiguration neu setzen | Nein; Schlüsselwechsel nur lokal belegt                                                                                                           | Neuer App-Build mit neuen Variablen **[Konto]**                                               |
+| Eigene logische Sicherung (`pg_dump`/`pg_restore`) | Zeitpunkt des Dumps                                               | Restore in eine leere Datenbank                                                  | Schemas `public`, `auth`, `supabase_migrations`; keine globalen Rollen                                                                                                                                                                                   | Ja, auf früheren Commits mit fiktiven Daten in lokalen bzw. CI-Containern. Mit der 18. Migration erst nach freigegebenem Push (siehe „Prüfungen“) | Externe verschlüsselte Ablage, Zeitplan, privilegierter Zugang **[Konto]** **[Entscheidung]** |
+
+Anbieterdokumentation zu Sicherungen und PITR: [Supabase Backups](https://supabase.com/docs/guides/platform/backups). Für diesen Entwurf nicht abgerufen; Tarifumfang, Aufbewahrung und Restore-Verhalten vor der Entscheidung dort nachlesen.
+
+Die eigene logische Sicherung entspricht den Proben im Repository: `pg_dump --format=custom` der Schemas `public`, `auth` und `supabase_migrations`, eine leere Zieldatenbank aus `template0` mit erhaltenem Standard-Public-Schema, Ausschluss nur des doppelten `CREATE SCHEMA`-Eintrags und `pg_restore --exit-on-error --single-transaction` ([AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):70). Danach werden Zeilen, Definitionen, RLS, Grants, Eigentümer und ACLs verglichen. Grenzen: Globale Rollen und Rollenpasswörter sind nicht enthalten ([BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):48). Der Ablauf ist kein Nachweis für einen Standarddump der Supabase-CLI (ebd.:24). Ob die Zielvorbereitung in einer verwalteten Cloud-Datenbank so möglich ist, ist offen. **[Anbieter prüfen]** Storage-Objekte nutzt V1 nicht (ebd.:51).
+
+Vorschlag zur Entscheidung: Anbieter-Backups als erster Weg; PITR nur, wenn das gewünschte Verlustfenster kürzer als der Sicherungsabstand ist. Eine eigene logische Sicherung als zweite, unabhängige Kopie schützt gegen Kontoverlust oder Anbieterausfall, braucht aber Ablage, Schlüsselverwaltung und Zeitplan. **[Entscheidung]**
+
+Die Daten eines einzelnen Kontos gezielt zurückzuholen, ist weder vorgesehen noch erprobt. Ohne eigene Probe nicht durchführen.
+
+## Auth nach einem Restore
+
+- **Passwörter und Bestätigungsstatus** liegen im `auth`-Schema und kommen mit zurück. Lokal belegt: Anmeldung mit den ursprünglichen Zugangsdaten nach Restore in einen unabhängigen Cluster, auch im Browser ([AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):76, [RECOVERY_BROWSER_STATUS.md](RECOVERY_BROWSER_STATUS.md)).
+- **Sitzungen und Refresh-Tokens** vom Sicherungszeitpunkt kommen ebenfalls zurück. Ob Refresh-Tokens aus einer alten Sicherung danach nutzbar sind, ist nicht geprüft ([RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):20). Ob nach einem Restore alle Sitzungen beendet werden, ist zu entscheiden. Einen erprobten Weg dafür gibt es nicht; auch Schlüsselrotation ist nicht geprüft. **[Entscheidung]**
+- **Signierschlüssel** gehören zur Projektkonfiguration, nicht zum Dump. Im selben Projekt bleiben sie erhalten **[Anbieter prüfen]**. Bereits ausgegebene Zugriffstokens können dann bis zu ihrem Ablauf gültig bleiben, lokal 3600 Sekunden (`supabase/config.toml:40`, [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):22). In einem neuen Projekt gilt ein anderer Schlüssel. Lokal belegt: Zugriffstokens der Quelle scheitern dann an Auth und Data API ([AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):76). Ob alte Refresh-Tokens dort noch funktionieren, ist ungeprüft.
+- **Globale Rollen** sind nicht Teil der logischen Sicherung. In Supabase Cloud verwaltet der Anbieter die Standardrollen. Eigene Rollen behandelt die Supabase-Anleitung getrennt ([AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):38). **[Anbieter prüfen]** Das ausdrücklich so festhalten oder einen eigenen Weg erproben. **[Entscheidung]**
+- **Auth-Konfiguration** liegt nicht in der Datenbank; `supabase/config.toml` gilt nur lokal (`:1`). Bei einem neuen Projekt neu setzen und prüfen: Site-URL und Redirect-URLs (`:38–39`, lokal nur `127.0.0.1`), Refresh-Rotation und Reuse-Intervall (`:41–42`), Passwortlänge 12 (`:45`), E-Mail-Bestätigung (`:50`), sichere Passwortänderung (`:51`), OTP-Länge und -Gültigkeit (`:53–54`), deutsche Mailvorlagen (`:60–66`) und produktiver SMTP-Versand. **[Konto]**
+- **Kontolöschungen nach dem Sicherungszeitpunkt** werden rückgängig gemacht: Das Konto und alle Daten, die `delete_own_account` per Kaskade entfernt hatte (`supabase/migrations/20261128090000_account_deletion.sql`), sind wieder da. LifeOS führt kein Löschprotokoll. Ansatz, nicht erprobt: Vor dem Restore die Konto-IDs der laufenden Datenbank sichern, nur IDs, keine Inhalte. Nach dem Restore die Konten löschen, deren IDs in dieser Liste fehlen. Ohne lesbare laufende Datenbank geht das nicht. Gehört zum Aufbewahrungs- und Löschkonzept, ebenso die Frage, wie lange Sicherungen gelöschte Konten enthalten dürfen ([V1_STATUS.md](product/V1_STATUS.md), Zeile „Datenschutz und Löschung“). **[Entscheidung]**
+
+## Reihenfolge im Störfall
+
+1. **Festhalten:** Zeitpunkt, Deployment, Commit, letzte angewendete Migration, betroffene Funktion. Keine sensiblen Inhalte.
+2. **Einordnen:**
+   - A: App-Fehler ohne Schemaänderung → App-Rückfall.
+   - B: App-Fehler nach additiver Migration → App-Rückfall, Schema bleibt.
+   - C: Migration fehlgeschlagen → „Fehlgeschlagene Migration“; kein Restore als erster Schritt.
+   - D: Daten beschädigt oder verloren → Schreibzugriffe begrenzen, dann Restore-Entscheidung.
+   - E: Ausfall beim Anbieter → Anbieterstatus verfolgen, Nutzer informieren, kein Restore.
+3. **Bei D Schreibzugriffe begrenzen.** LifeOS hat keinen Wartungsmodus. Wie die App vorübergehend gestoppt oder auf eine Wartungsseite umgestellt wird, ist offen. **[Entscheidung]** **[Anbieter prüfen]**
+4. **Bei D vorbereiten:** Konto-IDs sichern (siehe Auth), Restore-Option und Zeitpunkt wählen, Freigabe einholen. **[Entscheidung]**
+5. **Restore ausführen.** **[Konto]**
+6. **Migrationsstand abgleichen:** Die wiederhergestellte Historie muss zur deployten App passen. Ist sie älter, die fehlenden Migrationen nach Freigabe vorwärts anwenden oder die App auf einen passenden Stand zurücksetzen.
+7. **Bei neuem Projekt:** Auth-Konfiguration setzen, Variablen in Vercel ändern, App neu bauen ([SYSTEM.md](architecture/SYSTEM.md):80). **[Konto]**
+8. **Prüfen** wie unten.
+9. **Nachbereiten:** Kontolöschungen wiederholen, betroffene Nutzer über verlorene Änderungen informieren, Vorfall ohne sensible Inhalte dokumentieren, fehlende Probe ergänzen.
+
+## Prüfungen
+
+### Vor jedem produktiven Schritt (CI, fiktive Daten)
+
+Der Commit, der deployt oder zurückgeholt wird, braucht einen grünen vollständigen Lauf von `.github/workflows/ci.yml`. Für Wiederanlauf und Rückfall relevant:
+
+| Befehl                                            | ci.yml | Prüft                                                                     |
+| ------------------------------------------------- | ------ | ------------------------------------------------------------------------- |
+| `pnpm test:integration`                           | :46    | RLS, Rechte, Eigentümergrenzen, Funktionskatalog                          |
+| `pnpm test:restore`                               | :47–50 | Logische Sicherung und Restore aller Anwendungstabellen samt Rechten      |
+| `pnpm test:migrations`                            | :51–52 | Upgrade mit drei fiktiven Altkonten                                       |
+| `pnpm test:migrations:cli`                        | :53–54 | Supabase-CLI-Ablauf mit kontrolliertem Fehler und erneutem Lauf           |
+| `pnpm test:auth:source`, `pnpm test:auth:restore` | :55–63 | Auth-Restore in einen unabhängigen Cluster, Data API, Neustart, Sitzungen |
+| `pnpm test:recovery:browser`                      | :64–67 | Anmeldung, Profil und Abmeldung im Browser am Restore-Ziel                |
+| `pnpm test:recovery:money`                        | :68–69 | Money-, Budget-, Link-, Aufgaben- und Terminabläufe am Restore-Ziel       |
+| `pnpm test:auth`                                  | :70    | Private Browserabläufe der regulären Testumgebung                         |
+
+Die Restore-, Migrations- und Auth-Restore-Proben laufen gegen eigene, kurzlebige Container. `pnpm test:integration` und `pnpm test:auth` laufen gegen den lokalen Supabase-Stack, in CI frisch gestartet (`.github/workflows/ci.yml:44–45`). Alle nehmen nur Loopback-Ziele an und lassen sich nicht auf Produktion richten (z. B. `tests/supabase/fixtures.ts:18–19`, `playwright.auth.config.ts:17`). Sie belegen das Verfahren mit fiktiven Daten, nicht den Zustand einer Produktionsdatenbank. Lokal fehlt derzeit Docker; die Datenbankproben laufen nur in CI. Für diesen Branch bestanden sie am 28.11.2026 in CI ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)).
+
+### Nach dem Eingriff in Produktion (manuell) **[Konto]**
+
+Kein automatisierter Test zielt auf eine Produktions-URL, und es gibt keinen Health-Endpunkt. Mindestprüfung von Hand:
+
+1. Öffentliche Seiten der fünf Bereiche laden; `/auth/login` erscheint.
+2. Antwortheader prüfen: CSP mit Nonce (`src/proxy.ts`), `X-Frame-Options: DENY` und `X-Content-Type-Options: nosniff` (`next.config.ts:12–13`), HTML mit `private, no-store` ([CONTENT_SECURITY_POLICY_STATUS.md](CONTENT_SECURITY_POLICY_STATUS.md):18). `/_next/image` antwortet mit 404 (seit `9e90f8d`).
+3. Mit einem eigenen Prüfkonto ohne echte Finanzdaten anmelden. Profil, `/account/money`, `/account/plan` und Abmeldung prüfen; ein falsches Passwort wird abgewiesen. Ob ein solches Konto in Produktion existieren darf: **[Entscheidung]**
+4. Nur nach Restore: Migrationshistorie (`supabase_migrations.schema_migrations`) mit den Dateien des deployten Commits vergleichen. Rechte und RLS mit der Metadatenabfrage `tests/supabase/security-catalog.sql` lesen (nur Katalog, `begin read only`) und mit dem CI-Ergebnis desselben Commits vergleichen. Der vorhandene Leser ist auf Loopback beschränkt (`tests/supabase/security-catalog.ts:71`); ein Weg für die Cloud fehlt.
+5. Nur nach Restore: Zeilenzahlen je Tabelle auf Plausibilität prüfen, ohne Inhalte auszugeben. Wiederholte Kontolöschungen bestätigen.
+6. Ergebnis mit Zeitpunkt und geprüftem Commit festhalten.
+
+## Offene Entscheidungen und Voraussetzungen
+
+| Punkt                                                                 | Art                            | Quelle                                                                                                                 |
+| --------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Hosting-Konten, Region und Tarif für Vercel und Supabase Cloud        | **[Konto]** **[Entscheidung]** | [V1_STATUS.md](product/V1_STATUS.md), Zeilen „Hosting“ und „Datenschutz und Löschung“                                  |
+| Verlustfenster (RPO) und Wiederanlaufzeit (RTO)                       | **[Entscheidung]**             | [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):52                                                                |
+| Sicherungsintervall, PITR ja oder nein                                | **[Entscheidung]**             | ebd.                                                                                                                   |
+| Aufbewahrungsdauer der Sicherungen, auch für gelöschte Konten         | **[Entscheidung]**             | [V1_STATUS.md](product/V1_STATUS.md), Zeile „Datenschutz und Löschung“                                                 |
+| Eigene externe Sicherung: ob, wo, mit welcher Verschlüsselung         | **[Entscheidung]** **[Konto]** | [AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):40, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):52 |
+| Anwendungsweg für Migrationen in Produktion                           | **[Entscheidung]**             | `.github/workflows/ci.yml:8–9`                                                                                         |
+| Produktionsbranch und Rückfallweg (Anbieter-Rückfall oder Revert)     | **[Entscheidung]**             | –                                                                                                                      |
+| Wartungsmodus bzw. Schreibstopp                                       | **[Entscheidung]**             | –                                                                                                                      |
+| Sitzungen nach Restore beenden; Schlüsselrotation                     | **[Entscheidung]**, ungeprüft  | [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md):20                                                            |
+| Globale Rollen an den Anbieter delegieren                             | **[Entscheidung]**             | [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):48                                                                |
+| Prüfkonto in Produktion                                               | **[Entscheidung]**             | –                                                                                                                      |
+| Zuständigkeit, Erreichbarkeit, Nutzerinformation, Meldeweg Datenpanne | **[Entscheidung]**             | [V1_STATUS.md](product/V1_STATUS.md), Zeile „Betrieb“                                                                  |
+
+## Nächste Erprobung
+
+Nach Einrichtung der Zielumgebung und vor der Beta, mit fiktiven Daten in einem eigenen Staging-Projekt, nie mit Produktionsdaten. Ein zweites Projekt verursacht eigene Kosten. **[Konto]** **[Entscheidung]**
+
+1. Deploy, App-Rückfall auf das vorherige Deployment und erneuter Vorwärts-Deploy.
+2. Anbieter-Restore bzw. PITR des Staging-Projekts mit gemessener Dauer (RTO) und tatsächlichem Verlustfenster (RPO).
+3. Anmeldung, Sitzungen und Kernabläufe nach diesem Restore; Verhalten alter Refresh-Tokens.
+4. Falls beschlossen: eigene logische Sicherung in die externe Ablage und Restore daraus.
+5. Ergebnisse hier nachtragen. Erst danach den Entwurfsstatus entfernen.

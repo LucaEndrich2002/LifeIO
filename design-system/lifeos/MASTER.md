@@ -100,7 +100,7 @@ All primitives live in `src/components/ui`. Variants are plain class maps + `cn(
 
 ## Shell
 
-One `AppShell` with modes `preview | account | auth`. Desktop: 240 px sidebar (`bg-card`), top bar, `main#main-content`. Mobile: top bar + fixed bottom navigation (5 areas, 56 px, safe-area padding). Skip link „Zum Inhalt springen“ is always the first focusable element.
+One `AppShell` with modes `preview | account | auth`. Desktop: 240 px sidebar (`bg-card`), top bar, `main#main-content`. Mobile: top bar + fixed bottom navigation (5 areas, 56 px, `.safe-bottom`, effective only with `viewport-fit=cover`). Skip link „Zum Inhalt springen“ is always the first focusable element.
 
 ## Accessibility Targets
 
@@ -121,7 +121,7 @@ One `AppShell` with modes `preview | account | auth`. Desktop: 240 px sidebar (`
 
 ## Pre-Delivery Checklist
 
-Verified at commit `76c1c45` (27.11.2026); details in `docs/design/DESIGN_SYSTEM.md` („Prüfstand“).
+Verified at commit `76c1c45` (27.11.2026), touch targets at `2b8540a`, width tests and safe-area ruling on 28.11.2026; details and cosmetic leftovers in `docs/design/DESIGN_SYSTEM.md` („Prüfstand“).
 
 - [x] No emojis as icons (Lucide SVG only) — search in `src`: emojis only in domain test data.
 - [x] `cursor-pointer` / native semantics on all clickable elements — primitives render native `<button>`, `next/link` or `<a>`.
@@ -129,7 +129,7 @@ Verified at commit `76c1c45` (27.11.2026); details in `docs/design/DESIGN_SYSTEM
 - [x] Light mode text contrast ≥ 4.5:1 (unit test), dark mode too — Vitest `src/app/globals.test.ts`, 21 pairs × light/dark.
 - [x] Focus states visible for keyboard navigation — global `:focus-visible` in `globals.css`; Playwright `shell.spec.ts` skip link.
 - [x] `prefers-reduced-motion` respected — global rule in `globals.css`; skeletons `motion-reduce:animate-none`.
-- [x] Responsive: 375, 768, 1024, 1440 px without horizontal scroll — Playwright covers 375 px and 1280 px; 768, 1024 and 1440 px checked manually on 27.11.2026 in the dev server on six public routes (scrollWidth ≤ clientWidth, sidebar from 1024 px), not automated.
+- [ ] Responsive: 375, 768, 1024, 1440 px without horizontal scroll — Playwright covers 375 px and 1280 px; since `b28ca00` (28.11.2026) also 768, 1024 and 1440 px. Public part done, private part open: public in `tests/e2e/shell.spec.ts` (five preview routes, runs locally), private in `tests/auth-e2e/layout-widths.spec.ts` (eight account pages, needs Docker, CI pending until an approved push).
 - [x] Touch targets ≥ 44 px — `min-h-11`/`min-h-14` in `app-navigation.tsx`; Prüfung im Dev-Server.
-- [x] Bottom navigation honors the safe area — `.safe-bottom` (`env(safe-area-inset-bottom)`); not checked on a device.
-- [ ] Private `/account/*` pages visually checked — no local database; Auth-E2E passed in CI on 28.11.2026, visual check still open.
+- [ ] Bottom navigation honors the safe area — `.safe-bottom` (`src/app/globals.css:90`) only takes effect with `viewport-fit=cover`, which `src/app/layout.tsx` deliberately does not set: without `cover` the browser keeps content out of the unsafe area; with `cover` the top bar and side paddings would need insets too, untestable without a device. iPhone check still open.
+- [ ] Private `/account/*` pages visually checked — no local database; Auth-E2E passed in CI on 28.11.2026, its screenshots (artifact `playwright-report`, kept until about 5.12.2026) not yet reviewed.

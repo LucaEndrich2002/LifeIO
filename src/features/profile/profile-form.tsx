@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Field, Input, Select } from "@/components/ui/field";
@@ -10,13 +11,21 @@ import { saveProfile } from "@/server/profile-actions";
 export function ProfileForm({
   initial,
   timeZones,
+  clearNotice = false,
 }: {
   initial: { display_name: string; time_zone: string };
   timeZones: string[];
+  clearNotice?: boolean;
 }) {
   const [state, action, pending] = useActionState(saveProfile, {
     status: "idle",
   });
+  const router = useRouter();
+  useEffect(() => {
+    // One status line per page: the saved profile replaces the password notice.
+    if (clearNotice && state.status === "success")
+      router.replace("/account", { scroll: false });
+  }, [clearNotice, router, state]);
   const [name, setName] = useState(initial.display_name);
   const [timeZone, setTimeZone] = useState(initial.time_zone);
   return (

@@ -4,9 +4,11 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
+  deleteAccountSchema,
   emailFormSchema,
   loginSchema,
   newPasswordSchema,
+  signupConfirmationSchema,
   signupSchema,
   verificationSchema,
 } from "@/domain/auth";
@@ -62,11 +64,12 @@ export async function confirmEmail(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const input = verificationSchema.safeParse(Object.fromEntries(form));
+  const input = signupConfirmationSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({
-    ...input.data,
+    email: input.data.email,
+    token: input.data.token,
     type: "signup",
   });
   if (error)
@@ -75,6 +78,16 @@ export async function confirmEmail(
       message:
         "Der Code ist ungültig oder abgelaufen. Prüfe auch die E-Mail-Adresse.",
     };
+  // The code proves the address, not who chose the password: Auth keeps the
+  // password of an earlier unconfirmed sign-up. Setting the one entered now
+  // locks out anyone who pre-registered this address.
+  const update = await supabase.auth.updateUser({
+    password: input.data.password,
+  });
+  // If that fails, keep the fresh session and have the owner set a password
+  // now; signing out would leave the earlier password in place.
+  if (update.error && update.error.code !== "same_password")
+    redirect("/account/password");
   redirect("/account");
 }
 
@@ -151,4 +164,38 @@ export async function signOut(): Promise<FormState> {
       message: "Abmelden ist gerade nicht möglich. Bitte versuche es erneut.",
     };
   redirect("/auth/login");
+}
+
+export async function deleteAccount(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const input = deleteAccountSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalid(input.error);
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.email) redirect("/auth/login");
+  // Re-authenticate: a copied session token alone must not erase the account.
+  const login = await supabase.auth.signInWithPassword({
+    email: data.user.email,
+    password: input.data.password,
+  });
+  const unavailable: FormState = {
+    status: "error",
+    message:
+      "Dein Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut.",
+  };
+  if (login.error?.code === "invalid_credentials")
+    return {
+      status: "error",
+      message: "Das Passwort stimmt nicht. Dein Konto wurde nicht gelöscht.",
+      errors: { password: "Bitte gib dein aktuelles Passwort ein." },
+    };
+  if (login.error || login.data.user?.id !== data.user.id) return unavailable;
+  // The database function also requires this fresh password sign-in.
+  const { error } = await supabase.rpc("delete_own_account");
+  if (error) return unavailable;
+  // The account no longer exists; this only clears the local session cookies.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/auth/login?notice=account-deleted");
 }

@@ -4,9 +4,11 @@ import {
   createFixture,
   fixtureCredentials,
   mailCode,
+  ownedRows,
   removeFixture,
   removeFixtureByEmail,
 } from "../supabase/fixtures";
+import { createPlanFixture } from "../supabase/plan-fixtures";
 
 test("a stale session is refreshed without losing the signed-in account", async ({
   page,
@@ -94,6 +96,9 @@ test("registration, email confirmation, profile persistence and logout", async (
     await page.goto("/auth/confirm");
     await page.getByLabel("E-Mail-Adresse").fill(credentials.email);
     await page
+      .getByLabel("Passwort", { exact: true })
+      .fill(credentials.password);
+    await page
       .getByLabel("Bestätigungscode")
       .fill(await mailCode(credentials.email, "Bestätige dein LifeOS-Konto"));
     await page
@@ -171,6 +176,16 @@ test("password recovery requires a valid one-time code", async ({ page }) => {
     await page.getByLabel("Neues Passwort").fill(newPassword);
     await page.getByRole("button", { name: "Passwort speichern" }).click();
     await expect(page).toHaveURL("/account?notice=password-updated");
+    await expect(page.getByRole("status")).toHaveText(
+      "Dein Passwort wurde geändert.",
+    );
+    // Saving the profile replaces the notice: one status line per page.
+    await page.getByLabel("Anzeigename").fill("Pat Beispiel");
+    await page.getByRole("button", { name: "Profil speichern" }).click();
+    await expect(page).toHaveURL("/account");
+    await expect(page.getByRole("status")).toHaveText(
+      "Dein Profil wurde gespeichert.",
+    );
     await page.getByRole("button", { name: "Abmelden", exact: true }).click();
     await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
     await page.getByLabel("Passwort", { exact: true }).fill(fixture.password);
@@ -242,4 +257,121 @@ test("anonymous and forged-session requests cannot read private data", async ({
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test("users delete their account and all data after confirming their password", async ({
+  page,
+}) => {
+  const fixture = await createPlanFixture();
+  try {
+    await page.goto("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(fixture.password);
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await expect(page).toHaveURL("/account");
+
+    const consent = page.getByRole("checkbox", { name: /endgültig gelöscht/ });
+    const remove = page.getByRole("button", {
+      name: "Konto endgültig löschen",
+    });
+    const deletionForm = page.locator("form").filter({ has: remove });
+    const before = await ownedRows(fixture.id);
+    await page.getByLabel("Aktuelles Passwort").fill(fixture.password);
+    // Exercise server validation even when native browser validation is bypassed.
+    await deletionForm.evaluate((form) => form.setAttribute("novalidate", ""));
+    await remove.click();
+    await expect(consent).toHaveAccessibleDescription(
+      "Fehler: Bitte bestätige, dass du dein Konto löschen willst.",
+    );
+    await expect(
+      deletionForm.getByText(
+        "Bitte bestätige, dass du dein Konto löschen willst.",
+      ),
+    ).toBeVisible();
+    await expect(consent).toHaveAttribute("aria-invalid", "true");
+    expect(await ownedRows(fixture.id)).toEqual(before);
+    await deletionForm.evaluate((form) => form.removeAttribute("novalidate"));
+
+    await page.getByLabel("Aktuelles Passwort").fill(`${fixture.password}-x`);
+    await consent.check();
+    await remove.click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Dein Konto wurde nicht gelöscht.",
+    );
+    await expect(consent).not.toHaveAttribute("aria-invalid");
+    await expect(consent).not.toHaveAttribute("aria-describedby");
+    expect((await ownedRows(fixture.id)).authUser).toBe(true);
+
+    await page.getByLabel("Aktuelles Passwort").fill(fixture.password);
+    await consent.check();
+    await remove.click();
+    await expect(page).toHaveURL("/auth/login?notice=account-deleted");
+    await expect(page.getByRole("status")).toHaveText(
+      "Dein Konto und alle deine Daten wurden gelöscht.",
+    );
+    const left = await ownedRows(fixture.id);
+    expect(left.authUser).toBe(false);
+    for (const [table, count] of Object.entries(left.counts))
+      expect(count, table).toBe(0);
+
+    await page.goto("/account");
+    await expect(page).toHaveURL("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(fixture.password);
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Anmeldung fehlgeschlagen",
+    );
+  } finally {
+    if ((await ownedRows(fixture.id)).authUser) await removeFixture(fixture.id);
+  }
+});
+
+test("a pre-registration of someone else's address does not keep access", async ({
+  page,
+}) => {
+  const victim = fixtureCredentials();
+  const attackerPassword = `${victim.password}-attacker`;
+  const signUp = async (password: string) => {
+    await page.goto("/auth/signup");
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(password);
+    await page
+      .getByRole("button", { name: "Konto erstellen", exact: true })
+      .click();
+    await expect(page).toHaveURL("/auth/confirm");
+  };
+  const signIn = async (password: string) => {
+    await page.goto("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+  };
+  try {
+    await signUp(attackerPassword);
+    // Auth sends at most one confirmation mail per second (max_frequency).
+    await page.waitForTimeout(1100);
+    await signUp(victim.password);
+    await page.getByLabel("E-Mail-Adresse").fill(victim.email);
+    await page.getByLabel("Passwort", { exact: true }).fill(victim.password);
+    await page
+      .getByLabel("Bestätigungscode")
+      // The second sign-up's mail; its code replaced the first one.
+      .fill(await mailCode(victim.email, "Bestätige dein LifeOS-Konto", 2));
+    await page
+      .getByRole("button", { name: "E-Mail bestätigen", exact: true })
+      .click();
+    await expect(page).toHaveURL("/account");
+    await page.getByRole("button", { name: "Abmelden", exact: true }).click();
+    await expect(page).toHaveURL("/auth/login");
+
+    await signIn(attackerPassword);
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Anmeldung fehlgeschlagen",
+    );
+    await signIn(victim.password);
+    await expect(page).toHaveURL("/account");
+  } finally {
+    await removeFixtureByEmail(victim.email);
+  }
 });

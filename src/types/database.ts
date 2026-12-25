@@ -722,6 +722,7 @@ export type Database = {
         Returns: undefined;
       };
       claim_ai_request: { Args: never; Returns: boolean };
+      delete_own_account: { Args: never; Returns: undefined };
       is_supported_time_zone: { Args: { candidate: string }; Returns: boolean };
       mutate_budget: {
         Args: {

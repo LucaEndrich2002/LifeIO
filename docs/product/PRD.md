@@ -1,8 +1,8 @@
 # LifeOS – Product Requirements Document
 
-Stand: 18.09.2026 · Version: 0.1 · Status: ausgearbeiteter Produktentwurf für Phase 0
+Stand: 18.09.2026, Kopf und Abschnitt 9 korrigiert am 28.11.2026 · Version: 0.1 · Status: in Phase 0 ausgearbeitete V1-Anforderungen, inzwischen größtenteils umgesetzt
 
-Quelle: [README](../../README.md), insbesondere Abschnitte 1–6, 9, 18 und 19. Die README bleibt die Grundlage. Dieses Dokument übersetzt ihren V1-Scope in überprüfbare Anforderungen. Ergänzende Annahmen stehen ausdrücklich in Abschnitt 8; sie sind keine bereits bestätigten Produktentscheidungen. Die beschriebenen Funktionen sind noch nicht implementiert.
+Quelle: [README](../../README.md), insbesondere Abschnitte 1–6, 9, 18 und 19. Die README bleibt die Grundlage. Dieses Dokument übersetzt ihren V1-Scope in überprüfbare Anforderungen. Ergänzende Annahmen stehen ausdrücklich in Abschnitt 8; sie sind keine bereits bestätigten Produktentscheidungen. Ein Großteil der beschriebenen V1-Funktionen ist inzwischen implementiert. Umsetzungsstand und offene Abnahmen stehen in [ROADMAP.md](ROADMAP.md) und [V1_STATUS.md](V1_STATUS.md).
 
 ## 1. Problem und Produktziel
 
@@ -285,9 +285,9 @@ Dies sind vorgeschlagene Messdefinitionen, keine erfundenen Zielwerte. Geschäft
 
 ## 9. Übergang zur Entwicklung
 
-Die erste private KI-Antwortoberfläche beschränkt sich auf den ausgewählten Finanzmonat. Sie zeigt Originalwerte vor dem Senden, verlangt explizite Freigabe, prüft aktuelle Daten und Konto-Limits und verwendet eine begrenzte Responses-Anbindung. [AI_MONTH_STATUS.md](../AI_MONTH_STATUS.md) beschreibt den Ablauf. Zugangsdaten und Modellauswahl sind lokal noch offen; echte Antworten sowie weitere Datenbereiche bleiben für R12 abzunehmen.
+Die erste private KI-Antwortoberfläche beschränkt sich auf den ausgewählten Finanzmonat. Sie zeigt Originalwerte vor dem Senden, verlangt explizite Freigabe, prüft aktuelle Daten und Konto-Limits und verwendet eine begrenzte Responses-Anbindung. [AI_MONTH_STATUS.md](../AI_MONTH_STATUS.md) beschreibt den Ablauf. Laut Fortschreibung vom 07.10.2026 ist die lokale Providerkonfiguration hinterlegt; der Verbindungstest scheiterte an fehlendem API-Guthaben. Offen sind das Guthaben und die Entscheidung über den Produktivbetrieb. Die Abnahme echter Antworten ist auf Nutzerwunsch ausgesetzt; weitere Datenbereiche sind in den Folgeinkrementen ergänzt.
 
-Die sechs lesenden Anwendungstools aus R12 sind als serverseitige Grundlage mit expliziter Freigabe, aktueller Identitätsprüfung, RLS und reduzierten Ergebnissen implementiert. Details: [AI_READ_TOOLS_STATUS.md](../AI_READ_TOOLS_STATUS.md). Modellanbindung, Anfrageauswahl und nutzbare KI-Antworten bleiben offen; R12 ist noch nicht insgesamt erfüllt.
+Die sechs lesenden Anwendungstools aus R12 sind als serverseitige Grundlage mit expliziter Freigabe, aktueller Identitätsprüfung, RLS und reduzierten Ergebnissen implementiert. Details: [AI_READ_TOOLS_STATUS.md](../AI_READ_TOOLS_STATUS.md). Die Modellanbindung mit fester Datenauswahl je Ansicht folgte für Monat, Sparprognose, Zielübersicht, Wochenplanung und Home ([HOME_AI_STATUS.md](../HOME_AI_STATUS.md)). Echte Antworten sind nicht abgenommen; R12 ist daher noch nicht insgesamt erfüllt.
 
 Das erste Home-Inkrement ergänzt den privaten Überblick aus R11 mit echten Daten, gemeinsamen Money-Berechnungen, Tagesgrenzen der Profilzeitzone, Zielfortschritt und nachvollziehbaren Hinweisen. Details: [HOME_STATUS.md](../HOME_STATUS.md). Die manuelle Verständlichkeitsprüfung J05 bleibt offen; wiederkehrende Hinweise folgen in einer eigenen Phase.
 
@@ -315,4 +315,4 @@ Das zweite Phase-3-Inkrement konkretisiert den finanziellen Teil von O01/O07: ei
 
 Der aktuelle Implementierungsstand steht in [ROADMAP.md](ROADMAP.md). Weitere Fachfunktionen dieses PRD folgen in begrenzten Tasks mit den hier referenzierten Acceptance Criteria.
 
-Der Stack bleibt gemäß README Next.js, React, TypeScript Strict Mode, pnpm, Tailwind, shadcn/ui, Supabase/PostgreSQL, Zod, Vitest, React Testing Library und Playwright. Recharts und OpenAI folgen erst bei ihrem konkreten Einsatz. Die Architektur bleibt ein modularer Monolith mit separater UI, Anwendungslogik, Domain und Datenzugriff.
+Der Stack bleibt gemäß README Next.js, React, TypeScript Strict Mode, pnpm, Tailwind, shadcn/ui, Supabase/PostgreSQL, Zod, Vitest, React Testing Library und Playwright. Die OpenAI Responses API ist serverseitig angebunden (`src/server/ai/provider.ts`); Recharts folgt erst bei konkretem Einsatz. Die Architektur bleibt ein modularer Monolith mit separater UI, Anwendungslogik, Domain und Datenzugriff.
