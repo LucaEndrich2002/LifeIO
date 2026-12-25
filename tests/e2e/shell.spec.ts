@@ -88,12 +88,15 @@ test("keyboard users can skip the navigation", async ({
   browserName,
 }) => {
   await page.goto("/");
-  await tabTo(
-    page.getByRole("link", { name: "Zum Inhalt springen" }),
-    browserName,
-  );
+  const main = page.getByRole("main");
+  const before = await main.boundingBox();
+  const skip = page.getByRole("link", { name: "Zum Inhalt springen" });
+  await tabTo(skip, browserName);
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  // The link floats above the page instead of pushing the content down.
+  expect(await main.boundingBox()).toEqual(before);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("main")).toBeFocused();
+  await expect(main).toBeFocused();
 });
 
 test("unknown routes return an actual 404 with a working way home", async ({

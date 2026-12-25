@@ -14,7 +14,7 @@ function SkipLink() {
   return (
     <a
       href="#main-content"
-      className="sr-only fixed top-3 left-3 z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only"
+      className="fixed top-3 left-3 z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground not-focus:sr-only"
     >
       Zum Inhalt springen
     </a>

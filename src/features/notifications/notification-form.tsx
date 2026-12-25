@@ -1,5 +1,15 @@
 "use client";
-import { useActionState } from "react";
+import {
+  createContext,
+  useActionState,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import {
   checkNotifications,
   changeNotificationRead,
@@ -12,6 +22,18 @@ import type { FormState } from "@/features/auth/form-state";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 
+type Latest = (FormState & { count: number }) | undefined;
+const LatestResult = createContext<[Latest, Dispatch<SetStateAction<Latest>>]>([
+  undefined,
+  () => {},
+]);
+
+// Holds the newest result of all forms for the one status line of the page.
+export function NotificationResults({ children }: { children: ReactNode }) {
+  const latest = useState<Latest>();
+  return <LatestResult value={latest}>{children}</LatestResult>;
+}
+
 export function NotificationForm({
   query,
   item,
@@ -19,12 +41,49 @@ export function NotificationForm({
   query: NotificationQuery;
   item?: { id: string; revision: number; read: boolean };
 }) {
+  const [latest, setLatest] = useContext(LatestResult);
+  const button = useRef<HTMLButtonElement>(null);
+  const submit: (
+    previous: FormState,
+    form: FormData,
+  ) => Promise<FormState & { revision?: number }> = item
+    ? changeNotificationRead
+    : checkNotifications;
   const [state, action, pending] = useActionState(
-    item ? changeNotificationRead : checkNotifications,
-    { status: "idle" } as FormState,
+    // The server renders the plain action, so the form also submits before
+    // hydration. The browser reports the result from here because a toggled
+    // item can leave the view before its own state arrives.
+    typeof window === "undefined"
+      ? submit
+      : async (previous: FormState, form: FormData) => {
+          const result = await submit(previous, form);
+          setLatest((last) => ({ ...result, count: (last?.count ?? 0) + 1 }));
+          return { ...result, revision: item?.revision };
+        },
+    { status: "idle" },
   );
+  useLayoutEffect(() => {
+    const node = button.current;
+    // Runs while the removed button is still in the document and focused.
+    return () => {
+      if (document.activeElement === node)
+        document.getElementById("notification-counter")?.focus();
+    };
+  }, []);
+  // A refreshed revision settles an earlier error of this item.
+  const failed =
+    state.status === "error" &&
+    (state.revision ?? item?.revision) === item?.revision;
+  // Only a form submitted before hydration has a state without `latest`.
+  const shown = latest ?? state;
   return (
-    <form action={action} className="space-y-3">
+    <form
+      action={action}
+      onSubmit={(event) => {
+        if (pending) event.preventDefault();
+      }}
+      className="space-y-3"
+    >
       <input type="hidden" name="filter" value={query.filter} />
       <input type="hidden" name="page" value={query.page} />
       {item && (
@@ -34,7 +93,14 @@ export function NotificationForm({
           <input type="hidden" name="read" value={item.read ? "no" : "yes"} />
         </>
       )}
-      <Button variant={item ? "secondary" : "primary"} disabled={pending}>
+      {/* `disabled` would drop the focus; Safari does not focus on click. */}
+      <Button
+        ref={button}
+        variant={item ? "secondary" : "primary"}
+        aria-disabled={pending}
+        onClick={(event) => event.currentTarget.focus()}
+        className="aria-disabled:opacity-60"
+      >
         {pending
           ? "Wird gespeichert …"
           : item
@@ -43,7 +109,7 @@ export function NotificationForm({
               : "Als gelesen markieren"
             : "Hinweise prüfen"}
       </Button>
-      {state.status === "error" ? (
+      {failed && (
         <FormAlert
           message={state.message}
           role="alert"
@@ -51,8 +117,20 @@ export function NotificationForm({
           recoveryHref={notificationHref(query)}
           recoveryLabel="Aktuellen Stand neu laden"
         />
-      ) : (
-        <FormAlert message={state.message} role="status" tone="success" />
+      )}
+      {!item && (
+        // Always mounted: screen readers announce changes inside an existing
+        // region. The key makes a repeated text a change, too.
+        <div aria-live="polite">
+          {shown.status === "success" && (
+            <FormAlert
+              key={latest?.count}
+              message={shown.message}
+              role="status"
+              tone="success"
+            />
+          )}
+        </div>
       )}
     </form>
   );

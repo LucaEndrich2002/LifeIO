@@ -61,7 +61,10 @@ test("explicit checks create own source links and preserve chosen read state on 
         name: "Als ungelesen markieren",
         exact: true,
       }),
-    ).toBeVisible();
+    ).toBeFocused();
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(
+      "Hinweis als gelesen markiert.",
+    );
     await page.reload();
     await expect(
       taskCard.getByRole("button", {
@@ -86,13 +89,16 @@ test("explicit checks create own source links and preserve chosen read state on 
       .click();
     await taskCard
       .getByRole("button", { name: "Als ungelesen markieren", exact: true })
-      .click();
+      .press("Enter");
     await expect(
       taskCard.getByRole("button", {
         name: "Als gelesen markieren",
         exact: true,
       }),
-    ).toBeVisible();
+    ).toBeFocused();
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(
+      "Hinweis als ungelesen markiert.",
+    );
     await expect(page.getByRole("main")).toContainText("4 ungelesen");
     expect(
       await page.evaluate(
@@ -216,10 +222,25 @@ test("pagination reaches every stored notification and unread filtering starts o
       .getByRole("button", { name: "Als gelesen markieren", exact: true })
       .click();
     await expect(page.getByRole("article")).toHaveCount(0);
+    await expect(
+      page.getByText("25 ungelesen · 25 in dieser Ansicht", { exact: true }),
+    ).toBeFocused();
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(
+      "Hinweis als gelesen markiert.",
+    );
     await page
       .getByRole("link", { name: "Zur ersten Seite", exact: true })
       .click();
     await expect(page.getByRole("article")).toHaveCount(25);
+    await page
+      .getByRole("article")
+      .first()
+      .getByRole("button", { name: "Als gelesen markieren", exact: true })
+      .press("Enter");
+    await expect(page.getByRole("article")).toHaveCount(24);
+    await expect(
+      page.getByText("24 ungelesen · 24 in dieser Ansicht", { exact: true }),
+    ).toBeFocused();
   } finally {
     await removeFixture(user.id);
   }

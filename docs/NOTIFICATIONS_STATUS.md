@@ -21,6 +21,8 @@ Jeder eigene Ursprungsdatensatz erzeugt höchstens einen Hinweis. Dieser bewahrt
 
 Die Oberfläche kennzeichnet den ursprünglichen Prüfzeitpunkt. Der Anlass ist keine Behauptung über den heutigen Zustand; Links führen zum aktuellen Original. Gelesen/ungelesen wird nur durch den jeweiligen Button gesetzt, nicht durch das Öffnen eines Links. Der Zustand bleibt nach Neuladen und erneuter Auswertung erhalten. Veraltete gegensätzliche Änderungen aus einem anderen Tab werden zurückgewiesen; gleichlautende Wiederholungen sind wirkungslos.
 
+Beim Umschalten bleibt der Fokus auf dem Button desselben Hinweises oder geht auf die Zählerzeile, wenn der Hinweis die Ansicht verlässt. Die einzige Statuszeile der Seite zeigt das letzte Ergebnis von Prüfung oder Umschalten; Fehler stehen weiterhin am betroffenen Hinweis.
+
 „Alle Hinweise“ und „Nur ungelesene“ haben vollständige Zählungen sowie stabile Seiten zu je 25 Einträgen, neueste zuerst. Ein Filterwechsel startet auf Seite 1; eine durch Statusänderung leere Folgeseite bietet die Rückkehr zur ersten Seite. Ausstehendes Speichern, Konflikte, Verbindungsfehler und leere Listen haben sichtbare Zustände. Bestehende Lade- und Fehlerseiten gelten weiter. Auf Desktop und Smartphone sind die Links und Aktionen per Tastatur erreichbar.
 
 ## Daten und Sicherheit

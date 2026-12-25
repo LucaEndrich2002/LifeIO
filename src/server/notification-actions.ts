@@ -55,7 +55,12 @@ export async function changeNotificationRead(
             : "Der Hinweis ist nicht mehr verfügbar oder konnte nicht geändert werden. Bitte lade den aktuellen Stand neu.",
       };
     revalidatePath("/account/notifications");
-    return { status: "success" };
+    return {
+      status: "success",
+      message: input.data.read
+        ? "Hinweis als gelesen markiert."
+        : "Hinweis als ungelesen markiert.",
+    };
   } catch {
     return {
       status: "error",
