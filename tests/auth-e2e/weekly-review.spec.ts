@@ -94,6 +94,10 @@ test("review is explicitly created, persists on reopen and refreshes the same we
       .getByRole("link", { name: "Wochentest Aufgabe", exact: true })
       .click();
     await expect(page).toHaveURL(`/account/plan/${task}`);
+    // Leaving while the page still loads makes Next reload it in WebKit.
+    await expect(
+      page.getByRole("heading", { name: "Aufgabe bearbeiten" }),
+    ).toBeVisible();
     await page.goto(`/account/review?week=${reviewWeek}`);
     await page
       .getByRole("main")

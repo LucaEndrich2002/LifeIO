@@ -81,6 +81,7 @@ test("budgets link both goal kinds, navigate both ways and unlink only after con
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true);
+    expect(violations).toEqual([]);
     await section.screenshot({
       path: testInfo.outputPath("goal-budget-links-light.png"),
     });
@@ -88,6 +89,8 @@ test("budgets link both goal kinds, navigate both ways and unlink only after con
     await section.screenshot({
       path: testInfo.outputPath("goal-budget-links-dark.png"),
     });
+    // In WebKit the policy also blocks Playwright's own style for each capture.
+    violations.length = 0;
     await section.getByRole("link", { name: /Alltagsbudget.*öffnen/ }).click();
     await expect(page).toHaveURL(/\/account\/money\?month=2026-09#budget$/);
     await expect(

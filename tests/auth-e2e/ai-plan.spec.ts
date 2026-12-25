@@ -72,6 +72,10 @@ test("weekly explanation shows own actual data, consent and sources without a pr
       .getByRole("link", { name: "Kalender dieser Woche prüfen", exact: true })
       .click();
     await expect(page).toHaveURL(/\/account\/plan\/calendar\?view=week/);
+    // Leaving while the page still loads makes Next reload it in WebKit.
+    await expect(
+      page.getByRole("heading", { name: "Dein Kalender" }),
+    ).toBeVisible();
     await page.goto("/account/ai/plan");
     await page
       .getByRole("link", {

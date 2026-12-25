@@ -89,6 +89,10 @@ for (const kind of ["task", "event"] as const) {
         .click();
       await page.getByRole("link", { name: "Reserve öffnen" }).click();
       await expect(page).toHaveURL(`/account/goals/${financial}`);
+      // Leaving while the page still loads makes Next reload it in WebKit.
+      await expect(
+        page.getByRole("main").getByTestId("goal-balance"),
+      ).toBeVisible();
       await page.goto(
         `/account/goals/${personal}/plan/${kind}/new?target=${target}`,
       );

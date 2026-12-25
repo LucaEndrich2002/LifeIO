@@ -64,6 +64,10 @@ test("goal overview shows owned facts with local names, fixed sources and disabl
       .getByRole("link", { name: "Ziel A prüfen", exact: true })
       .click();
     await expect(page).toHaveURL(`/account/goals/${savings}`);
+    // Leaving while the page still loads makes Next reload it in WebKit.
+    await expect(
+      page.getByRole("main").getByTestId("goal-balance"),
+    ).toBeVisible();
     await page.goto("/account/goals");
     await page
       .getByRole("link", { name: "Ziele gemeinsam mit Life AI betrachten" })
