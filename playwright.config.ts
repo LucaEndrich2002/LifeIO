@@ -18,6 +18,17 @@ export default defineConfig({
       name: "mobile-chromium",
       use: { ...devices["Pixel 7"], viewport: { width: 375, height: 812 } },
     },
+    // The axe results do not depend on the engine.
+    {
+      name: "desktop-firefox",
+      testIgnore: /accessibility/,
+      use: { ...devices["Desktop Firefox"] },
+    },
+    {
+      name: "iphone-webkit",
+      testIgnore: /accessibility/,
+      use: { ...devices["iPhone 13 Mini"] },
+    },
   ],
   webServer: {
     command: "pnpm start --port 3100",

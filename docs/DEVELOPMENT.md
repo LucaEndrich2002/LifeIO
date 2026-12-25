@@ -56,12 +56,12 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
-pnpm exec playwright install --only-shell chromium
+pnpm exec playwright install --only-shell chromium firefox webkit
 pnpm test:e2e
 # Zusätzlich mit laufender lokaler Supabase:
 pnpm test:integration
 pnpm test:restore
-pnpm test:auth
+pnpm test:auth                          # ein Gerät: --project=iphone-auth
 ```
 
 `typecheck` erzeugt zuerst Next.js-Routentypen und funktioniert deshalb auch vor dem ersten Build. `test:e2e` startet selbst den bereits gebauten Produktionsserver auf Port 3100 und beendet ihn danach. Zuerst `pnpm build` ausführen. Ein bereits belegter Port wird absichtlich nicht wiederverwendet, damit nicht versehentlich eine andere Anwendung getestet wird.
