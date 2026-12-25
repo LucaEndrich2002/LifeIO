@@ -10,6 +10,8 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["html", { open: "never", outputFolder: "playwright-auth-report" }],
+    // Failures become annotations, readable without signing in to GitHub.
+    ...(process.env.CI ? [["github"] as const] : []),
   ],
   outputDir: "test-results-auth",
   // Auth traces can record passwords, codes and cookies. Keep them out of artifacts.
