@@ -33,7 +33,7 @@ Der Branch `claude/v1-abschluss-20261225` ergänzt am 25.12.2026 ([Plan](../supe
 - Browsertests auch in Firefox und auf dem iPhone (WebKit), axe-Prüfung nach WCAG 2.1 A/AA für öffentliche, Auth- und Kontoseiten, je hell und dunkel.
 - Hosting-Vorbereitung: [DEPLOYMENT.md](../DEPLOYMENT.md) und `pnpm check:deployment`. Entwürfe für [Beta-Betrieb](../BETA_OPERATIONS_DRAFT.md) und [Datenschutzhinweis](../PRIVACY_NOTICE_DRAFT.md); alle Entscheidungen vor der Beta in [OPEN_DECISIONS.md](../OPEN_DECISIONS.md).
 
-CI-Nachweis: Lauf [51848843506](https://github.com/LucaEndrich2002/LifeIO/actions/runs/51848843506) auf `59d4269` bestand den Job `check` vollständig (Unit, öffentliche Browserfälle, Integration, Restore- und Migrationsproben) sowie Desktop (75) und Mobil (74). Drei iPhone-Fälle scheiterten dort an den Tests, nicht an der App. Mit den Testkorrekturen in `716de1a` bestanden alle drei Geräte, iPhone 69 ([51850990780](https://github.com/LucaEndrich2002/LifeIO/actions/runs/51850990780)); der Job `check` brach in diesem Lauf schon beim Start der Testdatenbank ab, Ursache ungeklärt.
+CI-Nachweis: Lauf [51854259343](https://github.com/LucaEndrich2002/LifeIO/actions/runs/51854259343) auf `a7a7637` ist vollständig grün: Job `check` mit allen 30 Schritten (Unit, öffentliche Browserfälle, Integration, Restore- und Migrationsproben), Auth-Browserfälle auf Desktop (76), Mobil (75) und iPhone (70) sowie `audit`.
 
 Implementierter Funktionsumfang ersetzt keine ausstehende Gesamtabnahme oder Veröffentlichung. Die Zuordnung von R01–R14 zu automatisierten Tests steht in [V1_ACCEPTANCE.md](../V1_ACCEPTANCE.md); sie ist keine erteilte Abnahme. Seit dem 25.12.2026 ist der gesamte Stand (PRs #1–#50) in `main` integriert.
 
