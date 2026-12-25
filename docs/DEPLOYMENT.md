@@ -6,14 +6,14 @@ Kennzeichnung:
 
 - **[Konto]**: braucht dein Konto beim Anbieter. Das kann kein Agent für dich tun.
 - **[Kosten]**: kann Geld kosten. Preise vor der Buchung beim Anbieter lesen.
-- **[Entscheidung]**: zuerst in [OPEN_DECISIONS.md](OPEN_DECISIONS.md) beantworten. Die Nummer steht dabei.
+- **[Entscheidung]**: getroffen in [OPEN_DECISIONS.md](OPEN_DECISIONS.md), änderbar durch den Projektinhaber. Die Nummer steht dabei.
 - **[beim Anbieter prüfen]**: Verhalten hier nicht nachgewiesen. Vorher in der aktuellen Anbieterdokumentation oder am eigenen Projekt prüfen.
 
 Namen von Menüs und Schaltern stammen aus der Anbieterdokumentation vom 25.12.2026 und können sich ändern. Entscheidend ist der Wert, nicht die Beschriftung.
 
 ## Vorher
 
-1. Entscheidungen 1 bis 9 in [OPEN_DECISIONS.md](OPEN_DECISIONS.md) beantworten. **[Entscheidung]**
+1. Entscheidungen 1 bis 9 in [OPEN_DECISIONS.md](OPEN_DECISIONS.md) lesen und bei Bedarf ändern, vor allem Region (2) und Kostenrahmen (4). **[Entscheidung]**
 2. `main` enthält den gewünschten Stand, und die CI dieses Commits ist grün.
 3. Passwortmanager bereithalten. Datenbankpasswort, SMTP-Zugang und OpenAI-Schlüssel gehören nur dorthin und in die Felder der Anbieter: nie in Git, Chats, Screenshots oder Variablen mit `NEXT_PUBLIC_`.
 4. Diesen Checkout wie in [DEVELOPMENT.md](DEVELOPMENT.md) einrichten (`pnpm install --frozen-lockfile`). Alle Befehle unten im Projektordner ausführen.

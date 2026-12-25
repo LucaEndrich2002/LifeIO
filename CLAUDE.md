@@ -8,7 +8,7 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 - V1-Abschluss (Plan: `docs/superpowers/plans/2026-12-25-v1-abschluss.md`): „Auf allen Geräten abmelden“, Fixkosten im ersten Monat entfernen, Fokus und Ansage beim Lesestatus, Eingaben vor der Hydration bleiben erhalten, Tests auf Firefox und iPhone/WebKit, axe-Prüfung, `pnpm check:deployment` und [DEPLOYMENT.md](docs/DEPLOYMENT.md). CI: `check`, Desktop und Mobil grün auf `59d4269` ([51848843506](https://github.com/LucaEndrich2002/LifeIO/actions/runs/51848843506)), alle drei Geräte auf `716de1a` ([51850990780](https://github.com/LucaEndrich2002/LifeIO/actions/runs/51850990780)).
 - CI-Aufbau: Job `check` (alles außer Auth-Browsertests), `auth-browser` je Gerät (`desktop-auth`, `mobile-auth`, `iphone-auth`), `audit`. Playwright-Fehler stehen als Annotation am Lauf und sind ohne GitHub-Anmeldung lesbar.
 - Sicherheit: [SECURITY_REVIEW_STATUS.md](docs/SECURITY_REVIEW_STATUS.md). B1, B3, B4 und B5 behoben, B2 offen (Hosting), B6 angenommen. Die ignorierte `.env.local` enthält einen echten OpenAI-Schlüssel: nie ausgeben ([LOGS_SECRETS_LIMITS_STATUS.md](docs/LOGS_SECRETS_LIMITS_STATUS.md)).
-- Abnahme-Zuordnung: [V1_ACCEPTANCE.md](docs/V1_ACCEPTANCE.md). Datenflüsse: [DATA_FLOWS.md](docs/DATA_FLOWS.md). Entwürfe, nicht beschlossen: [Beta-Betrieb](docs/BETA_OPERATIONS_DRAFT.md), [Datenschutzhinweis](docs/PRIVACY_NOTICE_DRAFT.md), [Aufbewahrung](docs/RETENTION_DELETION_DRAFT.md), [Wiederanlauf](docs/PRODUCTION_RECOVERY_DRAFT.md).
+- Abnahme-Zuordnung: [V1_ACCEPTANCE.md](docs/V1_ACCEPTANCE.md). Datenflüsse: [DATA_FLOWS.md](docs/DATA_FLOWS.md). Entwürfe, nicht erprobt: [Beta-Betrieb](docs/BETA_OPERATIONS_DRAFT.md), [Datenschutzhinweis](docs/PRIVACY_NOTICE_DRAFT.md), [Aufbewahrung](docs/RETENTION_DELETION_DRAFT.md), [Wiederanlauf](docs/PRODUCTION_RECOVERY_DRAFT.md).
 
 ## Entscheidungen
 
@@ -26,7 +26,8 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 
 ## Offene Punkte
 
-- Braucht den Nutzer: [OPEN_DECISIONS.md](docs/OPEN_DECISIONS.md) (23 Fragen mit Empfehlung), Konten bei Supabase, Vercel und Mailanbieter, Rechtsprüfung, fünf Testpersonen für J05 ([Anleitung](docs/HOME_COMPREHENSION_TEST.md)), Blick auf ein echtes iPhone (Safe-Area), Sicherungsziel und Reparatur für den lokalen Docker.
+- Entschieden am 25.12.2026 im Auftrag des Nutzers: alle 23 Punkte in [OPEN_DECISIONS.md](docs/OPEN_DECISIONS.md), u. a. nur Eingeladene, Frankfurt, KI in der Beta aus, keine Löschfristen, `main` ist der Produktionsstand.
+- Braucht den Nutzer: Konten bei Supabase, Vercel und Mailanbieter, Rechtsprüfung, fünf Testpersonen für J05 ([Anleitung](docs/HOME_COMPREHENSION_TEST.md)), Blick auf ein echtes iPhone (Safe-Area), Sicherungsziel und Reparatur für den lokalen Docker.
 - Danach möglich: Hosting nach [DEPLOYMENT.md](docs/DEPLOYMENT.md), `pnpm check:deployment`, Handabnahme, Beta. Restumfang: [V1_STATUS.md](docs/product/V1_STATUS.md).
 - Ausgesetzt auf Nutzerwunsch: Abnahme echter KI-Antworten.
 

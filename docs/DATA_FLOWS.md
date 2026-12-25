@@ -20,7 +20,7 @@ Browser ──► Next.js-Server (Proxy, Server Components, Server Actions)
 | Umgebung       | Stand                                                                                                                                                                                                                                                                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Lokal          | Supabase CLI in Docker nach `supabase/config.toml`: PostgreSQL 17, Auth, Data API (nur Schema `public`, `auto_expose_new_tables = false`), Studio und ein lokaler Mail-Eingang ohne externen Versand (`[local_smtp]`, Zeile 31–34). Realtime, Storage, Edge Functions und Supabase-Analytics sind deaktiviert (Zeile 68–81). Seed-Daten sind aus. |
-| Supabase Cloud | **Offen.** Kein Projekt, keine Region (O07, [PRD.md](product/PRD.md):283; [V1_STATUS.md](product/V1_STATUS.md):79, 81). `supabase/config.toml` gilt laut Zeile 1 nur lokal; Auth- und API-Einstellungen müssen im Cloud-Projekt separat gesetzt und geprüft werden.                                                                               |
+| Supabase Cloud | **Offen.** Kein Projekt; als Region ist Frankfurt festgelegt ([OPEN_DECISIONS.md](OPEN_DECISIONS.md), 2; O07, [PRD.md](product/PRD.md):283; [V1_STATUS.md](product/V1_STATUS.md):79, 81). `supabase/config.toml` gilt laut Zeile 1 nur lokal; Auth- und API-Einstellungen müssen im Cloud-Projekt separat gesetzt und geprüft werden.             |
 | App-Hosting    | **Offen.** Geplant ist Vercel ([SYSTEM.md](architecture/SYSTEM.md):121). Kein Konto, keine Region, kein Deployment.                                                                                                                                                                                                                               |
 
 ## Gespeicherte Daten
@@ -144,7 +144,7 @@ Seit Commit `c1196b4` vom 28.11.2026:
 
 ### Aufbewahrung
 
-Es gibt keine automatischen Fristen und keine Bereinigungsjobs. Zeilen mit `removed_at` oder `cancelled_at`, frühere Fixkosten-Fassungen, Rückblicke mit ihren Kopien sowie Hinweise zu Zielen und Rückblicken bleiben bis zur Kontolöschung. Hinweise zu Aufgaben und Budgets verschwinden beim Entfernen bzw. Löschen der Quelle. Das Aufbewahrungs- und Löschkonzept ist **offen** ([V1_STATUS.md](product/V1_STATUS.md):79); ein [Entwurf zu Aufbewahrung und Löschung](RETENTION_DELETION_DRAFT.md) wartet auf Entscheidung.
+Es gibt keine automatischen Fristen und keine Bereinigungsjobs. Zeilen mit `removed_at` oder `cancelled_at`, frühere Fixkosten-Fassungen, Rückblicke mit ihren Kopien sowie Hinweise zu Zielen und Rückblicken bleiben bis zur Kontolöschung. Hinweise zu Aufgaben und Budgets verschwinden beim Entfernen bzw. Löschen der Quelle. Das Aufbewahrungs- und Löschkonzept ist **offen** ([V1_STATUS.md](product/V1_STATUS.md):79); ein [Entwurf zu Aufbewahrung und Löschung](RETENTION_DELETION_DRAFT.md) ist für die Beta entschieden: keine automatischen Fristen ([OPEN_DECISIONS.md](OPEN_DECISIONS.md), 12).
 
 ## Was die App Nutzern heute technisch bietet
 

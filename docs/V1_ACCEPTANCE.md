@@ -32,7 +32,7 @@ Dieses Dokument ordnet die Anforderungen R01–R14, die Journeys J01–J05, die 
 | R02   | abgedeckt       | –                                                                                                                                   |
 | R03   | abgedeckt       | 3.050,00 EUR nur indirekt über den verfügbaren Betrag geprüft                                                                       |
 | R04   | abgedeckt       | –                                                                                                                                   |
-| R05   | abgedeckt       | Regel für historische Korrekturen (O02) ist eine offene Produktentscheidung                                                         |
+| R05   | abgedeckt       | O02 entschieden am 25.12.2026: keine rückwirkenden Betragskorrekturen                                                               |
 | R06   | abgedeckt       | –                                                                                                                                   |
 | R07   | abgedeckt       | –                                                                                                                                   |
 | R08   | abgedeckt       | –                                                                                                                                   |
@@ -135,7 +135,7 @@ PRD.md:46–52.
 - I `tests/integration/plans.test.ts:67` „versions onboarding fixed costs across year boundaries and includes the final month exactly once“, `:101`; I `tests/integration/money.test.ts:154` (keine wiederkehrenden Duplikate), `:238` (Fixkosten nicht als Ausgabe bearbeitbar).
 - E `tests/auth-e2e/plans.spec.ts:22`, `:204` „conflicting fixed-cost forms retain input and foreign plans remain private“.
 - Entfernen irrtümlicher Einträge, seit 25.12.2026, in CI bestanden (51848843506): I `tests/integration/plans.test.ts:122` „removes a mistaken entry for good while its first month lasts“, `:176` „brings the previous version back when a mistaken change is removed“, `:215` „keeps entries whose first month is over, foreign entries and single expenses“; E `tests/auth-e2e/plans.spec.ts:99` „a mistaken fixed cost can be removed while its first month lasts“; U `src/features/money/plan-form.test.tsx:20`, `:36`.
-- Hinweis: Geprüft ist die Arbeitsannahme aus [FIXED_COSTS_BUDGET_STATUS.md](FIXED_COSTS_BUDGET_STATUS.md). Das Entfernen wartet noch auf das Ja des Projektinhabers ([OPEN_DECISIONS.md](OPEN_DECISIONS.md), 21a). Die Regel für historische Korrekturen (O02) ist nicht entschieden und deshalb nicht prüfbar.
+- Hinweis: Geprüft ist die Arbeitsannahme aus [FIXED_COSTS_BUDGET_STATUS.md](FIXED_COSTS_BUDGET_STATUS.md). O02 ist am 25.12.2026 entschieden: Beträge lassen sich nicht rückwirkend überschreiben, Fehleinträge nur bis zum Ende ihres ersten Monats entfernen ([OPEN_DECISIONS.md](OPEN_DECISIONS.md), 18 und 21a).
 
 ### R06 – Monatsbudget und finanzielle Übersicht: abgedeckt
 

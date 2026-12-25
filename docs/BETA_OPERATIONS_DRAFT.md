@@ -1,6 +1,6 @@
 # LifeOS – Betrieb der Beta (Entwurf)
 
-Stand: 25.12.2026. **Entwurf, nicht beschlossen und nicht erprobt.** Es gibt noch keine Zielumgebung. Der Entwurf gilt für 10–30 eingeladene Personen und einen Betreiber. Offene Fragen stehen in [OPEN_DECISIONS.md](OPEN_DECISIONS.md) („Entscheidung N“). Keine Rechtsberatung.
+Stand: 25.12.2026. **Entwurf, nicht erprobt.** Es gibt noch keine Zielumgebung. Der Entwurf gilt für 10–30 eingeladene Personen und einen Betreiber. Die Entscheidungen dahinter stehen in [OPEN_DECISIONS.md](OPEN_DECISIONS.md) („Entscheidung N“). Keine Rechtsberatung.
 
 - **[Anbieter]**: Angabe von der Anbieterseite, abgerufen am 25.12.2026, am eigenen Projekt nicht geprüft.
 - **[beim Anbieter prüfen]**: nicht belegt, vor dem Start klären.
@@ -88,7 +88,7 @@ Supabase, Vercel und der Mailversender müssen dir Pannen in ihrem Bereich unver
 
 ## Einladung und Feedback
 
-**Vor der ersten Einladung:** Entscheidungen 1–17, 21a und 22 beantwortet (21a ist gebaut; bei „nein“ vorher ausbauen), Rechtstexte geprüft und in der App, Zielumgebung geprüft ([DEPLOYMENT.md](DEPLOYMENT.md)), Restore-Probe und Störungsfall durchgespielt, Support-Adresse getestet.
+**Vor der ersten Einladung:** [Entscheidungen](OPEN_DECISIONS.md) 1–17 umgesetzt, Rechtstexte geprüft und in der App, Zielumgebung geprüft ([DEPLOYMENT.md](DEPLOYMENT.md)), Restore-Probe und Störungsfall durchgespielt, Support-Adresse getestet.
 
 **Konten bei abgeschalteter Registrierung** (die Seite „Konto erstellen“ bleibt sichtbar und meldet dann nur, dass die Registrierung nicht möglich ist):
 

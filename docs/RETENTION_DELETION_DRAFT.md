@@ -1,6 +1,6 @@
 # LifeOS – Aufbewahrung und Löschung (Entwurf)
 
-Stand: 28.11.2026. **Entwurf zur Entscheidung, nicht beschlossen.** Teil 1 beschreibt den heutigen Stand aus Migrationen und Code. Teil 2 macht Vorschläge mit Optionen. Teil 3 listet die offenen Entscheidungen. Alle Fristen in Teil 2 sind Vorschläge. Sie gelten erst, wenn der Nutzer sie beschließt. Dieses Dokument ist keine Rechtsberatung. Ob eine rechtliche Prüfung nötig ist, entscheidet der Nutzer.
+Stand: 28.11.2026. **Für die Beta entschieden am 25.12.2026** ([OPEN_DECISIONS.md](OPEN_DECISIONS.md)); die Fristen aus Teil 2 gelten erst vor einem breiteren Start. Teil 1 beschreibt den heutigen Stand aus Migrationen und Code. Teil 2 macht Vorschläge mit Optionen. Teil 3 hält die Entscheidungen fest. Dieses Dokument ist keine Rechtsberatung. Eine rechtliche Prüfung ist vor der ersten Einladung vorgesehen (Entscheidung 7).
 
 Grundlage ist der Branch `claude/v1-restarbeiten-20261128` (seit dem 28.11.2026 auf GitHub). Bezug: [V1_STATUS.md](product/V1_STATUS.md) Zeile 79 (Zeile „Datenschutz und Löschung“), [PRD.md](product/PRD.md) Zeile 242, [NOTIFICATIONS_STATUS.md](NOTIFICATIONS_STATUS.md) Zeile 34, [CALENDAR_STATUS.md](CALENDAR_STATUS.md) Zeile 18, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md) Zeile 52.
 
@@ -177,24 +177,19 @@ Empfehlung: `pg_cron`, falls verfügbar. Jede Bereinigungsfunktion bekommt einen
 - Home-Studie J05: Protokolle 30 Tage nach der Auswertung löschen, sofern die Beteiligten nichts anderes vereinbaren.
 - Datenschutzhinweise: aus diesem Konzept, Region und Empfängern ableiten (`docs/product/V1_STATUS.md:79`).
 
-## Teil 3: Entscheidungen offen
+## Teil 3: Entscheidungen für die Beta (25.12.2026)
 
-- [ ] Gilt dieser Entwurf als Grundlage? Soll eine rechtliche Prüfung stattfinden, und durch wen?
-- [ ] V1 Löschmarkierungen: A, B oder C. Bei B: N = \_\_ Tage (Vorschlag 30).
-- [ ] V1 Geldbuchungen: Löschmarkierung gegen verspätete Wiederholungen einführen und dieselbe Frist anwenden?
-- [ ] V2 Hinweise: Fristen für gelesene und ungelesene Hinweise. Löschen durch Nutzer ja oder nein.
-- [ ] V3 Wochenrückblicke: Frist in Monaten (Vorschlag 24). Einzeln löschen ja oder nein.
-- [ ] V4 Ziele löschen oder archivieren: in V1 oder später.
-- [ ] V5 Inaktive Konten: keine Frist oder \_\_ Monate mit Warnung.
-- [ ] V5 Beta-Ende: löschen, übernehmen oder Nutzer wählen lassen.
-- [ ] V6 Kontolöschung: sofort (heute) oder Karenzzeit von \_\_ Tagen.
-- [ ] V6 Kontaktweg und Frist für Löschanfragen außerhalb der App (Vorschlag 30 Tage).
-- [ ] V7 Sicherung: Option A, B oder C. Aufbewahrung \_\_ Tage, RPO \_\_, RTO \_\_. Externe verschlüsselte Kopie ja oder nein.
-- [ ] V7 Löschungen nach einem Restore nachholen: Liste gelöschter Konto-IDs oder ID-Abgleich vor dem Restore.
-- [ ] V8 Log-Aufbewahrung je Anbieter. Log-Drain ja oder nein.
-- [ ] V9 Auskunft und Export: manuell oder Funktion in der App. Format.
-- [ ] V10 Ausführung: `pg_cron`, GitHub Actions oder Vercel Cron.
-- [ ] V11 Löschzeitpunkt der J05-Protokolle mit den Beteiligten.
+Die Nummern verweisen auf [OPEN_DECISIONS.md](OPEN_DECISIONS.md).
+
+- [x] Der Entwurf gilt als Grundlage; rechtliche Prüfung vor der ersten Einladung (7).
+- [x] V1–V3, V10: keine automatischen Fristen und keine Bereinigungsjobs (12). Gelöschte Geldbuchungen sind seit B4 über `money_removals` gesperrt.
+- [x] V4: Ziele löschen oder archivieren erst nach der Beta (21b).
+- [x] V5: keine Frist für inaktive Konten (12); am Beta-Ende wählt jede Person, ohne Antwort Löschung nach 30 Tagen (13).
+- [x] V6: Kontolöschung sofort; Anfragen außerhalb der App innerhalb von 30 Tagen (14).
+- [x] V7: tägliche Sicherung von Supabase Pro, 7 Tage, RPO 24 Stunden, RTO ein Arbeitstag, keine externe Kopie (8). Löschungen nach einem Restore per ID-Abgleich (01.12.2026).
+- [x] V8: keine Weiterleitung von Protokollen (12).
+- [x] V9: Auskunft und Export von Hand (14).
+- [x] V11: J05-Protokolle 30 Tage nach der Auswertung löschen (16).
 - [x] Push von `claude/v1-restarbeiten-20261128` freigegeben (28.11.2026); Integrations- und Auth-Browsertests der Kontolöschung bestanden in CI.
 
-Nach den Entscheidungen folgen Migrationen und Tests für die gewählten Fristen, die Textergänzung in der Löschkarte, der Restore-Schritt im Runbook und die Datenschutzhinweise.
+Für die Beta sind keine Fristen zu programmieren. Offen bleiben die Sicherungsfrist im Text der Löschkarte, sobald Sicherungen laufen, und die geprüften Datenschutzhinweise.

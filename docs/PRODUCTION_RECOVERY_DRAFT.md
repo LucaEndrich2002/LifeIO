@@ -5,7 +5,7 @@ Stand: 28.11.2026, Branch `claude/v1-restarbeiten-20261128`. **Entwurf, nicht er
 Kennzeichnung:
 
 - **[Konto]**: braucht ein Hosting-Konto bzw. Zugang zu Vercel oder Supabase Cloud.
-- **[Entscheidung]**: braucht eine Entscheidung des Projektinhabers. Kein technischer Default ersetzt sie.
+- **[Entscheidung]**: Grundsatz festgelegt in [OPEN_DECISIONS.md](OPEN_DECISIONS.md) (25.12.2026). Freigaben im einzelnen Vorfall bleiben beim Projektinhaber.
 - **[Anbieter prüfen]**: Anbieterverhalten nach allgemeiner Dokumentation. In diesem Repository nicht nachgewiesen. Vor Verwendung in der aktuellen Anbieterdokumentation und am eigenen Projekt prüfen.
 
 ## Ausgangslage
@@ -13,7 +13,7 @@ Kennzeichnung:
 | Bereich       | Stand 28.11.2026                                                                                                                                                                   |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Weder Projekt noch Deployment eingerichtet. **[Konto]**           |
-| Codebasis     | Seit dem 25.12.2026 ist der gesamte Stand (PRs #1–#50) in `main` integriert. Ob `main` der Produktionsstand wird, ist offen. **[Entscheidung]**                                    |
+| Codebasis     | Seit dem 25.12.2026 ist der gesamte Stand (PRs #1–#50) in `main` integriert. `main` ist der Produktionsstand (Entscheidung 17).                                                    |
 | Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Ihre Datenbanktests und die Restore-Proben bestanden am 28.11.2026 in CI.                           |
 | Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                |
 | Nicht erprobt | Deploy, App-Rückfall, Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung; Auth-Konfiguration eines Cloud-Projekts. |
@@ -92,7 +92,7 @@ Anbieterdokumentation zu Sicherungen und PITR: [Supabase Backups](https://supaba
 
 Die eigene logische Sicherung entspricht den Proben im Repository: `pg_dump --format=custom` der Schemas `public`, `auth` und `supabase_migrations`, eine leere Zieldatenbank aus `template0` mit erhaltenem Standard-Public-Schema, Ausschluss nur des doppelten `CREATE SCHEMA`-Eintrags und `pg_restore --exit-on-error --single-transaction` ([AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md):70). Danach werden Zeilen, Definitionen, RLS, Grants, Eigentümer und ACLs verglichen. Grenzen: Globale Rollen und Rollenpasswörter sind nicht enthalten ([BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):50); in Supabase Cloud verwaltet sie der Anbieter (Abschnitt „Auth nach einem Restore“). Der Ablauf ist kein Nachweis für einen Standarddump der Supabase-CLI (ebd.:26). Ob die Zielvorbereitung in einer verwalteten Cloud-Datenbank so möglich ist, ist offen. **[Anbieter prüfen]** Storage-Objekte nutzt V1 nicht (ebd.:53).
 
-Vorschlag zur Entscheidung: Anbieter-Backups als erster Weg; PITR nur, wenn das gewünschte Verlustfenster kürzer als der Sicherungsabstand ist. Eine eigene logische Sicherung als zweite, unabhängige Kopie schützt gegen Kontoverlust oder Anbieterausfall, braucht aber Ablage, Schlüsselverwaltung und Zeitplan. **[Entscheidung]**
+Für die Beta entschieden (8): tägliche Anbieter-Backups, kein PITR, keine eigene externe Kopie. Eine eigene logische Sicherung schützt vor einem breiteren Start zusätzlich gegen Kontoverlust oder Anbieterausfall, braucht aber Ablage, Schlüsselverwaltung und Zeitplan. **[Entscheidung]**
 
 Die Daten eines einzelnen Kontos gezielt zurückzuholen, ist weder vorgesehen noch erprobt. Ohne eigene Probe nicht durchführen.
 
@@ -197,7 +197,9 @@ Kein automatisierter Test zielt auf eine Produktions-URL, und es gibt keinen Hea
 5. Nur nach Restore: Zeilenzahlen je Tabelle auf Plausibilität prüfen, ohne Inhalte auszugeben. Vor dem Wiederöffnen der App bestätigen, dass `auth.sessions` und `auth.refresh_tokens` leer sind. Wiederholte Kontolöschungen bestätigen.
 6. Ergebnis mit Zeitpunkt und geprüftem Commit festhalten.
 
-## Offene Entscheidungen und Voraussetzungen
+## Entscheidungen und Voraussetzungen
+
+Sicherung, RPO und RTO: Entscheidung 8. Tarif und Region: 4 und 2. Produktionsbranch, Migrationen, Prüfkonto und Notfall-Stopp: 17. Zuständigkeit: 6 ([OPEN_DECISIONS.md](OPEN_DECISIONS.md)).
 
 | Punkt                                                                 | Art                                                                                                                           | Quelle                                                                                                                 |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
