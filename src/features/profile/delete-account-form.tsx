@@ -19,7 +19,7 @@ export function DeleteAccountForm() {
   });
   const consentError = state.errors?.confirm;
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} autoComplete="off" className="space-y-5">
       <Field
         id="delete_password"
         label="Aktuelles Passwort"

@@ -32,7 +32,7 @@ export function GoalPlanLinkForm({
         "choose",
       );
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} autoComplete="off" className="space-y-4">
       {(
         [
           "id",

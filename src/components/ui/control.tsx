@@ -26,7 +26,9 @@ type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
  * What someone typed, picked or autofilled before hydration stays in the DOM,
  * but React does not tell the form, and its next render would silently reset
  * it. Report such a value once as an ordinary change. Forms with several
- * values in one state must therefore update it with a function.
+ * values in one state must therefore update it with a function. Forms with
+ * saved data need autoComplete="off": after Back the browser fills in old
+ * values, which look the same here and would overwrite newer ones.
  */
 function useEarlyChange<T extends Control>({
   value,

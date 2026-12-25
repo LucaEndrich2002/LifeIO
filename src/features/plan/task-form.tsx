@@ -37,7 +37,7 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
         : "Wieder öffnen";
   const destination = taskListHref(initial);
   return (
-    <form action={action} noValidate className="space-y-3">
+    <form action={action} autoComplete="off" noValidate className="space-y-3">
       {(
         [
           "id",

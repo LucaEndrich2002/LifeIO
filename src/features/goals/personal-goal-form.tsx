@@ -29,7 +29,7 @@ export function PersonalGoalForm({
       ? "/account/goals?kind=personal"
       : `/account/goals/${initial.id}`;
   return (
-    <form action={action} noValidate className="space-y-4">
+    <form action={action} autoComplete="off" noValidate className="space-y-4">
       {(["id", "revision", "operation"] as const).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}

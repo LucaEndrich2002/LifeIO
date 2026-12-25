@@ -35,7 +35,7 @@ export function CalendarForm({
   const [confirmed, setConfirmed] = useState(false);
   const removing = initial.operation === "remove";
   return (
-    <form action={action} noValidate className="space-y-4">
+    <form action={action} autoComplete="off" noValidate className="space-y-4">
       {(["id", "revision", "operation", "view", "day", "page"] as const).map(
         (key) => (
           <input key={key} type="hidden" name={key} value={initial[key]} />

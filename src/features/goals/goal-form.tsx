@@ -58,7 +58,7 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
       : [];
   const errors = state.errors ?? {};
   return (
-    <form action={action} noValidate className="space-y-5">
+    <form action={action} autoComplete="off" noValidate className="space-y-5">
       {(["id", "entry_id", "revision", "operation"] as const).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}

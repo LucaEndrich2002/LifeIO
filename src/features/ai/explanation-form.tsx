@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { ExplanationState } from "@/domain/ai-explanation";
@@ -12,6 +13,8 @@ import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { ConfirmCheckbox, Field, Textarea } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
+
+const noUpdates = () => () => {};
 
 type State = ExplanationState<
   { time_zone: string },
@@ -91,6 +94,12 @@ export function ExplanationForm<S extends State>({
   const text = copy[subject];
   const [question, setQuestion] = useState("");
   const [consent, setConsent] = useState(false);
+  // Consent covers the final question, so it waits until changes are noticed.
+  const interactive = useSyncExternalStore(
+    noUpdates,
+    () => true,
+    () => false,
+  );
   const result = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (state.status !== "idle") {
@@ -107,7 +116,7 @@ export function ExplanationForm<S extends State>({
           verfügbar.
         </Callout>
       )}
-      <form action={action} className="space-y-4">
+      <form action={action} autoComplete="off" className="space-y-4">
         {Object.entries(hiddenFields).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
@@ -150,6 +159,7 @@ export function ExplanationForm<S extends State>({
             name="consent"
             value="yes"
             checked={consent}
+            disabled={!interactive}
             onChange={(event) => setConsent(event.target.checked)}
             aria-describedby="ai-data-info"
           >

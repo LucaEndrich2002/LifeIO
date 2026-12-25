@@ -82,7 +82,7 @@ export function PlanForm({
       : []),
   ];
   return (
-    <form action={action} noValidate className="space-y-5">
+    <form action={action} autoComplete="off" noValidate className="space-y-5">
       {(["id", "new_id", "revision", "operation", "return_month"] as const).map(
         (key) => (
           <input key={key} type="hidden" name={key} value={initial[key]} />

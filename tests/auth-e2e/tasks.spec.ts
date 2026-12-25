@@ -3,6 +3,7 @@ import { createPlanFixture } from "../supabase/plan-fixtures";
 import { removeFixture } from "../supabase/fixtures";
 import {
   createTask,
+  mutateTask,
   readTasks,
   type TaskAccount,
 } from "../supabase/task-fixtures";
@@ -200,6 +201,53 @@ test("stale task forms retain input and foreign, invalid and anonymous routes re
   }
 });
 
+test("going back to an edit form shows the saved values, not what the browser remembers", async ({
+  page,
+}) => {
+  const user = await createPlanFixture();
+  try {
+    const id = await createTask(user, "Original", "2026-09-28");
+    await login(page, user);
+    await page.goto(`/account/plan/${id}`);
+    await page.getByLabel("Priorität").selectOption("low");
+    await page.getByLabel("Titel der Aufgabe").fill("Verworfener Entwurf");
+    // Another device changes the task in the meantime.
+    expect(
+      (
+        await mutateTask(user, {
+          p_id: id,
+          p_operation: "update",
+          p_title: "Original",
+          p_due_on: "2026-10-10",
+          p_priority: "high",
+        })
+      ).error,
+    ).toBeNull();
+    await page.goto("/account/plan");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Deine Aufgaben",
+    );
+    await page.goBack();
+    await expect(page.getByLabel("Titel der Aufgabe")).toHaveValue("Original");
+    await expect(page.getByLabel("Priorität")).toHaveValue("high");
+    await page.getByLabel("Titel der Aufgabe").fill("Nur der Titel");
+    await page.getByRole("button", { name: "Aufgabe speichern" }).click();
+    await saved(page);
+    const { data, error } = await user.client
+      .from("tasks")
+      .select("title,priority,due_on")
+      .eq("id", id)
+      .single();
+    expect(error).toBeNull();
+    expect(data).toEqual({
+      title: "Nur der Titel",
+      priority: "high",
+      due_on: "2026-10-10",
+    });
+  } finally {
+    await removeFixture(user.id);
+  }
+});
 test("task views retain filters, paginate completely and use the profile zone for today", async ({
   page,
 }) => {

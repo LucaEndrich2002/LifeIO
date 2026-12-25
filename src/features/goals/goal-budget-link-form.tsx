@@ -20,7 +20,7 @@ export function GoalBudgetLinkForm({
   const removing = initial.operation === "remove";
   const destination = `/account/goals/${initial.goal_id}${initial.return_page ? `?budget_page=${initial.return_page}` : ""}#budgets`;
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} autoComplete="off" className="space-y-4">
       {(
         ["id", "goal_id", "budget_id", "operation", "return_page"] as const
       ).map((key) => (

@@ -31,7 +31,7 @@ export function MilestoneForm({ initial }: { initial: MilestoneInitial }) {
         ? "Als erledigt markieren"
         : "Wieder öffnen";
   return (
-    <form action={action} noValidate className="space-y-3">
+    <form action={action} autoComplete="off" noValidate className="space-y-3">
       {(["goal_id", "id", "revision", "operation", "return_page"] as const).map(
         (key) => (
           <input key={key} type="hidden" name={key} value={initial[key]} />

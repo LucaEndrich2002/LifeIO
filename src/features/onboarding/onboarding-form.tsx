@@ -73,7 +73,7 @@ export function OnboardingForm({
   };
 
   return (
-    <form action={action} noValidate className="space-y-6">
+    <form action={action} autoComplete="off" noValidate className="space-y-6">
       <input type="hidden" name="revision" value={initial.revision} />
       <fieldset
         disabled={pending}

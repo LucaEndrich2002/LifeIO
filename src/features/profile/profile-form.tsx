@@ -29,7 +29,7 @@ export function ProfileForm({
   const [name, setName] = useState(initial.display_name);
   const [timeZone, setTimeZone] = useState(initial.time_zone);
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} autoComplete="off" className="space-y-5">
       <Field
         id="display_name"
         label="Anzeigename"

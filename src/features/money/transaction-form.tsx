@@ -40,7 +40,7 @@ export function TransactionForm({
   const errors = state.errors ?? {};
   const dateName = kind === "income" ? "month" : "spent_on";
   return (
-    <form action={action} noValidate className="space-y-5">
+    <form action={action} autoComplete="off" noValidate className="space-y-5">
       {(["id", "revision", "operation"] as const).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}
