@@ -41,6 +41,6 @@ Server Actions validieren Formulare und verlangen für Beenden, Entfernen und Bu
 
 Lokale Abnahme am 26.09.2026: `pnpm lint`, `pnpm typecheck`, `pnpm build` und `pnpm format:check` erfolgreich; 76 Unit-Tests, 24 Integrationstests, 24 private Browserfälle und 12 öffentliche Browserfälle erfolgreich (136 insgesamt). Desktop in Light Mode und Smartphone in Dark Mode wurden zusätzlich anhand der Test-Screenshots visuell geprüft. Der Diff wurde auf Berechnungen, Eigentümerrechte, Revisionen, Eingabevalidierung, Umfang und Abhängigkeiten geprüft; neue Abhängigkeiten sind nicht nötig. GitHub prüft dieselben Suites beim Push und Pull Request.
 
-Die Ergänzung vom 25.12.2026 ist auf Datenbank- und Browserebene noch nicht nachgewiesen: Docker fehlt lokal, der CI-Lauf steht aus.
+Die Ergänzung vom 25.12.2026 bestand in CI auf `59d4269`: Integrationstests sowie Browserfälle auf Desktop, Mobil und iPhone ([51848843506](https://github.com/LucaEndrich2002/LifeIO/actions/runs/51848843506)).
 
 Die frühere öffentliche Home-Vorschau bleibt ausdrücklich fiktiv; die private Money-Übersicht enthält echte gespeicherte Angaben. Phase 4 wird durch diesen Task nicht pauschal als vollständig abgenommen markiert.

@@ -2,7 +2,7 @@
 
 Stand: 28.11.2026. **Entwurf zur Entscheidung, nicht beschlossen.** Teil 1 beschreibt den heutigen Stand aus Migrationen und Code. Teil 2 macht Vorschläge mit Optionen. Teil 3 listet die offenen Entscheidungen. Alle Fristen in Teil 2 sind Vorschläge. Sie gelten erst, wenn der Nutzer sie beschließt. Dieses Dokument ist keine Rechtsberatung. Ob eine rechtliche Prüfung nötig ist, entscheidet der Nutzer.
 
-Grundlage ist der Branch `claude/v1-restarbeiten-20261128` (seit dem 28.11.2026 auf GitHub). Bezug: [V1_STATUS.md](product/V1_STATUS.md) Zeile 68 (Zeile „Datenschutz und Löschung“), [PRD.md](product/PRD.md) Zeile 242, [NOTIFICATIONS_STATUS.md](NOTIFICATIONS_STATUS.md) Zeile 32, [CALENDAR_STATUS.md](CALENDAR_STATUS.md) Zeile 18, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md) Zeile 52.
+Grundlage ist der Branch `claude/v1-restarbeiten-20261128` (seit dem 28.11.2026 auf GitHub). Bezug: [V1_STATUS.md](product/V1_STATUS.md) Zeile 79 (Zeile „Datenschutz und Löschung“), [PRD.md](product/PRD.md) Zeile 242, [NOTIFICATIONS_STATUS.md](NOTIFICATIONS_STATUS.md) Zeile 34, [CALENDAR_STATUS.md](CALENDAR_STATUS.md) Zeile 18, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md) Zeile 52.
 
 **Prüfstand dieses Entwurfs:** Die Aussagen in Teil 1 stammen aus dem Lesen von SQL und Code. Für dieses Dokument lief keine Datenbank. Die Kontolöschung hat einen Integrationstest und einen Auth-Browsertest. Beide brauchen Docker. Docker ist lokal nicht verfügbar. Beide bestanden am 28.11.2026 in CI ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)). Die Kaskade ist damit am Schema und durch einen Testlauf auf dem lokalen Supabase-Stack belegt; in einer Cloud-Umgebung ist sie noch nicht geprüft.
 
@@ -13,13 +13,13 @@ Grundlage ist der Branch `claude/v1-restarbeiten-20261128` (seit dem 28.11.2026 
 Seit Commit `c1196b4` können Nutzer ihr Konto selbst löschen.
 
 - **Oberfläche:** Karte „Konto löschen“ auf `/account` (`src/features/profile/profile-screen.tsx:89-100`). Sie verlangt das aktuelle Passwort und eine Bestätigungs-Checkbox (`src/features/profile/delete-account-form.tsx`).
-- **Server:** `deleteAccount` (`src/server/auth-actions.ts:233`) meldet den Nutzer mit dem Passwort erneut an. Erst danach ruft er `delete_own_account()` auf. Anschließend löscht er die lokalen Sitzungs-Cookies und leitet auf `/auth/login?notice=account-deleted` weiter.
+- **Server:** `deleteAccount` (`src/server/auth-actions.ts:246`) meldet den Nutzer mit dem Passwort erneut an. Erst danach ruft er `delete_own_account()` auf. Anschließend löscht er die lokalen Sitzungs-Cookies und leitet auf `/auth/login?notice=account-deleted` weiter.
 - **Datenbank:** `delete_own_account()` (`supabase/migrations/20261128090000_account_deletion.sql`) ist eine `security definer`-Funktion ohne Argumente. Sie löscht nur die Zeile von `auth.uid()` in `auth.users`. Ausführen darf sie nur `authenticated`. Der Anwendungscode unter `src/` nutzt keinen Service-Role-Client; die Handoff-Regel schließt ihn für normale Nutzeroperationen aus (`docs/CLAUDE_HANDOFF.md:163`).
 - **Kaskade:** `profiles` (`20260920160000_profiles.sql:9`) und `ai_request_limits` (`20261001190000_ai_request_limits.sql:3`) verweisen mit `on delete cascade` auf `auth.users`. Alle anderen Anwendungstabellen hängen direkt oder über zusammengesetzte Fremdschlüssel an `profiles`, `goals`, `tasks` usw., ebenfalls mit `on delete cascade`. Damit verschwinden auch Zeilen mit Löschmarkierung.
 - **Zeitpunkt:** sofort. Es gibt keine Karenzzeit, keine Wiederherstellung und keine Bestätigungs-E-Mail.
-- **Zusage in der Oberfläche:** „sofort und endgültig“ (`profile-screen.tsx:93-94`) und „Dein Konto und alle deine Daten wurden gelöscht.“ (`src/features/auth/auth-screen.tsx:81`). Für die App-Datenbank stimmt das. Für Sicherungen und externe Logs gilt es nicht (siehe unten).
+- **Zusage in der Oberfläche:** „sofort und endgültig“ (`profile-screen.tsx:93-94`) und „Dein Konto und alle deine Daten wurden gelöscht.“ (`src/features/auth/auth-screen.tsx:83`). Für die App-Datenbank stimmt das. Für Sicherungen und externe Logs gilt es nicht (siehe unten).
 - **Andere Geräte:** Die Sitzungen hängen am Auth-Nutzer. Ein bereits ausgestelltes Zugriffstoken bleibt formal bis zu 3600 s gültig (`supabase/config.toml:40`, nur lokale Konfiguration; der Wert in der Zielumgebung ist offen). Es findet dann keine Daten mehr. Ein neues Profil scheitert am Fremdschlüssel auf `auth.users`. Dieses Verhalten ist abgeleitet, nicht getestet.
-- **Tests:** `tests/integration/account-deletion.test.ts` zählt nach der Löschung alle 16 Anwendungstabellen (`tests/supabase/fixtures.ts:57-74`) und prüft den Auth-Nutzer. Ein zweites Konto muss unverändert bleiben. `tests/auth-e2e/account.spec.ts:342` prüft den Ablauf im Browser. Beide sind DB-abhängig und bestanden am 28.11.2026 in CI (siehe Prüfstand). Die Erweiterung um `money_removals` vom 01.12.2026 (Testkonto mit einer gelöschten Ausgabe) bestand in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026). Unit-Tests für Schema und Formular laufen lokal (`src/domain/auth.test.ts`, `src/features/profile/delete-account-form.test.tsx`).
+- **Tests:** `tests/integration/account-deletion.test.ts` zählt nach der Löschung alle 16 Anwendungstabellen (`tests/supabase/fixtures.ts:57-74`) und prüft den Auth-Nutzer. Ein zweites Konto muss unverändert bleiben. `tests/auth-e2e/account.spec.ts:344` prüft den Ablauf im Browser. Beide sind DB-abhängig und bestanden am 28.11.2026 in CI (siehe Prüfstand). Die Erweiterung um `money_removals` vom 01.12.2026 (Testkonto mit einer gelöschten Ausgabe) bestand in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026). Unit-Tests für Schema und Formular laufen lokal (`src/domain/auth.test.ts`, `src/features/profile/delete-account-form.test.tsx`).
 
 ### Datenkategorien in der App-Datenbank
 
@@ -64,7 +64,7 @@ Aufgaben, Termine, Meilensteine und Verknüpfungen werden beim Entfernen nicht g
 | Supabase, Hosting, Mailversand  | Was Auth, Datenbank, Data API, Hosting (z. B. Vercel) und Mailversand protokollieren und wie lange, ist nicht geprüft (`LOGS_SECRETS_LIMITS_STATUS.md:52`).                                                              |
 | Auth-Protokoll im `auth`-Schema | Ob Einträge mit E-Mail-Adresse nach der Kontolöschung bleiben, ist nicht geprüft. Der Integrationstest zählt nur die 16 Anwendungstabellen und den Auth-Nutzer.                                                          |
 | KI-Provider (optional)          | Nicht eingerichtet. Der Code sendet mit `store: false` (`src/server/ai/provider.ts:163`). Der Provider bewahrt trotzdem Daten zum Missbrauchsschutz auf (`docs/AI_MONTH_STATUS.md:33`). LifeOS kann dort nichts löschen. |
-| CI-Artefakte                    | Nur fiktive Testdaten, 7 Tage Aufbewahrung (`.github/workflows/ci.yml:80`, `:95`).                                                                                                                                       |
+| CI-Artefakte                    | Nur fiktive Testdaten, 7 Tage Aufbewahrung (`.github/workflows/ci.yml:93`, `:106`, `:149`).                                                                                                                              |
 | Home-Studie J05                 | Protokolle nur lokal. Den Löschzeitpunkt vereinbaren die Beteiligten vorab (`docs/HOME_COMPREHENSION_TEST.md:50`).                                                                                                       |
 | Browser                         | Auth-Cookies werden bei Abmeldung und Kontolöschung lokal entfernt. Die Theme-Wahl (next-themes) bleibt im Browser.                                                                                                      |
 | Lokale Entwicklung              | Docker-Volumes mit ausschließlich fiktiven Konten.                                                                                                                                                                       |
@@ -125,7 +125,7 @@ Empfehlung: inaktive Konten A für die Beta. Beta-Ende: Nutzer wählen lassen, o
 ### V6 – Kontolöschung ergänzen
 
 - **Zeitpunkt:** sofort wie heute, oder eine Karenzzeit von 7 bis 14 Tagen mit Wiederherstellung. Empfehlung: sofort beibehalten. Es ist gebaut und passt zum Text der Oberfläche.
-- **Hinweis auf Sicherungen:** Sobald V7 entschieden ist, den Text in `profile-screen.tsx:93-94` und `auth-screen.tsx:81` ergänzen, z. B. „Sicherungskopien werden nach spätestens X Tagen überschrieben.“
+- **Hinweis auf Sicherungen:** Sobald V7 entschieden ist, den Text in `profile-screen.tsx:93-94` und `auth-screen.tsx:83` ergänzen, z. B. „Sicherungskopien werden nach spätestens X Tagen überschrieben.“
 - **Anfragen außerhalb der App:** Kontaktweg festlegen. Erledigung durch einen dokumentierten Admin-Ablauf außerhalb des Normalbetriebs. Vorschlag: binnen 30 Tagen. Die DSGVO nennt für Antworten auf Betroffenenanfragen grundsätzlich einen Monat (Art. 12 Abs. 3). Die rechtliche Einordnung bleibt offen.
 - **Nachweis erweitern:** Den Integrationstest um Auth-Sitzungen, Refresh-Tokens und Identitäten des gelöschten Nutzers ergänzen. Er läuft wie alle DB-Tests nur in CI.
 - **Bestätigungs-E-Mail:** nicht empfohlen. Sie bräuchte die E-Mail-Adresse nach der Löschung.
@@ -175,7 +175,7 @@ Empfehlung: `pg_cron`, falls verfügbar. Jede Bereinigungsfunktion bekommt einen
 
 - CI-Artefakte: 7 Tage beibehalten. Erlaubt sind nur fiktive Daten.
 - Home-Studie J05: Protokolle 30 Tage nach der Auswertung löschen, sofern die Beteiligten nichts anderes vereinbaren.
-- Datenschutzhinweise: aus diesem Konzept, Region und Empfängern ableiten (`docs/product/V1_STATUS.md:68`).
+- Datenschutzhinweise: aus diesem Konzept, Region und Empfängern ableiten (`docs/product/V1_STATUS.md:79`).
 
 ## Teil 3: Entscheidungen offen
 

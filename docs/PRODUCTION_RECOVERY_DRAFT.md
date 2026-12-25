@@ -10,13 +10,13 @@ Kennzeichnung:
 
 ## Ausgangslage
 
-| Bereich       | Stand 28.11.2026                                                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Weder Projekt noch Deployment eingerichtet. **[Konto]**              |
-| Codebasis     | `main` enthält nur den Initial-Commit. Der Arbeitsstand liegt in gestapelten Branches, PRs #1–#49 sind offen. Ein produktiver Deploy setzt die Integration voraus. **[Entscheidung]** |
-| Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Ihre Datenbanktests und die Restore-Proben bestanden am 28.11.2026 in CI.                              |
-| Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                   |
-| Nicht erprobt | Deploy, App-Rückfall, Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung; Auth-Konfiguration eines Cloud-Projekts.    |
+| Bereich       | Stand 28.11.2026                                                                                                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Weder Projekt noch Deployment eingerichtet. **[Konto]**           |
+| Codebasis     | Seit dem 25.12.2026 ist der gesamte Stand (PRs #1–#50) in `main` integriert. Ob `main` der Produktionsstand wird, ist offen. **[Entscheidung]**                                    |
+| Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Ihre Datenbanktests und die Restore-Proben bestanden am 28.11.2026 in CI.                           |
+| Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                |
+| Nicht erprobt | Deploy, App-Rückfall, Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung; Auth-Konfiguration eines Cloud-Projekts. |
 
 ## Wer entscheidet
 
@@ -175,16 +175,16 @@ Der Commit, der deployt oder zurückgeholt wird, braucht einen grünen vollstän
 
 | Befehl                                            | ci.yml | Prüft                                                                                                                                   |
 | ------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm test:integration`                           | :46    | RLS, Rechte, Eigentümergrenzen, Funktionskatalog                                                                                        |
-| `pnpm test:restore`                               | :47–50 | Logische Sicherung und Restore aller Anwendungstabellen samt Rechten; Schreibwege und Kontolöschung am Ziel; Gegenproben des Vergleichs |
-| `pnpm test:migrations`                            | :51–52 | Upgrade mit drei fiktiven Altkonten                                                                                                     |
-| `pnpm test:migrations:cli`                        | :53–54 | Supabase-CLI-Ablauf mit kontrolliertem Fehler und erneutem Lauf                                                                         |
-| `pnpm test:auth:source`, `pnpm test:auth:restore` | :55–63 | Auth-Restore in einen unabhängigen Cluster, Data API, Sitzungsende nach Restore, Neustart, Sitzungen, Schlüsselwechsel                  |
-| `pnpm test:recovery:browser`                      | :64–67 | Anmeldung, Profil und Abmeldung im Browser am Restore-Ziel                                                                              |
-| `pnpm test:recovery:money`                        | :68–69 | Money-, Budget-, Link-, Aufgaben- und Terminabläufe am Restore-Ziel                                                                     |
-| `pnpm test:auth`                                  | :70    | Private Browserabläufe der regulären Testumgebung                                                                                       |
+| `pnpm test:integration`                           | :60    | RLS, Rechte, Eigentümergrenzen, Funktionskatalog                                                                                        |
+| `pnpm test:restore`                               | :61–64 | Logische Sicherung und Restore aller Anwendungstabellen samt Rechten; Schreibwege und Kontolöschung am Ziel; Gegenproben des Vergleichs |
+| `pnpm test:migrations`                            | :65–66 | Upgrade mit drei fiktiven Altkonten                                                                                                     |
+| `pnpm test:migrations:cli`                        | :67–68 | Supabase-CLI-Ablauf mit kontrolliertem Fehler und erneutem Lauf                                                                         |
+| `pnpm test:auth:source`, `pnpm test:auth:restore` | :69–77 | Auth-Restore in einen unabhängigen Cluster, Data API, Sitzungsende nach Restore, Neustart, Sitzungen, Schlüsselwechsel                  |
+| `pnpm test:recovery:browser`                      | :78–81 | Anmeldung, Profil und Abmeldung im Browser am Restore-Ziel                                                                              |
+| `pnpm test:recovery:money`                        | :82–83 | Money-, Budget-, Link-, Aufgaben- und Terminabläufe am Restore-Ziel                                                                     |
+| `pnpm test:auth`                                  | :139   | Private Browserabläufe der regulären Testumgebung                                                                                       |
 
-Die Restore-, Migrations- und Auth-Restore-Proben laufen gegen eigene, kurzlebige Container. `pnpm test:integration` und `pnpm test:auth` laufen gegen den lokalen Supabase-Stack, in CI frisch gestartet (`.github/workflows/ci.yml:44–45`). Alle nehmen nur Loopback-Ziele an und lassen sich nicht auf Produktion richten (z. B. `tests/supabase/fixtures.ts:18–19`, `playwright.auth.config.ts:17`). Sie belegen das Verfahren mit fiktiven Daten, nicht den Zustand einer Produktionsdatenbank. Lokal fehlt derzeit Docker; die Datenbankproben laufen nur in CI. Für diesen Branch bestanden sie am 28.11.2026 in CI ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)). Die Ergänzungen vom 01.12.2026 auf `claude/v1-haertung-20261201` (Sitzungsende, Schreibwege und Kontolöschung nach Restore, Gegenproben, Schlüsselwechsel) bestanden in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026).
+Die Restore-, Migrations- und Auth-Restore-Proben laufen gegen eigene, kurzlebige Container. `pnpm test:integration` und `pnpm test:auth` laufen gegen den lokalen Supabase-Stack, in CI frisch gestartet (`.github/workflows/ci.yml:58–59, 137–138`). Alle nehmen nur Loopback-Ziele an und lassen sich nicht auf Produktion richten (z. B. `tests/supabase/fixtures.ts:18–19`, `playwright.auth.config.ts:19`). Sie belegen das Verfahren mit fiktiven Daten, nicht den Zustand einer Produktionsdatenbank. Lokal fehlt derzeit Docker; die Datenbankproben laufen nur in CI. Für diesen Branch bestanden sie am 28.11.2026 in CI ([46178051296](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46178051296)). Die Ergänzungen vom 01.12.2026 auf `claude/v1-haertung-20261201` (Sitzungsende, Schreibwege und Kontolöschung nach Restore, Gegenproben, Schlüsselwechsel) bestanden in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026).
 
 ### Nach dem Eingriff in Produktion (manuell) **[Konto]**
 
