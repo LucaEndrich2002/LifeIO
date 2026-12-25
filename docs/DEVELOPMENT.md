@@ -153,7 +153,7 @@ Das vom Nutzer vorgegebene Repository ist [LucaEndrich2002/LifeIO](https://githu
 
 Der vollständige Quality-Job hat eine feste Laufzeitgrenze von 30 Minuten. Die gewachsenen Restore-Proben und 124 seriellen Auth-Browserfälle überschritten am 14.11.2026 die frühere 20-Minuten-Grenze bei laufenden erfolgreichen Tests. Die Auth-Suite behält einen Worker, keine Wiederholungen und 30 Sekunden pro Test; es werden keine Prüfungen übersprungen. Nachweis und tatsächlicher Abschlussstand: [RECOVERY_SESSION_STATUS.md](RECOVERY_SESSION_STATUS.md).
 
-Vercel und Supabase Cloud bleiben die vorgesehenen späteren Hosting-Ziele. Das GitHub-Repository existierte bereits und wurde auf ausdrücklichen Nutzerwunsch angebunden. Ein Cloud-Projekt oder öffentliches App-Deployment ist noch nicht eingerichtet. Die Repository-Sichtbarkeit wurde nicht verändert.
+Vercel und Supabase Cloud bleiben die vorgesehenen späteren Hosting-Ziele. Das GitHub-Repository existierte bereits und wurde auf ausdrücklichen Nutzerwunsch angebunden. Ein Cloud-Projekt oder öffentliches App-Deployment ist noch nicht eingerichtet. Die Repository-Sichtbarkeit wurde nicht verändert. Schritte zum Einrichten und das Prüfskript `pnpm check:deployment` beschreibt [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Bekannte Voraussetzungen und Versionsentscheidungen
 
