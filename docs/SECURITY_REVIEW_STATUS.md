@@ -356,7 +356,7 @@ Dokumentiert, nicht behoben: die verbleibende Session nach gescheitertem RPC (ob
   - Bestätigen, dass `delete_own_account()` aus `auth.users` löschen darf (Abschnitt „Neue Funktion `delete_own_account()`“).
   - Auth-Ratenbegrenzungen, Cookie-Attribute, HTTPS und HSTS in der Zielumgebung prüfen.
 - **Außerhalb des Umfangs:** Supabase-interne Schemas, Abhängigkeiten (siehe `docs/LOGS_SECRETS_LIMITS_STATUS.md`), Client-Komponenten außer der Darstellung von KI-Text, echte KI-Antworten und die Aufbewahrung beim KI-Provider.
-- Diese Prüfung ist der statische Teil der Sicherheitsabnahme (`docs/product/V1_STATUS.md`, Zeile „Sicherheitsabnahme“). Die CI-Tests zum B1-Restrisiko, zu B3 bis B5 und zu den Sitzungen bestanden in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026). Für eine Freigabe fehlen B2, die offenen Restrisiko-Entscheidungen (Refresh-Vorgänger, JWKS-Cache), die Sitzungs- und Schlüsseleinstellungen im Cloud-Projekt und die Hosting-Nachweise. Die bereits dokumentierten CI-Nachweise bleiben davon unberührt.
+- Diese Prüfung ist der statische Teil der Sicherheitsabnahme (`docs/product/V1_STATUS.md`, Zeile „Sicherheitsabnahme“). Die CI-Tests zum B1-Restrisiko, zu B3 bis B5 und zu den Sitzungen bestanden in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026). Die zwei Restrisiken (Refresh-Vorgänger, JWKS-Cache) sind für die Beta angenommen ([OPEN_DECISIONS.md](OPEN_DECISIONS.md), 10 und 11). Für eine Freigabe fehlen die Firewall-Regel zu B2 (9), die Sitzungs- und Schlüsseleinstellungen im Cloud-Projekt und die Hosting-Nachweise. Die bereits dokumentierten CI-Nachweise bleiben davon unberührt.
 
 ## Formular-Nachtrag vom 01.12.2026
 

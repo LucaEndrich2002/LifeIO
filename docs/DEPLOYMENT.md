@@ -99,7 +99,7 @@ Dazu:
 
 - **Signierschlüssel:** Ist noch das alte JWT-Secret (HS256) aktiv, vor den ersten echten Konten auf ES256 wechseln. Das Skript sieht nur, dass ein ES256-Schlüssel veröffentlicht ist; auch ein wartender Schlüssel steht in dieser Liste. Welcher gerade signiert, zeigt das Dashboard. Ein späterer Wechsel läuft nach [PRODUCTION_RECOVERY_DRAFT.md](PRODUCTION_RECOVERY_DRAFT.md#signierschlüssel-wechseln).
 - **Sitzungsdauer:** Höchstdauer und Inaktivitätsgrenze gibt es ab dem Tarif Pro. **[Entscheidung]** 10 **[Kosten]**
-- **Anfragegrenzen je IP-Adresse:** Supabase sieht voraussichtlich alle Anmeldungen unter der Adresse des App-Servers. Dann können Fehlversuche einer Person andere aussperren. Das ist offen: [SECURITY_REVIEW_STATUS.md](SECURITY_REVIEW_STATUS.md), B2. **[Entscheidung]** 9
+- **Anfragegrenzen je IP-Adresse:** Supabase sieht voraussichtlich alle Anmeldungen unter der Adresse des App-Servers. Dann können Fehlversuche einer Person andere aussperren. Gegenmaßnahme ist die Firewall-Regel bei Vercel, sie mindert das Risiko nur: [SECURITY_REVIEW_STATUS.md](SECURITY_REVIEW_STATUS.md), B2. **[Entscheidung]** 9
 - Warum diese Werte gelten und welche Restrisiken bleiben, steht in [SECURITY_REVIEW_STATUS.md](SECURITY_REVIEW_STATUS.md), Abschnitte „Sitzungen, Tokenablauf und Signierschlüssel“ und „Nicht abgedeckt“.
 
 ## 5. Mailversand und Vorlagen

@@ -20,15 +20,15 @@ Kennzeichnung:
 
 ## Wer entscheidet
 
-LifeOS hat derzeit einen Betreiber: den Projektinhaber. Zuständigkeit, Support- und Störungsablauf sind nicht festgelegt ([V1_STATUS.md](product/V1_STATUS.md), Zeile „Betrieb“). **[Entscheidung]**
+LifeOS hat derzeit einen Betreiber: den Projektinhaber. Er ist allein zuständig (Entscheidung 6); Support- und Störungsablauf stehen als Entwurf in [BETA_OPERATIONS_DRAFT.md](BETA_OPERATIONS_DRAFT.md).
 
-| Schritt                                             | Entscheidet                                                | Ausführung                                  |
-| --------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------- |
-| Störung feststellen und einordnen (Fall A–E)        | Projektinhaber                                             | Agent darf lesen, einordnen und vorschlagen |
-| App auf früheren Deploy zurücksetzen                | Projektinhaber                                             | Person mit Vercel-Zugang **[Konto]**        |
-| Migration in Produktion anwenden, Vorwärtskorrektur | Projektinhaber, erst nach grünem CI-Lauf desselben Commits | Person mit Supabase-Zugang **[Konto]**      |
-| Datenbank zurückspielen                             | Ausschließlich Projektinhaber, ausdrücklich je Vorfall     | Person mit Supabase-Zugang **[Konto]**      |
-| Nutzer informieren, Datenpanne melden               | Projektinhaber; Meldeweg offen **[Entscheidung]**          | Projektinhaber                              |
+| Schritt                                             | Entscheidet                                                                    | Ausführung                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------- |
+| Störung feststellen und einordnen (Fall A–E)        | Projektinhaber                                                                 | Agent darf lesen, einordnen und vorschlagen |
+| App auf früheren Deploy zurücksetzen                | Projektinhaber                                                                 | Person mit Vercel-Zugang **[Konto]**        |
+| Migration in Produktion anwenden, Vorwärtskorrektur | Projektinhaber, erst nach grünem CI-Lauf desselben Commits                     | Person mit Supabase-Zugang **[Konto]**      |
+| Datenbank zurückspielen                             | Ausschließlich Projektinhaber, ausdrücklich je Vorfall                         | Person mit Supabase-Zugang **[Konto]**      |
+| Nutzer informieren, Datenpanne melden               | Projektinhaber; Ablauf in [BETA_OPERATIONS_DRAFT.md](BETA_OPERATIONS_DRAFT.md) | Projektinhaber                              |
 
 Agenten führen ohne ausdrückliche Freigabe keinen schreibenden Produktionsschritt aus: kein Restore, kein Reset, kein `supabase migration repair`, keine Löschung, kein Wechsel von Schlüsseln oder Secrets. Das erweitert die lokalen Regeln in [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):34–38 (kein `migration repair`, keine Rückwärtsmigration, kein Reset echter Daten, keine manuelle Historienänderung) um Löschungen und den Wechsel von Schlüsseln oder Secrets.
 
@@ -45,7 +45,7 @@ Ein App-Rückfall ist nur sicher, wenn der alte Code mit dem vorhandenen Schema 
 7. **Reihenfolge.** Beim Deploy zuerst die Migration, danach die App. Beim Rückfall zuerst die App; das Schema bleibt.
 8. **Transaktionsgrenzen beachten.** Drei Migrationen setzen eigene `begin`/`commit`: `20261011090000_onboarding_tasks.sql:3`, `20261011130000_weekly_reviews.sql:1`, `20261012090000_notifications.sql:1`. Die CLI-Probe prüft explizite Transaktionsgrenzen nicht ([RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):81). Nach einem Fehler deshalb den tatsächlichen Stand lesen und nicht aus der Fehlermeldung schließen.
 
-Einordnung der bisherigen 21 Migrationen (Stand 25.12.2026): überwiegend additiv. Dazu kommen gelockerte Pflichtfelder (`drop not null`, z. B. `20260921120000_money_transactions.sql:2–5`), ersetzte CHECK-Constraints (`20260921120000_money_transactions.sql:6`, `20260930190000_goal_plan_links.sql:5`) und zwölf `create or replace function` mit gleicher Signatur, davon dreimal `read_money_month`. Außerdem neue CHECK-Constraints auf bestehenden Tabellen (`20260921120000_money_transactions.sql:10`, `20260921150000_fixed_costs_and_budgets.sql:7`, `20260927120000_personal_goals.sql:7`, `20261011090000_onboarding_tasks.sql:7–9`), zwei Datenänderungen (`20261011090000_onboarding_tasks.sql:6`, `20261201120000_time_zone_allowlist.sql:102–115`) und der Pflichtschritt aus Regel 4. Die Kontolöschung ist rein additiv. Diese Einordnung ist eine Leseprüfung, kein Test eines Rückfalls auf alte Commits. Für den ersten produktiven Deploy spielt die Historie keine Rolle; die Regeln gelten ab dann.
+Einordnung der bisherigen 21 Migrationen (Stand 25.12.2026): überwiegend additiv. Dazu kommen gelockerte Pflichtfelder (`drop not null`, z. B. `20260921120000_money_transactions.sql:2–5`), ersetzte CHECK-Constraints (`20260921120000_money_transactions.sql:6`, `20260930190000_goal_plan_links.sql:5`) und dreizehn `create or replace function` mit gleicher Signatur, davon viermal `read_money_month`, zuletzt in `20261225090000_fixed_cost_removal.sql`. Außerdem neue CHECK-Constraints auf bestehenden Tabellen (`20260921120000_money_transactions.sql:10`, `20260921150000_fixed_costs_and_budgets.sql:7`, `20260927120000_personal_goals.sql:7`, `20261011090000_onboarding_tasks.sql:7–9`), zwei Datenänderungen (`20261011090000_onboarding_tasks.sql:6`, `20261201120000_time_zone_allowlist.sql:102–115`) und der Pflichtschritt aus Regel 4. Die Kontolöschung ist rein additiv. Diese Einordnung ist eine Leseprüfung, kein Test eines Rückfalls auf alte Commits. Für den ersten produktiven Deploy spielt die Historie keine Rolle; die Regeln gelten ab dann.
 
 ## App-Rückfall
 
@@ -75,7 +75,7 @@ Gilt zusätzlich zu [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md):34–38.
 4. Vorwärtskorrektur als neue Migration, vollständiger CI-Lauf, Anwendung erst nach Freigabe. **[Entscheidung]**
 5. Nur bei beschädigten Daten: „Datenbank zurückspielen“.
 
-Wie Migrationen in Produktion überhaupt angewendet werden, ist offen: manuell per Supabase-CLI mit verknüpftem Projekt oder über einen eigenen CI-Job mit Secrets. Der bestehende Workflow hat nur `contents: read`, keine Secrets und keine Deployments (`.github/workflows/ci.yml:8–9`). **[Entscheidung]** **[Konto]**
+Migrationen in Produktion spielt der Projektinhaber von Hand ein, per Supabase-CLI mit verknüpftem Projekt und erst nach grüner CI desselben Commits (Entscheidung 17). Ein eigener CI-Job mit Secrets ist nicht vorgesehen. Der bestehende Workflow hat nur `contents: read`, keine Secrets und keine Deployments (`.github/workflows/ci.yml:8–9`). **[Entscheidung]** **[Konto]**
 
 ## Datenbank zurückspielen
 
@@ -159,7 +159,7 @@ Grenzen: Ohne lesbare laufende Datenbank geht das nicht. Konten, die erst nach d
    - C: Migration fehlgeschlagen → „Fehlgeschlagene Migration“; kein Restore als erster Schritt.
    - D: Daten beschädigt oder verloren → Schreibzugriffe begrenzen, dann Restore-Entscheidung.
    - E: Ausfall beim Anbieter → Anbieterstatus verfolgen, Nutzer informieren, kein Restore.
-3. **Bei D Schreibzugriffe begrenzen.** LifeOS hat keinen Wartungsmodus. Wie die App vorübergehend gestoppt oder auf eine Wartungsseite umgestellt wird, ist offen. **[Entscheidung]** **[Anbieter prüfen]**
+3. **Bei D Schreibzugriffe begrenzen.** LifeOS hat keinen Wartungsmodus. Im Notfall wird die ganze App gestoppt (Entscheidung 17); der genaue Schritt bei Vercel: **[Anbieter prüfen]**
 4. **Bei D vorbereiten:** Konto-IDs sichern (Abschnitt „Kontolöschungen nach dem Sicherungszeitpunkt wiederholen“), Restore-Option und Zeitpunkt wählen, Freigabe einholen. **[Entscheidung]**
 5. **Restore ausführen und sofort alle Sitzungen beenden** (Abschnitt „Sitzungen nach einem Restore beenden“). **[Konto]**
 6. **Migrationsstand abgleichen:** Die wiederhergestellte Historie muss zur deployten App passen. Ist sie älter, die fehlenden Migrationen nach Freigabe vorwärts anwenden oder die App auf einen passenden Stand zurücksetzen.
@@ -192,7 +192,7 @@ Kein automatisierter Test zielt auf eine Produktions-URL, und es gibt keinen Hea
 
 1. Öffentliche Seiten der fünf Bereiche laden; `/auth/login` erscheint.
 2. Antwortheader prüfen: CSP mit Nonce (`src/proxy.ts`), `X-Frame-Options: DENY` und `X-Content-Type-Options: nosniff` (`next.config.ts:12–13`), HTML mit `private, no-store` ([CONTENT_SECURITY_POLICY_STATUS.md](CONTENT_SECURITY_POLICY_STATUS.md):18). `/_next/image` antwortet mit 404 (seit `9e90f8d`).
-3. Mit einem eigenen Prüfkonto ohne echte Finanzdaten anmelden. Profil, `/account/money`, `/account/plan` und Abmeldung prüfen; ein falsches Passwort wird abgewiesen. Ob ein solches Konto in Produktion existieren darf: **[Entscheidung]**
+3. Mit einem eigenen Prüfkonto ohne echte Finanzdaten anmelden. Profil, `/account/money`, `/account/plan` und Abmeldung prüfen; ein falsches Passwort wird abgewiesen. Ein solches Konto mit nur fiktiven Daten ist vorgesehen (Entscheidung 17).
 4. Nur nach Restore: Migrationshistorie (`supabase_migrations.schema_migrations`) mit den Dateien des deployten Commits vergleichen. Rechte und RLS mit der Metadatenabfrage `tests/supabase/security-catalog.sql` lesen (nur Katalog, `begin read only`) und mit dem CI-Ergebnis desselben Commits vergleichen. Der vorhandene Leser ist auf Loopback beschränkt (`tests/supabase/security-catalog.ts:71`); ein Weg für die Cloud fehlt.
 5. Nur nach Restore: Zeilenzahlen je Tabelle auf Plausibilität prüfen, ohne Inhalte auszugeben. Vor dem Wiederöffnen der App bestätigen, dass `auth.sessions` und `auth.refresh_tokens` leer sind. Wiederholte Kontolöschungen bestätigen.
 6. Ergebnis mit Zeitpunkt und geprüftem Commit festhalten.
