@@ -110,7 +110,7 @@ for (const kind of ["task", "event"] as const) {
         "2 Ziele",
       );
       await page
-        .getByRole("link", { name: "Verknüpfung mit Sprache lernen entfernen" })
+        .getByRole("link", { name: "Verknüpfung entfernen: Sprache lernen" })
         .click();
       await page.getByRole("button", { name: "Entfernen bestätigen" }).click();
       await expect(page.getByRole("main").getByRole("alert")).toContainText(
@@ -121,7 +121,7 @@ for (const kind of ["task", "event"] as const) {
         `${planTargetHref(kind, target)}/goals?page=0`,
       );
       await page
-        .getByRole("link", { name: "Verknüpfung mit Sprache lernen entfernen" })
+        .getByRole("link", { name: "Verknüpfung entfernen: Sprache lernen" })
         .click();
       await page
         .getByRole("checkbox", { name: /Nur diese Verknüpfung entfernen/ })
@@ -200,7 +200,7 @@ for (const kind of ["task", "event"] as const) {
         page.getByRole("navigation", { name: "Zielseiten" }),
       ).toContainText("Seite 2 · 26 Verknüpfungen");
       await page
-        .getByRole("link", { name: "Verknüpfung mit Hauptziel entfernen" })
+        .getByRole("link", { name: "Verknüpfung entfernen: Hauptziel" })
         .click();
       await page
         .getByRole("checkbox", { name: /Nur diese Verknüpfung entfernen/ })

@@ -135,7 +135,7 @@ export async function verifyPlanLinkLifecycle({
   const remove = () =>
     main
       .getByRole("link", {
-        name: `Verknüpfung mit ${own.goalNames[goalIndex]} entfernen`,
+        name: `Verknüpfung entfernen: ${own.goalNames[goalIndex]}`,
         exact: true,
       })
       .click();

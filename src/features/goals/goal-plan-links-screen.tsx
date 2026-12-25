@@ -91,11 +91,11 @@ export async function GoalPlanLinksScreen({
                       href={planTargetHref(kind, target.item.id)}
                       aria-label={`${target.item.title} öffnen`}
                     >
-                      {planKindLabel[kind]} öffnen
+                      Öffnen
                     </TextLink>
                     <TextLink
                       href={`/account/goals/${goalId}/plan/${kind}/${link_id}?page=${page}`}
-                      aria-label={`Verknüpfung mit ${target.item.title} entfernen`}
+                      aria-label={`Verknüpfung entfernen: ${target.item.title}`}
                       tone="destructive"
                     >
                       Verknüpfung entfernen

@@ -264,9 +264,7 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
                   href={`/account/money/fixed/${item.id}?month=${month.data}`}
                   aria-label={`${item.name} ${item.superseded_by ? "Verlauf öffnen" : "ändern"}`}
                 >
-                  {item.superseded_by
-                    ? "Verlauf öffnen"
-                    : "Ab späterem Monat ändern"}
+                  {item.superseded_by ? "Verlauf öffnen" : "Ändern"}
                 </TextLink>
               </li>
             ))}

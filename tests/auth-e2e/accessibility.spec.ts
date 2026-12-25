@@ -10,6 +10,7 @@ import {
 import { createPlanFixture } from "../supabase/plan-fixtures";
 import { createTask } from "../supabase/task-fixtures";
 import { onboardingSteps } from "../../src/domain/onboarding";
+import { dateInZone } from "../../src/domain/transactions";
 
 type Account = Awaited<ReturnType<typeof createPlanFixture>>;
 
@@ -36,7 +37,6 @@ const areas: [string, (user: Account) => Promise<string[]>][] = [
       return [
         "/account",
         "/account/password",
-        "/account/overview",
         "/account/home",
         "/account/review",
         "/account/notifications",
@@ -64,10 +64,16 @@ const areas: [string, (user: Account) => Promise<string[]>][] = [
     async (user) => {
       const task = await createTask(user, "Reise planen", "2026-09-28", "high");
       const event = await createEvent(user, "Beratung");
+      // The AI view always shows the current week.
+      await createTask(
+        user,
+        "Heute fällig",
+        dateInZone(new Date(), "Europe/Berlin"),
+      );
       return [
-        "/account/plan",
+        "/account/plan?view=day&status=open&day=2026-09-28",
         `/account/plan/${task}`,
-        "/account/plan/calendar",
+        "/account/plan/calendar?view=day&day=2026-09-28",
         `/account/plan/calendar/${event}`,
         "/account/ai",
         "/account/ai/plan",
@@ -84,7 +90,10 @@ const areas: [string, (user: Account) => Promise<string[]>][] = [
       ).entries()) {
         const { error } = await user.client.rpc("save_onboarding_step", {
           p_step: step,
-          p_payload: { decision: "skipped", month: "2026-09" },
+          p_payload: {
+            decision: "skipped",
+            ...(step === "income" && { month: "2026-09" }),
+          },
           p_revision: revision,
         });
         if (error) throw new Error(`Could not skip ${step}.`);

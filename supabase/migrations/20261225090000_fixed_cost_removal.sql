@@ -84,3 +84,43 @@ begin
 end; $$;
 revoke all on function public.mutate_fixed_cost(text, uuid, uuid, integer, jsonb) from public, anon, authenticated;
 grant execute on function public.mutate_fixed_cost(text, uuid, uuid, integer, jsonb) to authenticated;
+
+-- Fixed costs saved during setup used to stay forever, so the finished setup step
+-- also proved that they are known. After the last entry is removed that would show
+-- a complete zero. Only a recorded entry counts now; for existing accounts nothing
+-- changes. Otherwise an unchanged copy of 20260927120000_personal_goals.sql.
+create or replace function public.read_money_month(p_month text, p_income_page integer default 0, p_expense_page integer default 0)
+returns jsonb language plpgsql stable security invoker set search_path = '' as $$
+declare result jsonb; first_day date; after_month date;
+begin
+  if auth.uid() is null then raise exception 'Authentication required' using errcode = '42501'; end if;
+  if p_month is null or p_month !~ '^(20[0-9]{2}|2100)-(0[1-9]|1[0-2])$'
+    or p_income_page is null or p_income_page not between 0 and 1000000
+    or p_expense_page is null or p_expense_page not between 0 and 1000000 then raise exception 'Invalid month or page' using errcode = '22023'; end if;
+  first_day := (p_month || '-01')::date;
+  after_month := (first_day + interval '1 month')::date;
+  with savings_rows as (select g.id,g.name,r.amount_minor from public.goals g cross join lateral (select amount_minor from public.goal_rates where goal_id = g.id and user_id = auth.uid() and month <= first_day order by month desc limit 1) r where g.user_id = auth.uid() and g.kind = 'financial'),
+  income_rows as (select * from public.incomes where user_id = auth.uid() and month = first_day),
+  expense_rows as (select * from public.expenses where user_id = auth.uid() and recurrence = 'once' and spent_on >= first_day and spent_on < after_month),
+  fixed_rows as (select * from public.expenses where user_id = auth.uid() and recurrence = 'monthly' and start_month <= first_day and (end_month is null or end_month >= first_day)),
+  income_page as (select id, name, amount_minor, month, revision from income_rows order by created_at desc, id limit 25 offset p_income_page * 25),
+  expense_page as (select id, name, amount_minor, spent_on, category, revision from expense_rows order by spent_on desc, created_at desc, id limit 25 offset p_expense_page * 25)
+  select jsonb_build_object(
+    'incomes', coalesce((select jsonb_agg(to_jsonb(r)) from income_page r), '[]'::jsonb),
+    'expenses', coalesce((select jsonb_agg(to_jsonb(r)) from expense_page r), '[]'::jsonb),
+    'fixed', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'amount_minor', amount_minor, 'start_month', start_month, 'end_month', end_month, 'superseded_by', superseded_by) order by onboarding_slot, id) from fixed_rows), '[]'::jsonb),
+    'budget', (select jsonb_build_object('id', id, 'name', name, 'amount_minor', amount_minor, 'revision', revision, 'month', month) from public.budgets where user_id = auth.uid() and month = first_day),
+    'fixed_known', exists (select 1 from public.expenses where user_id = auth.uid() and recurrence = 'monthly' and start_month <= first_day),
+    'savings_plans',coalesce((select jsonb_agg(to_jsonb(r) order by name,id) from savings_rows r),'[]'::jsonb),
+    'goal_count',(select count(*) from public.goals where user_id = auth.uid() and kind = 'financial'),
+    'totals', jsonb_build_object(
+      'income', (select coalesce(sum(amount_minor), 0)::text from income_rows),
+      'variable', (select coalesce(sum(amount_minor), 0)::text from expense_rows),
+      'fixed', (select coalesce(sum(amount_minor), 0)::text from fixed_rows),
+      'savings', (select coalesce(sum(amount_minor),0)::text from savings_rows),
+      'income_count', (select count(*) from income_rows), 'expense_count', (select count(*) from expense_rows)
+    )) into result;
+  return result;
+end; $$;
+revoke all on function public.read_money_month(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.read_money_month(text, integer, integer) to authenticated;

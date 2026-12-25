@@ -46,11 +46,11 @@ export async function GoalBudgetsSection({
                     aria-label={`${budget.name} für ${monthLabel(budget.month)} öffnen`}
                     reload
                   >
-                    Monatsbudget öffnen
+                    Öffnen
                   </TextLink>
                   <TextLink
                     href={`${base}/budgets/${id}?page=${page}`}
-                    aria-label={`Verknüpfung mit ${budget.name} für ${monthLabel(budget.month)} entfernen`}
+                    aria-label={`Verknüpfung entfernen: ${budget.name} für ${monthLabel(budget.month)}`}
                     tone="destructive"
                   >
                     Verknüpfung entfernen

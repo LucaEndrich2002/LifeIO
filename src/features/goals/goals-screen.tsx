@@ -92,7 +92,7 @@ export async function GoalsScreen({
                 href={`/account/goals/${goal.id}`}
                 aria-label={`${goal.name} öffnen`}
               >
-                {personal ? "Persönliches Ziel öffnen" : "Sparziel öffnen"}
+                Öffnen
               </TextLink>
             </li>
           ))}

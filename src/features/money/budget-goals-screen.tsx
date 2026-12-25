@@ -53,7 +53,7 @@ export async function BudgetGoalsScreen({
                 aria-label={`${goal.name} öffnen`}
                 reload
               >
-                Ziel öffnen
+                Öffnen
               </TextLink>
             </li>
           ))}

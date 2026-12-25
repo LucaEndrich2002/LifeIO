@@ -270,7 +270,7 @@ export async function verifyBudgetLinks({
     section
       .getByRole("link", {
         name: new RegExp(
-          `^Verknüpfung mit ${fixture.budgetNames[1]}.*entfernen$`,
+          `^Verknüpfung entfernen: ${fixture.budgetNames[1]} für `,
         ),
       })
       .click();

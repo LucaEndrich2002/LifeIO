@@ -139,6 +139,40 @@ describe("fixed-cost history and monthly variable-expense budgets", () => {
     expect((await fixed(a, "remove", id, {})).error?.code).toBe("42501");
     expect((await month(a, current)).totals.fixed).toBe(90000);
   });
+  it("treats fixed costs as unknown again after the only entry is removed", async () => {
+    const a = await account({ complete: false });
+    const current = monthInZone(new Date(), "Europe/Berlin");
+    const steps: [string, Json][] = [
+      ["income", { decision: "skipped", month: current }],
+      [
+        "expenses",
+        { decision: "saved", items: [{ name: "Miete", amount: 9000000 }] },
+      ],
+      ["goal", { decision: "skipped" }],
+      ["tasks", { decision: "skipped" }],
+      ["complete", {}],
+    ];
+    for (const [revision, [step, payload]] of steps.entries())
+      expect(
+        (
+          await a.client.rpc("save_onboarding_step", {
+            p_step: step,
+            p_payload: payload,
+            p_revision: revision,
+          })
+        ).error,
+        step,
+      ).toBeNull();
+    const before = await month(a, current);
+    expect(before.fixed_known).toBe(true);
+    expect(
+      (await fixed(a, "remove", before.fixed[0]!.id, {})).error,
+    ).toBeNull();
+    expect((await month(a, current)).fixed_known).toBe(false);
+    const entry = { ...fixedInput, month: current };
+    expect((await fixed(a, "create", randomUUID(), entry)).error).toBeNull();
+    expect((await month(a, current)).fixed_known).toBe(true);
+  });
   it("brings the previous version back when a mistaken change is removed", async () => {
     const a = await account();
     const current = monthInZone(new Date(), "Europe/Berlin");

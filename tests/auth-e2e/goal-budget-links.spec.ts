@@ -120,7 +120,7 @@ test("budgets link both goal kinds, navigate both ways and unlink only after con
       .getByRole("link", { name: "Sprache lernen öffnen", exact: true })
       .click();
     await section
-      .getByRole("link", { name: /Verknüpfung mit Alltagsbudget/ })
+      .getByRole("link", { name: /Verknüpfung entfernen: Alltagsbudget/ })
       .click();
     await page.getByRole("button", { name: "Entfernen bestätigen" }).click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
@@ -131,7 +131,7 @@ test("budgets link both goal kinds, navigate both ways and unlink only after con
       section.getByRole("heading", { name: "Alltagsbudget" }),
     ).toBeVisible();
     await section
-      .getByRole("link", { name: /Verknüpfung mit Alltagsbudget/ })
+      .getByRole("link", { name: /Verknüpfung entfernen: Alltagsbudget/ })
       .click();
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Entfernen bestätigen" }).click();
@@ -266,7 +266,7 @@ test("both directions paginate completely and unlinking the last later-page item
       section.getByRole("heading", { name: "Budget 1", exact: true }),
     ).toBeVisible();
     await section
-      .getByRole("link", { name: /Verknüpfung mit Budget 1 / })
+      .getByRole("link", { name: /Verknüpfung entfernen: Budget 1 / })
       .click();
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Entfernen bestätigen" }).click();
