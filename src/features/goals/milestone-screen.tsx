@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { PageHeader } from "@/components/ui/page-header";
 import { milestonePageSchema } from "@/domain/milestones";
 import {
   MilestoneForm,
@@ -62,18 +63,22 @@ export async function MilestoneScreen({
     };
   }
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        {id === "new"
-          ? "Meilenstein anlegen"
-          : action === "remove"
-            ? "Meilenstein entfernen"
-            : "Meilenstein bearbeiten"}
-      </h1>
-      <p className="break-words text-sm text-muted-foreground">
-        {goal.kind === "personal" ? "Persönliches Ziel" : "Sparziel"}:{" "}
-        {goal.name}
-      </p>
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        title={
+          id === "new"
+            ? "Meilenstein anlegen"
+            : action === "remove"
+              ? "Meilenstein entfernen"
+              : "Meilenstein bearbeiten"
+        }
+        description={
+          <span className="break-words">
+            {goal.kind === "personal" ? "Persönliches Ziel" : "Sparziel"}:{" "}
+            {goal.name}
+          </span>
+        }
+      />
       <MilestoneForm initial={initial} />
     </div>
   );

@@ -1,5 +1,7 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { FormAlert } from "@/components/ui/form-alert";
+import { PageHeader } from "@/components/ui/page-header";
 import { supportedTimeZones } from "@/domain/profile";
 import { SignOutButton } from "@/features/auth/sign-out-button";
 import { ProfileForm } from "@/features/profile/profile-form";
@@ -26,24 +28,19 @@ export async function ProfileScreen({
     : null;
   if (onboarding?.error) throw new Error("Onboarding status unavailable.");
   return (
-    <div className="space-y-7">
+    <div className="mx-auto w-full max-w-2xl space-y-8">
       {passwordUpdated && (
-        <p role="status" className="rounded-xl border bg-accent p-4 text-sm">
-          Dein Passwort wurde geändert.
-        </p>
+        <FormAlert
+          role="status"
+          tone="success"
+          message="Dein Passwort wurde geändert."
+        />
       )}
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          Dein Konto
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {profile ? "Dein Profil." : "Richte dein Profil ein."}
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Dein Anzeigename und deine Zeitzone bilden den Anfang deines
-          persönlichen LifeOS.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Dein Konto"
+        title={profile ? "Dein Profil." : "Richte dein Profil ein."}
+        description="Dein Anzeigename und deine Zeitzone bilden den Anfang deines persönlichen LifeOS."
+      />
       <Card>
         <CardContent>
           <ProfileForm
@@ -55,18 +52,20 @@ export async function ProfileScreen({
         </CardContent>
       </Card>
       {profile ? (
-        <Link
+        <ButtonLink
           href={
             onboarding?.data?.completed_at
               ? `/account/money?month=${onboarding.data.month.slice(0, 7)}`
               : "/account/onboarding"
           }
-          className="flex min-h-12 items-center justify-center rounded-xl border border-primary px-5 py-3 text-sm font-medium text-primary"
+          variant="secondary"
+          size="lg"
+          className="w-full"
         >
           {onboarding?.data?.completed_at
             ? "Meine Finanzübersicht öffnen"
             : "Weiter zur Einrichtung"}
-        </Link>
+        </ButtonLink>
       ) : (
         <p className="text-xs leading-relaxed text-muted-foreground">
           Speichere zuerst dein Profil. Danach kannst du Einkommen, Fixkosten
@@ -74,12 +73,9 @@ export async function ProfileScreen({
         </p>
       )}
       {onboarding?.data?.completed_at && (
-        <Link
-          href="/account/home"
-          className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground"
-        >
+        <ButtonLink href="/account/home" size="lg" className="w-full">
           Mein Dashboard öffnen
-        </Link>
+        </ButtonLink>
       )}
       <SignOutButton />
     </div>

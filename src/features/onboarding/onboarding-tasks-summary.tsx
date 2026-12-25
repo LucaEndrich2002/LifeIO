@@ -1,3 +1,4 @@
+import { Card, CardTitle } from "@/components/ui/card";
 import {
   taskDateLabel,
   taskPriorities,
@@ -11,10 +12,10 @@ export function OnboardingTasksSummary({
   tasks: OnboardingData["tasks"];
 }) {
   return (
-    <section className="space-y-3 rounded-xl border p-5">
-      <h2 className="font-semibold">Deine ersten Aufgaben</h2>
+    <Card>
+      <CardTitle>Deine ersten Aufgaben</CardTitle>
       {tasks.length ? (
-        <>
+        <div className="space-y-3">
           <ul className="space-y-3 text-sm">
             {tasks.map((task) => (
               <li key={task.id} className="space-y-1">
@@ -33,13 +34,13 @@ export function OnboardingTasksSummary({
             Nach dem Abschluss kannst du diese Aufgaben in Plan bearbeiten und
             abhaken.
           </p>
-        </>
+        </div>
       ) : (
         <p className="text-sm text-muted-foreground">
           Du startest ohne erste Aufgaben. In Plan kannst du später jederzeit
           eigene Aufgaben anlegen.
         </p>
       )}
-    </section>
+    </Card>
   );
 }

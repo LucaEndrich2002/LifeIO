@@ -8,6 +8,7 @@ test-results
 playwright-auth-report
 test-results-auth
 .cache
+.superpowers
 .tools
 .pnpm-store
 supabase/.temp

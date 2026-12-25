@@ -1,85 +1,185 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Orbit } from "lucide-react";
+import { ArrowLeft, Bell, Orbit, UserRound } from "lucide-react";
 import { AppNavigation } from "@/components/app-navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Badge } from "@/components/ui/badge";
+import { TextLink } from "@/components/ui/text-link";
+import { accountNavigation } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
 
-export function AppShell({ children }: { children: ReactNode }) {
+type ShellMode = "preview" | "account" | "auth";
+
+function SkipLink() {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      <a
-        href="#main-content"
-        className="sr-only fixed top-3 left-3 z-50 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only"
-      >
-        Zum Inhalt springen
-      </a>
-      <aside className="border-b bg-card px-4 py-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0 lg:px-5 lg:py-8">
-        <div className="mb-5 flex items-center justify-between lg:mb-12">
-          <Link
-            href="/"
-            aria-label="LifeOS – Startseite"
-            className="inline-flex items-center gap-2.5 px-2 text-xl font-bold tracking-tight"
-          >
-            <span className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Orbit className="size-5" aria-hidden="true" />
-            </span>
-            LifeOS
-            <span className="ml-1 rounded border px-1.5 py-0.5 text-[9px] font-medium tracking-wider text-muted-foreground">
-              PREVIEW
-            </span>
-          </Link>
+    <a
+      href="#main-content"
+      className="sr-only fixed top-3 left-3 z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only"
+    >
+      Zum Inhalt springen
+    </a>
+  );
+}
+
+function Brand() {
+  return (
+    <Link
+      href="/"
+      aria-label="LifeOS – Startseite"
+      className="inline-flex min-h-11 items-center gap-2.5 rounded-md"
+    >
+      <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+        <Orbit className="size-5" aria-hidden="true" />
+      </span>
+      <span className="font-display text-xl font-medium tracking-tight">
+        LifeOS
+      </span>
+    </Link>
+  );
+}
+
+function DashboardLink() {
+  return (
+    <TextLink href="/" tone="muted" icon={ArrowLeft}>
+      Zur Dashboard-Vorschau
+    </TextLink>
+  );
+}
+
+function Main({
+  className,
+  children,
+}: {
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <main id="main-content" tabIndex={-1} className={className}>
+      {children}
+    </main>
+  );
+}
+
+export function AppShell({
+  mode,
+  children,
+}: {
+  mode: ShellMode;
+  children: ReactNode;
+}) {
+  if (mode === "auth") {
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <SkipLink />
+        <header className="mx-auto flex w-full max-w-md items-center justify-between gap-4 px-6 py-6">
+          <Brand />
+          <ThemeToggle />
+        </header>
+        <Main className="mx-auto w-full max-w-md flex-1 px-6 py-8">
+          {children}
+        </Main>
+        <footer className="mx-auto w-full max-w-md px-6 pb-8">
+          <DashboardLink />
+        </footer>
+      </div>
+    );
+  }
+
+  const account = mode === "account";
+  // DOM order: header before the sidebar so that on mobile the Tab order is
+  // brand → header actions → navigation → main; the grid puts the sidebar
+  // visually left from `lg` on.
+  return (
+    <div className="flex min-h-dvh flex-col lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto]">
+      <SkipLink />
+      <header className="flex h-16 items-center justify-between gap-3 border-b px-4 sm:px-6 lg:col-start-2 lg:row-start-1 lg:px-10">
+        <div className="lg:hidden">
+          <Brand />
+        </div>
+        <p className="eyebrow hidden lg:block">
+          Dein LifeOS{" "}
+          <span className="mx-1 text-muted-foreground" aria-hidden="true">
+            /
+          </span>{" "}
+          {account ? "Persönlicher Bereich" : "Ein guter Anfang"}
+        </p>
+        <div className="flex items-center gap-2">
+          {account ? (
+            <>
+              <TextLink
+                href="/account/notifications"
+                icon={Bell}
+                className="size-11 justify-center lg:hidden"
+              >
+                <span className="sr-only">Hinweise</span>
+              </TextLink>
+              <TextLink
+                href="/account"
+                icon={UserRound}
+                className="size-11 justify-center lg:hidden"
+              >
+                <span className="sr-only">Profil</span>
+              </TextLink>
+            </>
+          ) : (
+            <>
+              <Badge>PREVIEW</Badge>
+              <TextLink href="/account" prefetch={false} tone="primary">
+                Mein Konto
+              </TextLink>
+            </>
+          )}
           <div className="lg:hidden">
             <ThemeToggle />
           </div>
         </div>
-        <p className="mb-3 hidden px-4 text-[10px] font-semibold tracking-[0.18em] text-muted-foreground uppercase lg:block">
-          Dein persönlicher Raum
-        </p>
-        <AppNavigation />
-        <div className="mt-auto hidden px-3 pt-12 lg:block">
-          <div className="mb-6 h-px bg-border" />
-          <p className="text-sm font-medium">Ein Leben. Ein Überblick.</p>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Geld, Zeit und Ziele.
-            <br />
-            Platz für das, was dir wichtig ist.
-          </p>
+      </header>
+      <div
+        className={cn(
+          "lg:sticky lg:top-0 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:flex lg:h-dvh lg:w-60 lg:self-start lg:flex-col lg:gap-8 lg:border-r lg:bg-card lg:px-4 lg:py-6",
+          account && "hidden",
+        )}
+      >
+        <div className="hidden px-2 lg:block">
+          <Brand />
         </div>
-      </aside>
-      <div className="min-w-0">
-        <header className="flex h-16 items-center justify-between border-b px-6 lg:h-20 lg:px-10">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground">
-            DEIN LIFEOS{" "}
-            <span className="mx-2 text-border" aria-hidden="true">
-              /
-            </span>{" "}
-            Ein guter Anfang
-          </p>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/account"
-              prefetch={false}
-              className="inline-flex min-h-11 items-center rounded-md text-xs font-medium text-primary hover:underline"
-            >
-              Mein Konto
-            </Link>
-            <div className="hidden lg:block">
-              <ThemeToggle />
-            </div>
-          </div>
-        </header>
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto max-w-7xl px-6 py-10 outline-none lg:px-10 lg:py-12"
-        >
-          {children}
-        </main>
-        <footer className="mx-auto max-w-7xl px-6 pb-8 text-xs leading-relaxed text-muted-foreground lg:px-10">
-          LifeOS entsteht Schritt für Schritt. Diese Vorschau speichert noch
-          keine persönlichen Daten.
-        </footer>
+        {account ? (
+          <AppNavigation
+            items={accountNavigation}
+            label="Persönliche Bereiche"
+            variant="sidebar"
+          />
+        ) : (
+          // One instance: fixed bottom bar on mobile, sidebar list from `lg`.
+          <AppNavigation variant="bottom" />
+        )}
+        <div className="mt-auto hidden px-2 lg:block">
+          <ThemeToggle />
+        </div>
       </div>
+      <Main className="flex-1 px-6 pt-8 pb-8 lg:col-start-2 lg:px-10 lg:pt-10 lg:pb-10">
+        <div className="mx-auto w-full max-w-6xl">{children}</div>
+      </Main>
+      <footer className="px-6 pb-24 lg:col-start-2 lg:px-10 lg:pb-8">
+        <div className="mx-auto w-full max-w-6xl">
+          {account ? (
+            <DashboardLink />
+          ) : (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              LifeOS entsteht Schritt für Schritt. Diese Vorschau speichert noch
+              keine persönlichen Daten.
+            </p>
+          )}
+        </div>
+      </footer>
+      {account && (
+        <AppNavigation
+          items={accountNavigation.slice(0, 5)}
+          label="Persönliche Bereiche"
+          variant="bottom"
+          className="lg:hidden"
+        />
+      )}
     </div>
   );
 }

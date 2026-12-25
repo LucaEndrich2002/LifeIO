@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Callout } from "@/components/ui/callout";
+import { TextLink } from "@/components/ui/text-link";
 import { budgetAttention, homeGoalStatus } from "@/domain/home";
 import { formatEuro, monthLabel } from "@/domain/money";
 import { taskDateLabel } from "@/domain/tasks";
@@ -16,103 +17,105 @@ export function HomeAttention({
   const hasHints =
     budget || data.overdue.total || data.goals.overdue || late.length;
   return (
-    <section
-      aria-labelledby="home-attention-title"
-      className="space-y-4 rounded-2xl border border-primary/20 bg-accent/40 p-6"
-    >
-      <h2 id="home-attention-title" className="text-xl font-semibold">
-        Ein Blick lohnt sich
-      </h2>
-      {!hasHints && (
-        <p className="text-sm text-muted-foreground">
-          Aktuell keine Hinweise zu deinem Monatsbudget, überfälligen Aufgaben
-          oder den angezeigten Zielen. Hinweise beruhen nur auf deinen
-          gespeicherten Angaben.
-        </p>
-      )}
-      <ul className="space-y-4 text-sm">
-        {budget && (
-          <li>
-            <Link
-              href={`/account/money?month=${data.month}#budget`}
-              className="inline-flex min-h-11 items-center font-medium underline"
-            >
-              {budget === "over"
-                ? "Monatsbudget überschritten"
-                : "Mindestens 90 % deines Monatsbudgets genutzt"}
-            </Link>
-            <p>
-              {monthLabel(data.month)}: {formatEuro(data.money.totals.variable)}{" "}
-              variable Ausgaben bei{" "}
-              {formatEuro(data.money.budget!.amount_minor)} Budget.
+    <section aria-labelledby="home-attention-title">
+      <Callout tone={hasHints ? "warning" : "neutral"} className="sm:p-6">
+        <div className="space-y-4">
+          <h2
+            id="home-attention-title"
+            className="text-lg font-semibold tracking-tight"
+          >
+            Ein Blick lohnt sich
+          </h2>
+          {!hasHints && (
+            <p className="text-muted-foreground">
+              Aktuell keine Hinweise zu deinem Monatsbudget, überfälligen
+              Aufgaben oder den angezeigten Zielen. Hinweise beruhen nur auf
+              deinen gespeicherten Angaben.
             </p>
-          </li>
-        )}
-        {data.overdue.total > 0 && (
-          <li>
-            <p className="font-medium">
-              {data.overdue.total}{" "}
-              {data.overdue.total === 1
-                ? "überfällige Aufgabe"
-                : "überfällige Aufgaben"}
-            </p>
-            <ul className="mt-2 space-y-1">
-              {data.overdue.items.map((task) => (
-                <li key={task.id}>
-                  <Link
-                    href={`/account/plan/${task.id}`}
-                    className="inline-flex min-h-11 items-center break-words underline"
-                  >
-                    {task.title} · fällig {taskDateLabel(task.due_on!)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {data.overdue.total > 3 && (
-              <Link
-                href="/account/plan?view=all&status=open"
-                className="inline-flex min-h-11 items-center underline"
-              >
-                Alle offenen Aufgaben ansehen
-              </Link>
+          )}
+          <ul className="space-y-4">
+            {budget && (
+              <li>
+                <TextLink
+                  href={`/account/money?month=${data.month}#budget`}
+                  className="font-medium"
+                >
+                  {budget === "over"
+                    ? "Monatsbudget überschritten"
+                    : "Mindestens 90 % deines Monatsbudgets genutzt"}
+                </TextLink>
+                <p>
+                  {monthLabel(data.month)}:{" "}
+                  {formatEuro(data.money.totals.variable)} variable Ausgaben bei{" "}
+                  {formatEuro(data.money.budget!.amount_minor)} Budget.
+                </p>
+              </li>
             )}
-          </li>
-        )}
-        {data.goals.overdue > 0 && (
-          <li>
-            <Link
-              href={`/account/home?month=${data.month}#home-goals`}
-              className="inline-flex min-h-11 items-center font-medium underline"
-            >
-              {data.goals.overdue}{" "}
-              {data.goals.overdue === 1
-                ? "offenes Ziel hat sein Zieldatum überschritten"
-                : "offene Ziele haben ihr Zieldatum überschritten"}
-            </Link>
-            <p>
-              Die frühesten offenen Zieldaten stehen auf der ersten Zielseite.
-            </p>
-          </li>
-        )}
-        {late.map((goal) => (
-          <li key={goal.id}>
-            <Link
-              href={`/account/goals/${goal.id}`}
-              className="inline-flex min-h-11 items-center break-words font-medium underline"
-            >
-              {goal.name}: Prognose nach dem Zieldatum
-            </Link>
-            <p>
-              Der tatsächliche Sparstand und die geplanten Raten reichen
-              voraussichtlich nicht bis {taskDateLabel(goal.deadline!)}.
-            </p>
-          </li>
-        ))}
-      </ul>
-      <p className="text-xs text-muted-foreground">
-        Budget: gewählter Monat. Fristen: heute. Sparprognose-Hinweise: Ziele
-        auf dieser Seite.
-      </p>
+            {data.overdue.total > 0 && (
+              <li>
+                <p className="font-medium">
+                  {data.overdue.total}{" "}
+                  {data.overdue.total === 1
+                    ? "überfällige Aufgabe"
+                    : "überfällige Aufgaben"}
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {data.overdue.items.map((task) => (
+                    <li key={task.id}>
+                      <TextLink
+                        href={`/account/plan/${task.id}`}
+                        className="break-words"
+                      >
+                        {task.title} · fällig {taskDateLabel(task.due_on!)}
+                      </TextLink>
+                    </li>
+                  ))}
+                </ul>
+                {data.overdue.total > 3 && (
+                  <TextLink href="/account/plan?view=all&status=open">
+                    Alle offenen Aufgaben ansehen
+                  </TextLink>
+                )}
+              </li>
+            )}
+            {data.goals.overdue > 0 && (
+              <li>
+                <TextLink
+                  href={`/account/home?month=${data.month}#home-goals`}
+                  className="font-medium"
+                >
+                  {data.goals.overdue}{" "}
+                  {data.goals.overdue === 1
+                    ? "offenes Ziel hat sein Zieldatum überschritten"
+                    : "offene Ziele haben ihr Zieldatum überschritten"}
+                </TextLink>
+                <p>
+                  Die frühesten offenen Zieldaten stehen auf der ersten
+                  Zielseite.
+                </p>
+              </li>
+            )}
+            {late.map((goal) => (
+              <li key={goal.id}>
+                <TextLink
+                  href={`/account/goals/${goal.id}`}
+                  className="break-words font-medium"
+                >
+                  {goal.name}: Prognose nach dem Zieldatum
+                </TextLink>
+                <p>
+                  Der tatsächliche Sparstand und die geplanten Raten reichen
+                  voraussichtlich nicht bis {taskDateLabel(goal.deadline!)}.
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className={hasHints ? "text-xs" : "text-xs text-muted-foreground"}>
+            Budget: gewählter Monat. Fristen: heute. Sparprognose-Hinweise:
+            Ziele auf dieser Seite.
+          </p>
+        </div>
+      </Callout>
     </section>
   );
 }

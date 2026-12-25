@@ -2,6 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { FlaskConical } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export function PreviewSwitcher({
@@ -14,7 +16,7 @@ export function PreviewSwitcher({
   const [view, setView] = useState<"example" | "empty">("example");
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="flex items-start gap-3">
           <FlaskConical
             className="mt-0.5 size-4 shrink-0 text-primary"
@@ -30,7 +32,7 @@ export function PreviewSwitcher({
         <div
           role="group"
           aria-label="Vorschauansicht"
-          className="flex shrink-0 gap-1 rounded-xl bg-muted p-1"
+          className="flex shrink-0 gap-1 rounded-lg bg-muted p-1"
         >
           {(
             [
@@ -38,24 +40,25 @@ export function PreviewSwitcher({
               ["empty", "Ohne Einträge"],
             ] as const
           ).map(([value, label]) => (
-            <button
+            <Button
               key={value}
               type="button"
+              variant="ghost"
               aria-pressed={view === value}
               aria-controls="dashboard-preview"
               onClick={() => setView(value)}
               className={cn(
-                "min-h-10 flex-1 rounded-lg px-3 text-xs font-medium transition-colors",
+                "flex-1 border",
                 view === value
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? "border-input-border bg-card text-foreground hover:bg-card"
+                  : "border-transparent text-muted-foreground hover:bg-card hover:text-foreground",
               )}
             >
               {label}
-            </button>
+            </Button>
           ))}
         </div>
-      </div>
+      </Card>
       <div id="dashboard-preview">{view === "example" ? example : empty}</div>
     </>
   );

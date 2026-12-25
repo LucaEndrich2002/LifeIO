@@ -1,6 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Card } from "@/components/ui/card";
+import { ConfirmCheckbox } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
 import { OnboardingField } from "@/features/onboarding/onboarding-field";
 import { amountInput } from "@/domain/money";
 import type { OnboardingStep } from "@/domain/onboarding";
@@ -103,29 +108,28 @@ export function OnboardingForm({
               Was möchtest du angeben?
             </legend>
             {["saved", "skipped"].map((value, index) => (
-              <label
+              <ConfirmCheckbox
                 key={value}
-                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm"
+                type="radio"
+                name="decision"
+                value={value}
+                checked={decision === value}
+                onChange={() => setDecision(value)}
+                className="cursor-pointer"
               >
-                <input
-                  type="radio"
-                  name="decision"
-                  value={value}
-                  checked={decision === value}
-                  onChange={() => setDecision(value)}
-                  className="size-4 shrink-0 accent-primary"
-                />
                 {labels[step][index]}
-              </label>
+              </ConfirmCheckbox>
             ))}
           </fieldset>
         )}
         {decision === "skipped" && step !== "review" && (
-          <p className="rounded-xl bg-muted p-4 text-sm leading-relaxed">
-            {step === "tasks"
-              ? "Du startest ohne erste Aufgaben. Bereits in diesem Schritt gespeicherte Aufgaben werden beim Fortfahren entfernt. Später kannst du in Plan jederzeit Aufgaben anlegen."
-              : "Wir speichern deine Entscheidung ohne einen Finanzdatensatz. Bereits in diesem Schritt gespeicherte Angaben werden beim Fortfahren entfernt."}
-          </p>
+          <Callout tone="info">
+            <p>
+              {step === "tasks"
+                ? "Du startest ohne erste Aufgaben. Bereits in diesem Schritt gespeicherte Aufgaben werden beim Fortfahren entfernt. Später kannst du in Plan jederzeit Aufgaben anlegen."
+                : "Wir speichern deine Entscheidung ohne einen Finanzdatensatz. Bereits in diesem Schritt gespeicherte Angaben werden beim Fortfahren entfernt."}
+            </p>
+          </Callout>
         )}
         {decision === "saved" && (step === "income" || step === "goal") && (
           <OnboardingField
@@ -156,67 +160,63 @@ export function OnboardingForm({
         {decision === "saved" && step === "expenses" && (
           <div className="space-y-4">
             {items.map((item, index) => (
-              <fieldset
-                key={item.key}
-                className="min-w-0 space-y-4 rounded-xl border p-4"
-              >
-                <legend className="px-2 text-sm font-medium">
-                  Fixkosten {index + 1}
-                </legend>
-                <OnboardingField
-                  id={`expense-${item.key}-name`}
-                  name="expense_name"
-                  label={`Bezeichnung ${index + 1}`}
-                  maxLength={80}
-                  value={item.name}
-                  onChange={(event) =>
-                    setItems(
-                      items.map((row) =>
-                        row.key === item.key
-                          ? { ...row, name: event.target.value }
-                          : row,
-                      ),
-                    )
-                  }
-                  error={errors[`items.${index}.name`]}
-                />
-                <OnboardingField
-                  id={`expense-${item.key}-amount`}
-                  name="expense_amount"
-                  label={`Monatsbetrag ${index + 1} (€)`}
-                  inputMode="decimal"
-                  value={item.amount}
-                  onChange={(event) =>
-                    setItems(
-                      items.map((row) =>
-                        row.key === item.key
-                          ? { ...row, amount: event.target.value }
-                          : row,
-                      ),
-                    )
-                  }
-                  error={errors[`items.${index}.amount`]}
-                />
-                <button
-                  type="button"
-                  className="min-h-11 text-sm text-muted-foreground underline"
-                  onClick={() =>
-                    setItems(items.filter((row) => row.key !== item.key))
-                  }
-                >
-                  Fixkosten {index + 1} entfernen
-                </button>
-              </fieldset>
+              <Card key={item.key}>
+                <fieldset className="min-w-0 space-y-4">
+                  <legend className="text-sm font-medium">
+                    Fixkosten {index + 1}
+                  </legend>
+                  <OnboardingField
+                    id={`expense-${item.key}-name`}
+                    name="expense_name"
+                    label={`Bezeichnung ${index + 1}`}
+                    maxLength={80}
+                    value={item.name}
+                    onChange={(event) =>
+                      setItems(
+                        items.map((row) =>
+                          row.key === item.key
+                            ? { ...row, name: event.target.value }
+                            : row,
+                        ),
+                      )
+                    }
+                    error={errors[`items.${index}.name`]}
+                  />
+                  <OnboardingField
+                    id={`expense-${item.key}-amount`}
+                    name="expense_amount"
+                    label={`Monatsbetrag ${index + 1} (€)`}
+                    inputMode="decimal"
+                    value={item.amount}
+                    onChange={(event) =>
+                      setItems(
+                        items.map((row) =>
+                          row.key === item.key
+                            ? { ...row, amount: event.target.value }
+                            : row,
+                        ),
+                      )
+                    }
+                    error={errors[`items.${index}.amount`]}
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() =>
+                      setItems(items.filter((row) => row.key !== item.key))
+                    }
+                  >
+                    Fixkosten {index + 1} entfernen
+                  </Button>
+                </fieldset>
+              </Card>
             ))}
-            {errors.items && (
-              <p role="alert" className="text-sm text-destructive">
-                {errors.items}
-              </p>
-            )}
-            <button
+            <FormAlert message={errors.items} />
+            <Button
               type="button"
+              variant="secondary"
               disabled={items.length >= 20}
-              className="min-h-12 w-full rounded-xl border px-4 text-sm font-medium disabled:opacity-50"
+              className="w-full"
               onClick={() =>
                 setItems([
                   ...items,
@@ -229,7 +229,7 @@ export function OnboardingForm({
               }
             >
               Weitere Fixkosten hinzufügen
-            </button>
+            </Button>
           </div>
         )}
         {decision === "saved" && step === "goal" && (
@@ -280,28 +280,19 @@ export function OnboardingForm({
             Tausendertrennzeichen. Höchstens 999.999.999,99 € je Betrag.
           </p>
         )}
-        <button
-          disabled={pending}
-          className="min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
-        >
+        <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending
             ? "Speichern …"
             : step === "review"
               ? "Einrichtung abschließen"
               : "Speichern und weiter"}
-        </button>
+        </Button>
       </fieldset>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-4 text-sm">
-          <p>{state.message}</p>
-          <a
-            href={`/account/onboarding/${step}`}
-            className="inline-flex min-h-11 items-center font-medium underline"
-          >
-            Aktuellen Stand neu laden
-          </a>
-        </div>
-      )}
+      <FormAlert
+        message={state.message}
+        recoveryHref={`/account/onboarding/${step}`}
+        recoveryLabel="Aktuellen Stand neu laden"
+      />
     </form>
   );
 }

@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 import { AuthForm } from "@/features/auth/auth-form";
 import type { AuthMode } from "@/features/auth/form-state";
 import {
@@ -65,18 +66,12 @@ const screens = {
 export function AuthScreen({ mode }: { mode: AuthMode }) {
   const screen = screens[mode];
   return (
-    <div className="space-y-7">
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          Dein persönlicher Raum
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {screen.title}
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          {screen.description}
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        eyebrow="Dein persönlicher Raum"
+        title={screen.title}
+        description={screen.description}
+      />
       <Card>
         <CardContent>
           <AuthForm
@@ -87,52 +82,34 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
           />
         </CardContent>
       </Card>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-primary">
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {mode !== "login" && (
-          <Link
-            href="/auth/login"
-            className="inline-flex min-h-11 items-center rounded-md hover:underline"
-          >
+          <TextLink href="/auth/login" tone="primary">
             Zur Anmeldung
-          </Link>
+          </TextLink>
         )}
         {mode === "login" && (
           <>
-            <Link
-              href="/auth/signup"
-              className="inline-flex min-h-11 items-center rounded-md hover:underline"
-            >
+            <TextLink href="/auth/signup" tone="primary">
               Konto erstellen
-            </Link>
-            <Link
-              href="/auth/recover"
-              className="inline-flex min-h-11 items-center rounded-md hover:underline"
-            >
+            </TextLink>
+            <TextLink href="/auth/recover" tone="primary">
               Passwort vergessen?
-            </Link>
-            <Link
-              href="/auth/confirm"
-              className="inline-flex min-h-11 items-center rounded-md hover:underline"
-            >
+            </TextLink>
+            <TextLink href="/auth/confirm" tone="primary">
               E-Mail bestätigen
-            </Link>
+            </TextLink>
           </>
         )}
         {mode === "recovery" && (
-          <Link
-            href="/auth/recover"
-            className="inline-flex min-h-11 items-center rounded-md hover:underline"
-          >
+          <TextLink href="/auth/recover" tone="primary">
             Neuen Code anfordern
-          </Link>
+          </TextLink>
         )}
         {mode === "confirm" && (
-          <Link
-            href="/auth/resend"
-            className="inline-flex min-h-11 items-center rounded-md hover:underline"
-          >
+          <TextLink href="/auth/resend" tone="primary">
             Neuen Code anfordern
-          </Link>
+          </TextLink>
         )}
       </div>
     </div>

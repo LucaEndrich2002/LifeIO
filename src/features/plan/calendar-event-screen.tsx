@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { calendarQuerySchema, type CalendarSearch } from "@/domain/calendar";
 import { calendarLocal, calendarStamp } from "@/domain/calendar-time";
 import { dateInZone } from "@/domain/transactions";
 import { supportedTimeZones } from "@/domain/profile";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 import {
   CalendarForm,
   type CalendarInitial,
@@ -72,31 +74,35 @@ export async function CalendarEventScreen({
     };
   }
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        {id === "new"
-          ? "Termin anlegen"
-          : action === "remove"
-            ? "Termin löschen"
-            : "Termin bearbeiten"}
-      </h1>
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        eyebrow="Plan · Kalender"
+        title={
+          id === "new"
+            ? "Termin anlegen"
+            : action === "remove"
+              ? "Termin löschen"
+              : "Termin bearbeiten"
+        }
+      />
       {summary && (
-        <div className="space-y-2 rounded-xl border p-4 text-sm">
+        <Card className="gap-2 text-sm">
           <p className="break-words font-semibold">{summary.title}</p>
           <p>
             {summary.start} bis {summary.end}
           </p>
-          <p>Terminzeitzone: {summary.zone}</p>
-        </div>
+          <p className="text-muted-foreground">
+            Terminzeitzone: {summary.zone}
+          </p>
+        </Card>
       )}
-      <CalendarForm initial={initial} timeZones={supportedTimeZones} />
+      <Card>
+        <CalendarForm initial={initial} timeZones={supportedTimeZones} />
+      </Card>
       {id !== "new" && action !== "remove" && (
-        <Link
-          href={`/account/plan/calendar/${id}/goals`}
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
+        <TextLink href={`/account/plan/calendar/${id}/goals`}>
           Verknüpfte Ziele
-        </Link>
+        </TextLink>
       )}
     </div>
   );

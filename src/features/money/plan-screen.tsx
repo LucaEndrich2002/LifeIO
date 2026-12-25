@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 import { monthInZone, monthSchema } from "@/domain/money";
 import { nextMonth } from "@/domain/plans";
 import { PlanForm, type PlanInitial } from "@/features/money/plan-form";
@@ -55,45 +56,35 @@ export async function PlanScreen({
       if (!data) notFound();
       if (data.superseded_by)
         return (
-          <div className="space-y-5">
-            <h1 className="text-3xl font-semibold">Früherer Fixkostenstand</h1>
-            <p>
-              Diese Angaben bleiben für frühere Monate erhalten. Eine spätere
-              Fassung ist bereits gespeichert.
-            </p>
-            <Link
-              className="inline-flex min-h-11 items-center underline"
-              href={`/account/money/fixed/${data.superseded_by}?month=${selected.data}`}
-            >
-              Spätere Fassung öffnen
-            </Link>
-            <br />
-            <Link
-              className="underline"
-              href={`/account/money?month=${selected.data}`}
-            >
-              Zur Monatsübersicht
-            </Link>
+          <div className="mx-auto w-full max-w-2xl space-y-8">
+            <PageHeader
+              title="Früherer Fixkostenstand"
+              description="Diese Angaben bleiben für frühere Monate erhalten. Eine spätere Fassung ist bereits gespeichert."
+            />
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              <TextLink
+                href={`/account/money/fixed/${data.superseded_by}?month=${selected.data}`}
+              >
+                Spätere Fassung öffnen
+              </TextLink>
+              <TextLink href={`/account/money?month=${selected.data}`}>
+                Zur Monatsübersicht
+              </TextLink>
+            </div>
           </div>
         );
       const start = data.start_month!.slice(0, 7);
       const firstChange = nextMonth(start);
       if (!ending && (!firstChange || data.end_month?.slice(0, 7) === start))
         return (
-          <div className="space-y-5">
-            <h1 className="text-3xl font-semibold">
-              Keine spätere Änderung möglich
-            </h1>
-            <p>
-              Diese Fassung gilt nur für ihren Startmonat oder endet am letzten
-              unterstützten Monat. Ihre Werte bleiben erhalten.
-            </p>
-            <Link
-              className="inline-flex min-h-11 items-center underline"
-              href={`/account/money?month=${selected.data}`}
-            >
+          <div className="mx-auto w-full max-w-2xl space-y-8">
+            <PageHeader
+              title="Keine spätere Änderung möglich"
+              description="Diese Fassung gilt nur für ihren Startmonat oder endet am letzten unterstützten Monat. Ihre Werte bleiben erhalten."
+            />
+            <TextLink href={`/account/money?month=${selected.data}`}>
               Zur Monatsübersicht
-            </Link>
+            </TextLink>
           </div>
         );
       const min = ending ? start : firstChange!;
@@ -135,22 +126,19 @@ export async function PlanScreen({
     }
   }
   return (
-    <div className="space-y-7">
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          Money · EUR
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {kind === "fixed" ? "Fixkosten" : "Monatsbudget"}{" "}
-          {initial.operation === "create"
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        eyebrow="Money · EUR"
+        title={`${kind === "fixed" ? "Fixkosten" : "Monatsbudget"} ${
+          initial.operation === "create"
             ? "anlegen"
             : initial.operation === "end"
               ? "beenden"
               : initial.operation === "delete"
                 ? "löschen"
-                : "ändern"}
-        </h1>
-      </div>
+                : "ändern"
+        }`}
+      />
       <PlanForm
         key={`${kind}-${id}-${initial.operation}`}
         kind={kind}

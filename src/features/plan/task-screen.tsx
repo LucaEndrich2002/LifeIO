@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { taskQuerySchema } from "@/domain/tasks";
 import { dateInZone } from "@/domain/transactions";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 import { TaskForm, type TaskInitial } from "@/features/plan/task-form";
 import type { TaskSearch } from "@/features/plan/tasks-screen";
 import { requireMoneyAccount } from "@/server/money";
@@ -49,22 +51,22 @@ export async function TaskScreen({
     };
   }
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        {id === "new"
-          ? "Aufgabe anlegen"
-          : action === "remove"
-            ? "Aufgabe löschen"
-            : "Aufgabe bearbeiten"}
-      </h1>
-      <TaskForm initial={initial} />
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        eyebrow="Plan · Aufgaben"
+        title={
+          id === "new"
+            ? "Aufgabe anlegen"
+            : action === "remove"
+              ? "Aufgabe löschen"
+              : "Aufgabe bearbeiten"
+        }
+      />
+      <Card>
+        <TaskForm initial={initial} />
+      </Card>
       {id !== "new" && action !== "remove" && (
-        <Link
-          href={`/account/plan/${id}/goals`}
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Verknüpfte Ziele
-        </Link>
+        <TextLink href={`/account/plan/${id}/goals`}>Verknüpfte Ziele</TextLink>
       )}
     </div>
   );

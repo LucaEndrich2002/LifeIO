@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 import { linkPageSchema } from "@/domain/goal-budget-links";
 import {
   goalPlanHref,
@@ -52,14 +54,16 @@ export async function GoalPlanLinkScreen({
     id === "new" &&
     (await planLinkExists(account, goalId, kind.data, targetId));
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        {id === "new"
-          ? `${planKindLabel[kind.data]} verknüpfen`
-          : "Verknüpfung entfernen"}
-      </h1>
-      <p className="break-words text-sm">Ziel: {goal.name}</p>
-      <div className="rounded-xl border p-4">
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <PageHeader
+        title={
+          id === "new"
+            ? `${planKindLabel[kind.data]} verknüpfen`
+            : "Verknüpfung entfernen"
+        }
+        description={<span className="break-words">Ziel: {goal.name}</span>}
+      />
+      <div className="rounded-lg border bg-card p-4">
         <PlanTargetSummary target={target} zone={account.profile.time_zone} />
       </div>
       <p className="text-sm text-muted-foreground">
@@ -70,12 +74,9 @@ export async function GoalPlanLinkScreen({
           <p role="status">
             Dieser Eintrag ist bereits mit dem Ziel verknüpft.
           </p>
-          <a
-            href={goalPlanHref(goalId, kind.data)}
-            className="inline-flex min-h-11 items-center underline"
-          >
+          <TextLink href={goalPlanHref(goalId, kind.data)} reload>
             Zu den Verknüpfungen
-          </a>
+          </TextLink>
         </div>
       ) : (
         <GoalPlanLinkForm

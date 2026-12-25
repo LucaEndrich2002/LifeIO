@@ -1,6 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { TextLink } from "@/components/ui/text-link";
 import { amountInput, formatEuro, monthLabel } from "@/domain/money";
 import type { FormState } from "@/features/auth/form-state";
 import { savePlan } from "@/server/plan-actions";
@@ -90,7 +93,7 @@ export function PlanForm({
           {kind === "fixed" ? "Fixkosten" : "Monatsbudget"}
         </legend>
         {initial.operation !== "create" && (
-          <div className="space-y-2 rounded-xl border p-4 text-sm">
+          <div className="space-y-2 rounded-lg border bg-card p-4 text-sm">
             <p className="break-words font-medium">
               {initial.name} · {formatEuro(initial.amount!)}
             </p>
@@ -111,68 +114,57 @@ export function PlanForm({
                 : "Die Fixkosten zählen in jedem gültigen Monat einmal. Der letzte Monat zählt noch mit; ohne Endmonat läuft die Planung weiter. Erfasse diese Beträge nicht zusätzlich als variable Ausgabe."}
         </p>
         {fields.map((field) => (
-          <div key={field.name}>
-            <label
-              htmlFor={`plan-${field.name}`}
-              className="mb-2 block text-sm font-medium"
-            >
-              {field.label}
-            </label>
-            <input
-              id={`plan-${field.name}`}
-              name={field.name}
-              type={field.type}
-              inputMode={field.name === "amount" ? "decimal" : undefined}
-              min={field.type === "month" ? "2000-01" : undefined}
-              max={field.type === "month" ? "2100-12" : undefined}
-              maxLength={field.name === "name" ? 80 : undefined}
-              readOnly={
-                kind === "budget" &&
-                initial.operation === "update" &&
-                field.name === "month"
-              }
-              value={values[field.name]}
-              onChange={(event) =>
-                setValues({ ...values, [field.name]: event.target.value })
-              }
-              aria-invalid={!!errors[field.name]}
-              aria-describedby={`${field.name}-error${field.name === "amount" ? " amount-help" : ""}`}
-              className="min-h-12 w-full rounded-xl border bg-background px-3 text-base read-only:bg-muted"
-            />
-            {field.name === "amount" && (
-              <p
-                id="amount-help"
-                className="mt-2 text-xs text-muted-foreground"
-              >
-                Positiv, höchstens 999.999.999,99 €. Komma oder Punkt, ohne
-                Tausendertrennzeichen.
-              </p>
+          <Field
+            key={field.name}
+            id={`plan-${field.name}`}
+            label={field.label}
+            help={
+              field.name === "amount"
+                ? "Positiv, höchstens 999.999.999,99 €. Komma oder Punkt, ohne Tausendertrennzeichen."
+                : undefined
+            }
+            helpId={field.name === "amount" ? "amount-help" : undefined}
+            error={errors[field.name]}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                name={field.name}
+                type={field.type}
+                inputMode={field.name === "amount" ? "decimal" : undefined}
+                min={field.type === "month" ? "2000-01" : undefined}
+                max={field.type === "month" ? "2100-12" : undefined}
+                maxLength={field.name === "name" ? 80 : undefined}
+                readOnly={
+                  kind === "budget" &&
+                  initial.operation === "update" &&
+                  field.name === "month"
+                }
+                value={values[field.name]}
+                onChange={(event) =>
+                  setValues({ ...values, [field.name]: event.target.value })
+                }
+              />
             )}
-            <p id={`${field.name}-error`} className="mt-2 text-sm">
-              {errors[field.name]}
-            </p>
-          </div>
+          </Field>
         ))}
         {destructive && (
-          <label className="flex min-h-12 items-start gap-3 rounded-xl border p-4 text-sm">
-            <input
-              type="checkbox"
-              name="confirm"
-              value="yes"
-              checked={confirmed}
-              onChange={(event) => setConfirmed(event.target.checked)}
-              className="mt-1 size-4 shrink-0"
-            />
-            <span>
-              {initial.operation === "end"
-                ? "Fixkosten nach dem gewählten Monat beenden"
-                : "Dieses Monatsbudget endgültig löschen. Meine Ausgaben bleiben erhalten."}
-            </span>
-          </label>
+          <ConfirmCheckbox
+            name="confirm"
+            value="yes"
+            checked={confirmed}
+            onChange={(event) => setConfirmed(event.target.checked)}
+          >
+            {initial.operation === "end"
+              ? "Fixkosten nach dem gewählten Monat beenden"
+              : "Dieses Monatsbudget endgültig löschen. Meine Ausgaben bleiben erhalten."}
+          </ConfirmCheckbox>
         )}
-        <button
+        <Button
           disabled={pending}
-          className="min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
+          size="lg"
+          variant={destructive ? "destructive" : "primary"}
+          className="w-full sm:w-auto"
         >
           {pending
             ? "Speichern …"
@@ -183,29 +175,19 @@ export function PlanForm({
                 : kind === "fixed"
                   ? "Fixkosten speichern"
                   : "Budget speichern"}
-        </button>
+        </Button>
       </fieldset>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-4 text-sm">
-          <p>{state.message}</p>
-          <a
-            href={
-              kind === "fixed"
-                ? `/account/money/fixed?month=${initial.return_month}`
-                : `/account/money?month=${initial.return_month}`
-            }
-            className="inline-flex min-h-11 items-center underline"
-          >
-            Aktuellen Stand öffnen
-          </a>
-        </div>
-      )}
-      <Link
-        href={`/account/money?month=${initial.return_month}`}
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
+      <FormAlert
+        message={state.message}
+        recoveryHref={
+          kind === "fixed"
+            ? `/account/money/fixed?month=${initial.return_month}`
+            : `/account/money?month=${initial.return_month}`
+        }
+      />
+      <TextLink href={`/account/money?month=${initial.return_month}`}>
         Abbrechen und zurück
-      </Link>
+      </TextLink>
     </form>
   );
 }

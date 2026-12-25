@@ -1,6 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { SegmentedNav } from "@/components/ui/segmented-nav";
+import { TextLink } from "@/components/ui/text-link";
 import {
   goalPlanHref,
   planTargetHref,
@@ -15,7 +20,6 @@ import {
   loadPlanCandidates,
 } from "@/server/goal-plan-links";
 import { PlanTargetSummary } from "@/features/plan/plan-target-summary";
-import { LinkPages } from "@/features/goals/link-pages";
 export async function GoalPlanLinksScreen({
   goalId,
   query,
@@ -34,37 +38,29 @@ export async function GoalPlanLinksScreen({
     : await loadGoalPlanLinks(account, goalId, kind, page);
   const plural = kind === "task" ? "Aufgaben" : "Termine";
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        {choosing ? `${planKindLabel[kind]} auswählen` : `Verknüpfte ${plural}`}
-      </h1>
-      <p className="break-words text-sm">Ziel: {goal.name}</p>
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader
+        title={
+          choosing ? `${planKindLabel[kind]} auswählen` : `Verknüpfte ${plural}`
+        }
+        description={<span className="break-words">Ziel: {goal.name}</span>}
+      />
       <p className="text-sm text-muted-foreground">
         Die Verknüpfung hilft deiner Planung. Sie verändert weder den
         Ziel-Fortschritt noch Geldbeträge.
       </p>
-      <nav
-        aria-label="Ziel-Plan-Ansicht"
-        className="flex flex-wrap gap-5 text-sm"
-      >
-        {(["task", "event"] as const).map((value) => (
-          <Link
-            key={value}
-            href={goalPlanHref(goalId, value, 0, mode)}
-            aria-current={kind === value ? "page" : undefined}
-            className="inline-flex min-h-11 items-center underline aria-[current=page]:font-bold"
-          >
-            {value === "task" ? "Aufgaben" : "Termine"}
-          </Link>
-        ))}
-      </nav>
+      <SegmentedNav
+        label="Ziel-Plan-Ansicht"
+        items={(["task", "event"] as const).map((value) => ({
+          href: goalPlanHref(goalId, value, 0, mode),
+          label: value === "task" ? "Aufgaben" : "Termine",
+          current: kind === value,
+        }))}
+      />
       {!choosing && (
-        <Link
-          href={goalPlanHref(goalId, kind, 0, "choose")}
-          className="inline-flex min-h-12 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
-        >
+        <ButtonLink href={goalPlanHref(goalId, kind, 0, "choose")}>
           {planKindLabel[kind]} verknüpfen
-        </Link>
+        </ButtonLink>
       )}
       <p role="status" className="text-sm">
         {data.count} {data.count === 1 ? planKindLabel[kind] : plural}{" "}
@@ -75,37 +71,35 @@ export async function GoalPlanLinksScreen({
           {data.items.map(({ link_id, target }) => (
             <li
               key={target.item.id}
-              className="space-y-3 rounded-xl border p-4"
+              className="space-y-3 rounded-lg border bg-card p-4"
             >
               <PlanTargetSummary
                 target={target}
                 zone={account.profile.time_zone}
               />
-              <div className="flex flex-wrap gap-5 text-sm">
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
                 {choosing ? (
-                  <Link
+                  <TextLink
                     href={`/account/goals/${goalId}/plan/${kind}/new?target=${target.item.id}&page=${page}`}
                     aria-label={`${target.item.title} auswählen`}
-                    className="inline-flex min-h-11 items-center underline"
                   >
                     Auswählen
-                  </Link>
+                  </TextLink>
                 ) : (
                   <>
-                    <Link
+                    <TextLink
                       href={planTargetHref(kind, target.item.id)}
                       aria-label={`${target.item.title} öffnen`}
-                      className="inline-flex min-h-11 items-center underline"
                     >
                       {planKindLabel[kind]} öffnen
-                    </Link>
-                    <Link
+                    </TextLink>
+                    <TextLink
                       href={`/account/goals/${goalId}/plan/${kind}/${link_id}?page=${page}`}
                       aria-label={`Verknüpfung mit ${target.item.title} entfernen`}
-                      className="inline-flex min-h-11 items-center underline"
+                      tone="destructive"
                     >
                       Verknüpfung entfernen
-                    </Link>
+                    </TextLink>
                   </>
                 )}
               </div>
@@ -113,7 +107,7 @@ export async function GoalPlanLinksScreen({
           ))}
         </ul>
       ) : (
-        <div className="space-y-3 rounded-xl border p-4 text-sm">
+        <Card className="gap-3 text-sm">
           <p>
             {data.count
               ? "Auf dieser Seite gibt es keine Einträge. Gehe zur vorherigen Seite."
@@ -122,40 +116,36 @@ export async function GoalPlanLinksScreen({
                 : `Mit diesem Ziel sind noch keine ${plural} verknüpft.`}
           </p>
           {choosing && !data.count && (
-            <Link
-              href={
-                kind === "task"
-                  ? "/account/plan/new"
-                  : "/account/plan/calendar/new"
-              }
-              className="inline-flex min-h-11 items-center underline"
-            >
-              {planKindLabel[kind]} anlegen
-            </Link>
+            <div>
+              <TextLink
+                href={
+                  kind === "task"
+                    ? "/account/plan/new"
+                    : "/account/plan/calendar/new"
+                }
+              >
+                {planKindLabel[kind]} anlegen
+              </TextLink>
+            </div>
           )}
-        </div>
+        </Card>
       )}
-      <LinkPages
+      <Pagination
+        label={choosing ? "Auswahlseiten" : "Verknüpfungsseiten"}
         page={page}
         count={data.count}
-        label={choosing ? "Auswahlseiten" : "Verknüpfungsseiten"}
-        unit={choosing ? "Einträge" : undefined}
+        unit={choosing ? "Einträge" : "Verknüpfungen"}
         href={(value) => goalPlanHref(goalId, kind, value, mode)}
+        reload
       />
-      {choosing && (
-        <Link
-          href={goalPlanHref(goalId, kind)}
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Zu den Verknüpfungen
-        </Link>
-      )}
-      <Link
-        href={`/account/goals/${goalId}`}
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
-        Zurück zum Ziel
-      </Link>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        {choosing && (
+          <TextLink href={goalPlanHref(goalId, kind)}>
+            Zu den Verknüpfungen
+          </TextLink>
+        )}
+        <TextLink href={`/account/goals/${goalId}`}>Zurück zum Ziel</TextLink>
+      </div>
     </div>
   );
 }

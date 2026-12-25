@@ -1,6 +1,13 @@
-import Link from "next/link";
 import { z } from "zod";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { Stat } from "@/components/ui/stat";
+import { TextLink } from "@/components/ui/text-link";
 import {
   formatEuro,
   monthInZone,
@@ -22,48 +29,6 @@ const pageSchema = z
   .regex(/^\d{1,7}$/)
   .transform(Number)
   .refine((value) => value <= 1000000);
-function Pages({
-  month,
-  page,
-  otherPage,
-  count,
-  kind,
-}: {
-  month: string;
-  page: number;
-  otherPage: number;
-  count: number;
-  kind: "income" | "expense";
-}) {
-  const href = (next: number) =>
-    `/account/money?month=${month}&${kind}_page=${next}&${kind === "income" ? "expense" : "income"}_page=${otherPage}#${kind}-entries`;
-  return (
-    <nav
-      aria-label={kind === "income" ? "Einnahmen Seiten" : "Ausgaben Seiten"}
-      className="flex flex-wrap items-center justify-between gap-3 text-sm"
-    >
-      {page > 0 && (
-        <Link
-          className="inline-flex min-h-11 items-center underline"
-          href={href(page - 1)}
-        >
-          Vorherige Seite
-        </Link>
-      )}
-      <span className="text-xs text-muted-foreground">
-        Seite {page + 1} · {count} Einträge insgesamt
-      </span>
-      {(page + 1) * 25 < count && (
-        <Link
-          className="inline-flex min-h-11 items-center underline"
-          href={href(page + 1)}
-        >
-          Nächste Seite
-        </Link>
-      )}
-    </nav>
-  );
-}
 export async function MoneyScreen({ query }: { query: MoneyQuery }) {
   const { supabase, profile } = await requireMoneyAccount();
   const month = monthSchema.safeParse(
@@ -73,15 +38,10 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
   const expensePage = pageSchema.safeParse(query.expense_page ?? "0");
   if (!month.success || !incomePage.success || !expensePage.success)
     return (
-      <div className="space-y-5">
-        <h1 className="text-3xl font-semibold">Deine Monatsübersicht</h1>
-        <p role="alert">Der angeforderte Monat oder die Seite ist ungültig.</p>
-        <Link
-          href="/account/money"
-          className="inline-flex min-h-11 items-center underline"
-        >
-          Aktuellen Monat öffnen
-        </Link>
+      <div className="mx-auto w-full max-w-4xl space-y-8">
+        <PageHeader title="Deine Monatsübersicht" />
+        <FormAlert message="Der angeforderte Monat oder die Seite ist ungültig." />
+        <TextLink href="/account/money">Aktuellen Monat öffnen</TextLink>
       </div>
     );
   const data = await loadMoneyMonth(
@@ -111,44 +71,37 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
     },
   ];
   return (
-    <div className="space-y-7">
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          Money · {profile.display_name}
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Dein Geld im Überblick.
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Deine erfassten Einnahmen, Ausgaben und monatlichen Pläne.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader
+        eyebrow={`Money · ${profile.display_name}`}
+        title="Dein Geld im Überblick."
+        description="Deine erfassten Einnahmen, Ausgaben und monatlichen Pläne."
+      />
       <form action="/account/money" className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1">
-          <label
-            htmlFor="selected-month"
-            className="mb-2 block text-sm font-medium"
-          >
-            Monat auswählen
-          </label>
-          <input
-            id="selected-month"
-            type="month"
-            name="month"
-            defaultValue={month.data}
-            min="2000-01"
-            max="2100-12"
-            required
-            className="min-h-12 w-full rounded-xl border bg-background px-3"
-          />
-        </div>
-        <button className="min-h-12 rounded-xl border px-5 text-sm font-medium">
+        <Field
+          id="selected-month"
+          label="Monat auswählen"
+          className="min-w-0 flex-1"
+        >
+          {(control) => (
+            <Input
+              {...control}
+              type="month"
+              name="month"
+              defaultValue={month.data}
+              min="2000-01"
+              max="2100-12"
+              required
+            />
+          )}
+        </Field>
+        <Button variant="secondary" size="lg">
           Monat anzeigen
-        </button>
+        </Button>
       </form>
-      <Card>
-        <CardContent className="space-y-5">
-          <h2 className="font-semibold">{monthLabel(month.data)} · EUR</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <SectionHeading title={`${monthLabel(month.data)} · EUR`} />
           <dl className="space-y-4 text-sm">
             {[
               [
@@ -177,140 +130,144 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
               ],
             ].map(([label, amount]) => (
               <div key={label} className="flex flex-wrap justify-between gap-2">
-                <dt>{label}</dt>
+                <dt className="text-muted-foreground">{label}</dt>
                 <dd className="font-medium tabular-nums">{amount}</dd>
               </div>
             ))}
-            <div className="border-t pt-4">
-              <dt>Verbleibend nach erfassten Angaben</dt>
-              <dd
-                data-testid="month-available"
-                className="mt-2 break-words text-2xl font-semibold tabular-nums"
-              >
-                {completeBasis ? formatEuro(value) : "Noch unvollständig"}
-              </dd>
-            </div>
           </dl>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Einnahmen − Fixkosten − variable Ausgaben − geplante Sparrate. Nur
-            gespeicherte Angaben fließen ein; fehlende Einträge können den
-            Planwert verändern. Kein Kontostand.{" "}
-            {completeBasis
-              ? ""
-              : "Für einen vollständigen Planwert fehlen Einnahmen oder Angaben zu Fixkosten."}
-          </p>
-        </CardContent>
-      </Card>
-      <BudgetCard data={data} month={month.data} />
+          <div className="border-t pt-5">
+            <Stat
+              label="Verbleibend nach erfassten Angaben"
+              value={completeBasis ? formatEuro(value) : "Noch unvollständig"}
+              testId="month-available"
+            />
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              Einnahmen − Fixkosten − variable Ausgaben − geplante Sparrate. Nur
+              gespeicherte Angaben fließen ein; fehlende Einträge können den
+              Planwert verändern. Kein Kontostand.{" "}
+              {completeBasis
+                ? ""
+                : "Für einen vollständigen Planwert fehlen Einnahmen oder Angaben zu Fixkosten."}
+            </p>
+          </div>
+        </Card>
+        <BudgetCard data={data} month={month.data} />
+      </div>
       {entries.map((section) => (
         <section
           key={section.kind}
           id={`${section.kind}-entries`}
           className="space-y-4"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">{section.title}</h2>
-            <Link
-              href={`/account/money/${section.kind}/new?month=${month.data}`}
-              className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
-            >
-              {section.kind === "income"
-                ? "Einnahme hinzufügen"
-                : "Ausgabe hinzufügen"}
-            </Link>
-          </div>
+          <SectionHeading
+            title={section.title}
+            action={
+              <ButtonLink
+                href={`/account/money/${section.kind}/new?month=${month.data}`}
+              >
+                {section.kind === "income"
+                  ? "Einnahme hinzufügen"
+                  : "Ausgabe hinzufügen"}
+              </ButtonLink>
+            }
+          />
           {section.rows.length === 0 ? (
-            <p className="rounded-xl border p-5 text-sm text-muted-foreground">
-              {section.count
-                ? "Auf dieser Seite gibt es keine Einträge."
-                : section.kind === "income"
-                  ? "Für diesen Monat sind noch keine Einnahmen erfasst."
-                  : "Für diesen Monat sind noch keine variablen Ausgaben erfasst."}
-            </p>
+            <Card>
+              <p className="text-sm text-muted-foreground">
+                {section.count
+                  ? "Auf dieser Seite gibt es keine Einträge."
+                  : section.kind === "income"
+                    ? "Für diesen Monat sind noch keine Einnahmen erfasst."
+                    : "Für diesen Monat sind noch keine variablen Ausgaben erfasst."}
+              </p>
+            </Card>
           ) : (
             <ul className="space-y-3">
               {section.rows.map((row) => (
-                <li key={row.id} className="rounded-xl border p-4">
+                <li key={row.id} className="rounded-lg border bg-card p-4">
                   <div className="flex flex-wrap justify-between gap-2">
-                    <h3 className="min-w-0 break-words text-sm font-medium">
+                    <h3 className="min-w-0 break-words font-medium">
                       {row.name}
                     </h3>
-                    <p className="text-sm font-semibold tabular-nums">
+                    <p className="font-semibold tabular-nums">
                       {formatEuro(row.amount_minor)}
                     </p>
                   </div>
                   {"spent_on" in row && (
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {new Intl.DateTimeFormat("de-DE", {
                         timeZone: "UTC",
                       }).format(new Date(`${row.spent_on}T12:00:00Z`))}{" "}
                       · {categories[row.category]}
                     </p>
                   )}
-                  <div className="mt-2 flex flex-wrap gap-5 text-xs">
-                    <Link
+                  <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                    <TextLink
                       href={`/account/money/${section.kind}/${row.id}?month=${month.data}`}
-                      className="inline-flex min-h-11 items-center text-primary underline"
                       aria-label={`${row.name} bearbeiten`}
                     >
                       Bearbeiten
-                    </Link>
-                    <Link
+                    </TextLink>
+                    <TextLink
                       href={`/account/money/${section.kind}/${row.id}?month=${month.data}&delete=1`}
-                      className="inline-flex min-h-11 items-center text-muted-foreground underline"
                       aria-label={`${row.name} löschen`}
+                      tone="destructive"
                     >
                       Löschen
-                    </Link>
+                    </TextLink>
                   </div>
                 </li>
               ))}
             </ul>
           )}
-          {(section.count > 25 || section.page > 0) && (
-            <Pages
-              month={month.data}
-              kind={section.kind}
-              page={section.page}
-              otherPage={section.otherPage}
-              count={section.count}
-            />
-          )}
+          <Pagination
+            label={
+              section.kind === "income" ? "Einnahmen Seiten" : "Ausgaben Seiten"
+            }
+            page={section.page}
+            count={section.count}
+            unit="Einträge insgesamt"
+            href={(next) =>
+              `/account/money?month=${month.data}&${section.kind}_page=${next}&${section.kind === "income" ? "expense" : "income"}_page=${section.otherPage}#${section.kind}-entries`
+            }
+          />
         </section>
       ))}
-      <section className="space-y-3 rounded-xl border p-5">
-        <h2 className="font-semibold">Eingeplante Fixkosten</h2>
-        <Link
-          href={`/account/money/fixed?month=${month.data}`}
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Fixkosten verwalten
-        </Link>
+      <Card>
+        <SectionHeading
+          title="Eingeplante Fixkosten"
+          action={
+            <TextLink href={`/account/money/fixed?month=${month.data}`}>
+              Fixkosten verwalten
+            </TextLink>
+          }
+        />
         {data.fixed.length ? (
           <ul className="space-y-3 text-sm">
             {data.fixed.map((item) => (
-              <li key={item.id} className="space-y-2 border-t pt-3">
+              <li key={item.id} className="space-y-1 border-t pt-3">
                 <div className="flex flex-wrap justify-between gap-2">
-                  <span className="min-w-0 break-words">{item.name}</span>
+                  <span className="min-w-0 break-words font-medium">
+                    {item.name}
+                  </span>
                   <span className="tabular-nums">
                     {formatEuro(item.amount_minor)}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground">
                   Ab {monthLabel(item.start_month)}
                   {item.end_month
                     ? ` bis einschließlich ${monthLabel(item.end_month)}`
                     : " · ohne Endmonat"}
                 </p>
-                <Link
+                <TextLink
                   href={`/account/money/fixed/${item.id}?month=${month.data}`}
-                  className="inline-flex min-h-11 items-center text-xs underline"
                   aria-label={`${item.name} ${item.superseded_by ? "Verlauf öffnen" : "ändern"}`}
                 >
                   {item.superseded_by
                     ? "Verlauf öffnen"
                     : "Ab späterem Monat ändern"}
-                </Link>
+                </TextLink>
               </li>
             ))}
           </ul>
@@ -323,22 +280,22 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
           In jedem gültigen Monat einmal berücksichtigt, einschließlich des
           letzten Monats. Frühere Beträge bleiben bei einer Änderung erhalten.
         </p>
-      </section>
-      <section className="space-y-3 rounded-xl border p-5">
-        <h2 className="font-semibold">Deine Sparziele</h2>
+      </Card>
+      <Card>
+        <SectionHeading title="Deine Sparziele" />
         {data.savings_plans.length ? (
-          <ul className="space-y-3 text-sm">
+          <ul className="space-y-1 text-sm">
             {data.savings_plans.map((goal) => (
               <li
                 key={goal.id}
-                className="flex flex-wrap justify-between gap-2"
+                className="flex flex-wrap justify-between gap-x-4"
               >
-                <Link
+                <TextLink
                   href={`/account/goals/${goal.id}`}
-                  className="inline-flex min-h-11 min-w-0 items-center break-words underline"
+                  className="min-w-0 break-words"
                 >
                   {goal.name}
-                </Link>
+                </TextLink>
                 <span className="py-3 tabular-nums">
                   {formatEuro(goal.amount_minor)} geplant
                 </span>
@@ -352,31 +309,20 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
               : "Du hast noch kein Sparziel angegeben."}
           </p>
         )}
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Die im gewählten Monat gültigen Sparraten zählen einmal zum
           Monatsplan. Den tatsächlichen Sparstand und Einzahlungen findest du
           beim jeweiligen Ziel.
         </p>
-        <Link
-          href="/account/goals"
-          className="inline-flex min-h-11 items-center text-sm underline"
-        >
-          Sparziele verwalten
-        </Link>
-      </section>
-      <Link
-        href="/account"
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
-        Profil bearbeiten
-      </Link>
-      <SignOutButton />
-      <Link
-        href="/account/plan"
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
-        Zu deinen Aufgaben
-      </Link>
+        <div>
+          <TextLink href="/account/goals">Sparziele verwalten</TextLink>
+        </div>
+      </Card>
+      <div className="flex flex-wrap items-start gap-x-5 gap-y-1 text-sm">
+        <TextLink href="/account">Profil bearbeiten</TextLink>
+        <SignOutButton />
+        <TextLink href="/account/plan">Zu deinen Aufgaben</TextLink>
+      </div>
     </div>
   );
 }

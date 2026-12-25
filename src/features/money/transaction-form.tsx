@@ -1,6 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ConfirmCheckbox, Field, Input, Select } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { TextLink } from "@/components/ui/text-link";
 import { categories, type TransactionKind } from "@/domain/transactions";
 import { amountInput, formatEuro } from "@/domain/money";
 import type { FormState } from "@/features/auth/form-state";
@@ -34,8 +37,6 @@ export function TransactionForm({
   const [date, setDate] = useState(initial.date);
   const [category, setCategory] = useState(initial.category);
   const [confirmed, setConfirmed] = useState(false);
-  const inputClass =
-    "min-h-12 w-full rounded-xl border bg-background px-3 text-base";
   const errors = state.errors ?? {};
   const dateName = kind === "income" ? "month" : "spent_on";
   return (
@@ -53,7 +54,7 @@ export function TransactionForm({
         </legend>
         {initial.operation === "delete" ? (
           <>
-            <div className="space-y-2 rounded-xl border p-4">
+            <div className="space-y-2 rounded-lg border bg-card p-4">
               <p className="break-words font-medium">{initial.name}</p>
               <p className="text-sm">
                 {formatEuro(initial.amount!)} · {initial.date}
@@ -63,124 +64,78 @@ export function TransactionForm({
                 in der Monatsrechnung.
               </p>
             </div>
-            <label className="flex min-h-12 items-center gap-3 text-sm">
-              <input
-                type="checkbox"
-                name="confirm_delete"
-                value="yes"
-                checked={confirmed}
-                onChange={(event) => setConfirmed(event.target.checked)}
-                className="size-5 shrink-0 accent-primary"
-              />
+            <ConfirmCheckbox
+              name="confirm_delete"
+              value="yes"
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            >
               Diesen Eintrag endgültig löschen
-            </label>
+            </ConfirmCheckbox>
           </>
         ) : (
           <>
-            <div>
-              <label htmlFor="name" className="mb-2 block text-sm font-medium">
-                Bezeichnung
-              </label>
-              <input
-                id="name"
-                name="name"
-                maxLength={80}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                className={inputClass}
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? "name-error" : undefined}
-              />
-              {errors.name && (
-                <p id="name-error" className="mt-2 text-sm">
-                  {errors.name}
-                </p>
+            <Field id="name" label="Bezeichnung" error={errors.name}>
+              {(control) => (
+                <Input
+                  {...control}
+                  name="name"
+                  maxLength={80}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
               )}
-            </div>
-            <div>
-              <label
-                htmlFor="amount"
-                className="mb-2 block text-sm font-medium"
-              >
-                Betrag (€)
-              </label>
-              <input
-                id="amount"
-                name="amount"
-                inputMode="decimal"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-                className={inputClass}
-                aria-invalid={!!errors.amount}
-                aria-describedby="amount-help amount-error"
-              />
-              <p
-                id="amount-help"
-                className="mt-2 text-xs text-muted-foreground"
-              >
-                Positiv, höchstens 999.999.999,99 €. Komma oder Punkt, ohne
-                Tausendertrennzeichen.
-              </p>
-              <p id="amount-error" className="mt-2 text-sm">
-                {errors.amount}
-              </p>
-            </div>
-            <div>
-              <label
-                htmlFor="entry-date"
-                className="mb-2 block text-sm font-medium"
-              >
-                {kind === "income" ? "Monat" : "Datum"}
-              </label>
-              <input
-                id="entry-date"
-                name={dateName}
-                type={kind === "income" ? "month" : "date"}
-                min={kind === "income" ? "2000-01" : "2000-01-01"}
-                max={kind === "income" ? "2100-12" : "2100-12-31"}
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-                className={inputClass}
-                aria-invalid={!!errors[dateName]}
-                aria-describedby={errors[dateName] ? "date-error" : undefined}
-              />
-              {errors[dateName] && (
-                <p id="date-error" className="mt-2 text-sm">
-                  {errors[dateName]}
-                </p>
+            </Field>
+            <Field
+              id="amount"
+              label="Betrag (€)"
+              help="Positiv, höchstens 999.999.999,99 €. Komma oder Punkt, ohne Tausendertrennzeichen."
+              error={errors.amount}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  name="amount"
+                  inputMode="decimal"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                />
               )}
-            </div>
+            </Field>
+            <Field
+              id="entry-date"
+              label={kind === "income" ? "Monat" : "Datum"}
+              error={errors[dateName]}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  name={dateName}
+                  type={kind === "income" ? "month" : "date"}
+                  min={kind === "income" ? "2000-01" : "2000-01-01"}
+                  max={kind === "income" ? "2100-12" : "2100-12-31"}
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                />
+              )}
+            </Field>
             {kind === "expense" && (
-              <div>
-                <label
-                  htmlFor="category"
-                  className="mb-2 block text-sm font-medium"
-                >
-                  Kategorie
-                </label>
-                <select
-                  id="category"
-                  name="category"
-                  value={category}
-                  onChange={(event) => setCategory(event.target.value)}
-                  className={inputClass}
-                  aria-invalid={!!errors.category}
-                  aria-describedby={
-                    errors.category ? "category-error" : undefined
-                  }
-                >
-                  {Object.entries(categories).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                {errors.category && (
-                  <p id="category-error" className="mt-2 text-sm">
-                    {errors.category}
-                  </p>
+              <Field id="category" label="Kategorie" error={errors.category}>
+                {(control) => (
+                  <Select
+                    {...control}
+                    name="category"
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                  >
+                    {Object.entries(categories).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
                 )}
-              </div>
+              </Field>
             )}
             <p className="text-xs leading-relaxed text-muted-foreground">
               {kind === "income"
@@ -189,36 +144,30 @@ export function TransactionForm({
             </p>
           </>
         )}
-        <button
+        <Button
           disabled={pending}
-          className="min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
+          size="lg"
+          variant={initial.operation === "delete" ? "destructive" : "primary"}
+          className="w-full sm:w-auto"
         >
           {pending
             ? "Speichern …"
             : initial.operation === "delete"
               ? "Jetzt löschen"
               : "Eintrag speichern"}
-        </button>
+        </Button>
       </fieldset>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-4 text-sm">
-          <p>{state.message}</p>
-          {initial.operation !== "create" && (
-            <a
-              href={`/account/money/${kind}/${initial.id}?month=${initial.returnMonth}`}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              Aktuellen Stand öffnen
-            </a>
-          )}
-        </div>
-      )}
-      <Link
-        href={`/account/money?month=${initial.returnMonth}`}
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
+      <FormAlert
+        message={state.message}
+        recoveryHref={
+          initial.operation !== "create"
+            ? `/account/money/${kind}/${initial.id}?month=${initial.returnMonth}`
+            : undefined
+        }
+      />
+      <TextLink href={`/account/money?month=${initial.returnMonth}`}>
         Abbrechen und zurück
-      </Link>
+      </TextLink>
     </form>
   );
 }

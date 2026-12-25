@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { z } from "zod";
+import { PageHeader } from "@/components/ui/page-header";
+import { TextLink } from "@/components/ui/text-link";
 import {
   personalGoalSchema,
   personalDeadlineLabel,
@@ -41,10 +42,12 @@ export async function PersonalGoalScreen({
   }
   if (!goal || editing)
     return (
-      <div className="space-y-6">
-        <h1 className="text-3xl font-semibold">
-          {goal ? "Persönliches Ziel bearbeiten" : "Persönliches Ziel anlegen"}
-        </h1>
+      <div className="mx-auto w-full max-w-2xl space-y-8">
+        <PageHeader
+          title={
+            goal ? "Persönliches Ziel bearbeiten" : "Persönliches Ziel anlegen"
+          }
+        />
         <PersonalGoalForm
           initial={{
             id: goal?.id ?? randomUUID(),
@@ -58,22 +61,17 @@ export async function PersonalGoalScreen({
     );
   const milestones = await loadMilestones(account.supabase, id, page);
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">
-          Persönliches Ziel
-        </p>
-        <h1 className="break-words text-3xl font-semibold">{goal.name}</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          {personalDeadlineLabel(goal.deadline)}
-        </p>
-      </div>
-      <Link
-        href={`/account/goals/${id}?edit=1`}
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
-        Persönliches Ziel bearbeiten
-      </Link>
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader
+        eyebrow="Persönliches Ziel"
+        title={goal.name}
+        description={personalDeadlineLabel(goal.deadline)}
+        actions={
+          <TextLink href={`/account/goals/${id}?edit=1`}>
+            Persönliches Ziel bearbeiten
+          </TextLink>
+        }
+      />
       <MilestonesSection
         goalId={id}
         data={milestones}
@@ -82,12 +80,9 @@ export async function PersonalGoalScreen({
       />
       <GoalBudgetsSection account={account} goalId={id} page={budgetPage} />
       <GoalPlanEntry goalId={id} />
-      <Link
-        href="/account/goals?kind=personal"
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
+      <TextLink href="/account/goals?kind=personal">
         Alle persönlichen Ziele
-      </Link>
+      </TextLink>
     </div>
   );
 }

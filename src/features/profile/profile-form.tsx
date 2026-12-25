@@ -1,6 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Field, Input, Select } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
 import { saveProfile } from "@/server/profile-actions";
 
 export function ProfileForm({
@@ -17,80 +21,59 @@ export function ProfileForm({
   const [timeZone, setTimeZone] = useState(initial.time_zone);
   return (
     <form action={action} className="space-y-5">
-      <div>
-        <label
-          htmlFor="display_name"
-          className="mb-2 block text-sm font-medium"
-        >
-          Anzeigename
-        </label>
-        <input
-          id="display_name"
-          name="display_name"
-          autoComplete="nickname"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          maxLength={80}
-          aria-invalid={!!state.errors?.display_name}
-          aria-describedby={
-            state.errors?.display_name ? "name-error" : undefined
-          }
-          className="min-h-12 w-full rounded-xl border bg-background px-3"
-        />
-        {state.errors?.display_name && (
-          <p id="name-error" className="mt-2 text-sm">
-            {state.errors.display_name}
-          </p>
+      <Field
+        id="display_name"
+        label="Anzeigename"
+        error={state.errors?.display_name}
+      >
+        {(control) => (
+          <Input
+            {...control}
+            name="display_name"
+            autoComplete="nickname"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+            maxLength={80}
+          />
         )}
-      </div>
-      <div>
-        <label htmlFor="time_zone" className="mb-2 block text-sm font-medium">
-          Zeitzone
-        </label>
-        <select
-          id="time_zone"
-          name="time_zone"
-          value={timeZone}
-          onChange={(event) => setTimeZone(event.target.value)}
-          aria-invalid={!!state.errors?.time_zone}
-          aria-describedby="timezone-help"
-          className="min-h-12 w-full rounded-xl border bg-background px-3"
-        >
-          {timeZones.map((zone) => (
-            <option key={zone} value={zone}>
-              {zone}
-            </option>
-          ))}
-        </select>
-        <p id="timezone-help" className="mt-2 text-xs text-muted-foreground">
-          Diese Zeitzone bestimmt später deine Tages- und Monatsgrenzen.
-        </p>
-        {state.errors?.time_zone && (
-          <p className="mt-2 text-sm">{state.errors.time_zone}</p>
+      </Field>
+      <Field
+        id="time_zone"
+        label="Zeitzone"
+        help="Diese Zeitzone bestimmt später deine Tages- und Monatsgrenzen."
+        helpId="timezone-help"
+        error={state.errors?.time_zone}
+      >
+        {(control) => (
+          <Select
+            {...control}
+            name="time_zone"
+            value={timeZone}
+            onChange={(event) => setTimeZone(event.target.value)}
+          >
+            {timeZones.map((zone) => (
+              <option key={zone} value={zone}>
+                {zone}
+              </option>
+            ))}
+          </Select>
         )}
-      </div>
-      <div className="rounded-xl bg-muted p-4 text-sm">
-        <p className="font-medium">Euro · Deutsch · Wochenbeginn Montag</p>
+      </Field>
+      <Callout title="Euro · Deutsch · Wochenbeginn Montag">
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           Die Grundlage für die erste Version von LifeOS.
         </p>
         <input type="hidden" name="currency" value="EUR" />
-      </div>
-      {state.message && (
-        <p
-          role={state.status === "error" ? "alert" : "status"}
-          className="rounded-xl border p-3 text-sm"
-        >
-          {state.message}
-        </p>
-      )}
-      <button
-        disabled={pending}
-        className="min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
-      >
+      </Callout>
+      <FormAlert
+        message={state.message}
+        role={state.status === "error" ? "alert" : "status"}
+        tone={state.status === "error" ? "destructive" : "success"}
+      />
+      <Button size="lg" disabled={pending} className="w-full sm:w-auto">
         {pending ? "Speichern …" : "Profil speichern"}
-      </button>
+      </Button>
     </form>
   );
 }

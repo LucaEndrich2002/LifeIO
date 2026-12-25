@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,7 +17,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Callout } from "@/components/ui/callout";
+import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
+import { TextLink } from "@/components/ui/text-link";
 import { PreviewSwitcher } from "@/features/home/preview-switcher";
 
 // Display-only fixtures for the Phase 2 prototype, not financial records or calculations.
@@ -38,18 +41,6 @@ const exampleGoals = [
     progress: 70,
   },
 ];
-
-function AreaLink({ href, children }: { href: string; children: string }) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex min-h-11 items-center gap-2 rounded-md text-xs font-medium text-primary hover:underline"
-    >
-      {children}
-      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-    </Link>
-  );
-}
 
 function ExampleDashboard() {
   return (
@@ -77,12 +68,19 @@ function ExampleDashboard() {
           icon={Target}
         />
       </section>
-      <div className="grid items-start gap-6 xl:grid-cols-[1.15fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <CardTitle>Heute</CardTitle>
-              <AreaLink href="/plan">Plan ansehen</AreaLink>
+              <TextLink
+                href="/plan"
+                tone="primary"
+                icon={ArrowUpRight}
+                size="sm"
+              >
+                Plan ansehen
+              </TextLink>
             </div>
             <CardDescription>
               Beispieltag · Samstag, 19. September 2026
@@ -90,11 +88,11 @@ function ExampleDashboard() {
           </CardHeader>
           <CardContent>
             <ul aria-label="Beispiel-Tagesplan" className="space-y-2">
-              <li className="flex gap-4 rounded-xl bg-accent/60 p-4">
+              <li className="flex gap-4 rounded-lg bg-accent p-4">
                 <span className="mt-0.5 text-sm font-medium tabular-nums">
                   10:00
                 </span>
-                <div className="min-w-0 border-l border-primary/25 pl-4">
+                <div className="min-w-0 border-l pl-4">
                   <p className="text-sm font-medium">
                     Zeit für den Wochenüberblick
                   </p>
@@ -141,7 +139,14 @@ function ExampleDashboard() {
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <CardTitle>Deine Ziele</CardTitle>
-              <AreaLink href="/goals">Goals ansehen</AreaLink>
+              <TextLink
+                href="/goals"
+                tone="primary"
+                icon={ArrowUpRight}
+                size="sm"
+              >
+                Goals ansehen
+              </TextLink>
             </div>
             <CardDescription>Was dir langfristig wichtig ist.</CardDescription>
           </CardHeader>
@@ -159,9 +164,9 @@ function ExampleDashboard() {
                         {goal.detail}
                       </p>
                     </div>
-                    <span className="rounded-lg bg-accent px-2 py-1 text-xs font-semibold text-primary tabular-nums">
+                    <Badge tone="info" className="tabular-nums">
                       {goal.progress} %
-                    </span>
+                    </Badge>
                   </div>
                   <Progress
                     label={`Fortschritt: ${goal.name}`}
@@ -179,23 +184,19 @@ function ExampleDashboard() {
           </CardContent>
         </Card>
       </div>
-      <section
-        aria-labelledby="attention-title"
-        className="grid gap-5 rounded-2xl border border-primary/20 bg-accent/50 p-6 sm:grid-cols-[auto_1fr_auto] sm:items-center"
-      >
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-card text-primary">
-          <Flag className="size-5" aria-hidden="true" />
-        </span>
-        <div>
+      <section aria-labelledby="attention-title">
+        <Callout tone="warning" icon={Flag}>
           <h2 id="attention-title" className="font-semibold">
             Ein Blick lohnt sich
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1">
             Im Beispiel sind 270,00 € von 300,00 € Freizeitbudget verbraucht.
             Für September bleiben in dieser Kategorie 30,00 €.
           </p>
-        </div>
-        <AreaLink href="/money">Money ansehen</AreaLink>
+          <TextLink href="/money" tone="primary" icon={ArrowUpRight} size="sm">
+            Money ansehen
+          </TextLink>
+        </Callout>
       </section>
       <p className="text-xs leading-relaxed text-muted-foreground">
         Der Monatssaldo zeigt im Beispiel Einnahmen minus erfasste Ausgaben im
@@ -211,12 +212,13 @@ function EmptyDashboard() {
     <div className="space-y-6">
       <section
         aria-labelledby="empty-title"
-        className="rounded-2xl border bg-accent/40 p-6 sm:p-8"
+        className="rounded-xl bg-accent p-6 sm:p-8"
       >
-        <p className="mb-3 text-xs font-medium tracking-wide text-primary uppercase">
-          Vorschau ohne Einträge
-        </p>
-        <h2 id="empty-title" className="text-2xl font-semibold tracking-tight">
+        <p className="eyebrow mb-3">Vorschau ohne Einträge</p>
+        <h2
+          id="empty-title"
+          className="font-display text-2xl font-medium tracking-tight"
+        >
           Dein Überblick beginnt mit dir.
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -265,23 +267,16 @@ function EmptyDashboard() {
           </Card>
         ))}
       </div>
-      <section
-        aria-labelledby="empty-attention-title"
-        className="flex items-start gap-4 rounded-2xl border p-6"
-      >
-        <ArrowRight
-          className="mt-0.5 size-5 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        <div>
-          <h2 id="empty-attention-title" className="text-sm font-medium">
+      <section aria-labelledby="empty-attention-title">
+        <Callout tone="neutral" icon={ArrowRight}>
+          <h2 id="empty-attention-title" className="font-semibold">
             Hinweise wachsen mit deinem Überblick
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-muted-foreground">
             Ohne Einträge gibt es noch keine Grundlage für Budget- oder
             Fristenhinweise.
           </p>
-        </div>
+        </Callout>
       </section>
     </div>
   );
@@ -289,18 +284,12 @@ function EmptyDashboard() {
 
 export function HomeOverview() {
   return (
-    <div className="space-y-7">
-      <header className="pb-1">
-        <p className="mb-3 text-xs font-medium tracking-[0.14em] text-primary uppercase">
-          Geld. Zeit. Ziele.
-        </p>
-        <h1 className="text-3xl leading-tight font-semibold tracking-[-0.035em] sm:text-4xl">
-          Dein Tag, mit Überblick.
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Alles Wichtige an einem Ort. Mehr Raum für das, was zählt.
-        </p>
-      </header>
+    <div className="mx-auto w-full max-w-6xl space-y-8">
+      <PageHeader
+        eyebrow="Geld. Zeit. Ziele."
+        title="Dein Tag, mit Überblick."
+        description="Alles Wichtige an einem Ort. Mehr Raum für das, was zählt."
+      />
       <PreviewSwitcher
         example={<ExampleDashboard />}
         empty={<EmptyDashboard />}

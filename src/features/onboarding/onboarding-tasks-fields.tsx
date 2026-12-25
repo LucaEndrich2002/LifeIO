@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Select } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
 import { onboardingTaskLimit } from "@/domain/onboarding";
 import { taskPriorities } from "@/domain/tasks";
 import { OnboardingField } from "@/features/onboarding/onboarding-field";
@@ -36,89 +40,72 @@ export function OnboardingTasksFields({
         Aufgabe jederzeit in Plan sichtbar.
       </p>
       {items.map((item, index) => (
-        <fieldset
-          key={item.key}
-          className="min-w-0 space-y-4 rounded-xl border p-4"
-        >
-          <legend className="px-2 text-sm font-medium">
-            Aufgabe {index + 1}
-          </legend>
-          <OnboardingField
-            id={`task-${item.key}-title`}
-            name="task_title"
-            label={`Titel ${index + 1}`}
-            value={item.title}
-            onChange={(event) => change(item.key, "title", event.target.value)}
-            error={errors[`items.${index}.title`]}
-          />
-          <div>
-            <label
-              htmlFor={`task-${item.key}-priority`}
-              className="mb-2 block text-sm font-medium"
-            >
-              Priorität {index + 1}
-            </label>
-            <select
-              id={`task-${item.key}-priority`}
-              name="task_priority"
-              value={item.priority}
+        <Card key={item.key}>
+          <fieldset className="min-w-0 space-y-4">
+            <legend className="text-sm font-medium">Aufgabe {index + 1}</legend>
+            <OnboardingField
+              id={`task-${item.key}-title`}
+              name="task_title"
+              label={`Titel ${index + 1}`}
+              value={item.title}
               onChange={(event) =>
-                change(item.key, "priority", event.target.value)
+                change(item.key, "title", event.target.value)
               }
-              className="min-h-12 w-full rounded-xl border bg-background px-3 text-base"
-              aria-invalid={!!errors[`items.${index}.priority`]}
-              aria-describedby={
-                errors[`items.${index}.priority`]
-                  ? `task-${item.key}-priority-error`
-                  : undefined
+              error={errors[`items.${index}.title`]}
+            />
+            <Field
+              id={`task-${item.key}-priority`}
+              label={`Priorität ${index + 1}`}
+              error={errors[`items.${index}.priority`]}
+            >
+              {(control) => (
+                <Select
+                  {...control}
+                  name="task_priority"
+                  value={item.priority}
+                  onChange={(event) =>
+                    change(item.key, "priority", event.target.value)
+                  }
+                >
+                  {Object.entries(taskPriorities).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <OnboardingField
+              id={`task-${item.key}-date`}
+              name="task_due_on"
+              label={`Fällig am ${index + 1} (optional)`}
+              type="date"
+              min="2000-01-01"
+              max="2100-12-31"
+              value={item.due_on}
+              onChange={(event) =>
+                change(item.key, "due_on", event.target.value)
+              }
+              error={errors[`items.${index}.due_on`]}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() =>
+                setItems(items.filter((row) => row.key !== item.key))
               }
             >
-              {Object.entries(taskPriorities).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            {errors[`items.${index}.priority`] && (
-              <p
-                id={`task-${item.key}-priority-error`}
-                className="mt-2 text-sm text-destructive"
-              >
-                {errors[`items.${index}.priority`]}
-              </p>
-            )}
-          </div>
-          <OnboardingField
-            id={`task-${item.key}-date`}
-            name="task_due_on"
-            label={`Fällig am ${index + 1} (optional)`}
-            type="date"
-            min="2000-01-01"
-            max="2100-12-31"
-            value={item.due_on}
-            onChange={(event) => change(item.key, "due_on", event.target.value)}
-            error={errors[`items.${index}.due_on`]}
-          />
-          <button
-            type="button"
-            className="min-h-11 text-sm text-muted-foreground underline"
-            onClick={() =>
-              setItems(items.filter((row) => row.key !== item.key))
-            }
-          >
-            Aufgabe {index + 1} entfernen
-          </button>
-        </fieldset>
+              Aufgabe {index + 1} entfernen
+            </Button>
+          </fieldset>
+        </Card>
       ))}
-      {errors.items && (
-        <p role="alert" className="text-sm text-destructive">
-          {errors.items}
-        </p>
-      )}
-      <button
+      <FormAlert message={errors.items} />
+      <Button
         type="button"
+        variant="secondary"
         disabled={items.length >= onboardingTaskLimit}
-        className="min-h-12 w-full rounded-xl border px-4 text-sm font-medium disabled:opacity-50"
+        className="w-full"
         onClick={() =>
           setItems([
             ...items,
@@ -132,7 +119,7 @@ export function OnboardingTasksFields({
         }
       >
         Weitere Aufgabe hinzufügen
-      </button>
+      </Button>
     </fieldset>
   );
 }

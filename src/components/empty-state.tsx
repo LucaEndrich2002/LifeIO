@@ -1,35 +1,46 @@
-import Link from "next/link";
 import { ArrowUpRight, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { TextLink } from "@/components/ui/text-link";
+import { cn } from "@/lib/utils";
 
 export function EmptyState({
   icon: Icon,
   title,
   description,
+  action,
   href,
   linkLabel,
+  className,
 }: {
-  icon: LucideIcon;
+  icon?: LucideIcon;
   title: string;
   description: string;
-  href: string;
-  linkLabel: string;
+  action?: ReactNode;
+  href?: string;
+  linkLabel?: string;
+  className?: string;
 }) {
+  const resolvedAction =
+    action ??
+    (href && linkLabel ? (
+      <TextLink tone="primary" icon={ArrowUpRight} href={href}>
+        {linkLabel}
+      </TextLink>
+    ) : null);
   return (
-    <div className="flex h-full flex-col items-start">
-      <span className="mb-5 flex size-11 items-center justify-center rounded-2xl bg-accent text-primary">
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
-      <h3 className="font-medium">{title}</h3>
-      <p className="mt-2 mb-5 text-sm leading-relaxed text-muted-foreground">
+    <div className={cn("flex h-full flex-col items-start", className)}>
+      {Icon ? (
+        <span className="mb-5 flex size-11 items-center justify-center rounded-xl bg-accent text-primary">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+      ) : null}
+      <h3 className="font-semibold">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
-      <Link
-        href={href}
-        className="mt-auto inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-primary hover:underline"
-      >
-        {linkLabel}
-        <ArrowUpRight className="size-4" aria-hidden="true" />
-      </Link>
+      {resolvedAction ? (
+        <div className="mt-auto pt-5">{resolvedAction}</div>
+      ) : null}
     </div>
   );
 }

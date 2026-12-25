@@ -9,6 +9,8 @@ import {
   type NotificationQuery,
 } from "@/domain/notifications";
 import type { FormState } from "@/features/auth/form-state";
+import { Button } from "@/components/ui/button";
+import { FormAlert } from "@/components/ui/form-alert";
 
 export function NotificationForm({
   query,
@@ -32,10 +34,7 @@ export function NotificationForm({
           <input type="hidden" name="read" value={item.read ? "no" : "yes"} />
         </>
       )}
-      <button
-        disabled={pending}
-        className="min-h-11 rounded-xl border bg-background px-4 py-2 text-sm font-medium disabled:opacity-60"
-      >
+      <Button variant={item ? "secondary" : "primary"} disabled={pending}>
         {pending
           ? "Wird gespeichert …"
           : item
@@ -43,22 +42,17 @@ export function NotificationForm({
               ? "Als ungelesen markieren"
               : "Als gelesen markieren"
             : "Hinweise prüfen"}
-      </button>
-      {state.message && (
-        <div
-          role={state.status === "error" ? "alert" : "status"}
-          className="space-y-2 text-sm"
-        >
-          <p>{state.message}</p>
-          {state.status === "error" && (
-            <a
-              href={notificationHref(query)}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              Aktuellen Stand neu laden
-            </a>
-          )}
-        </div>
+      </Button>
+      {state.status === "error" ? (
+        <FormAlert
+          message={state.message}
+          role="alert"
+          tone="destructive"
+          recoveryHref={notificationHref(query)}
+          recoveryLabel="Aktuellen Stand neu laden"
+        />
+      ) : (
+        <FormAlert message={state.message} role="status" tone="success" />
       )}
     </form>
   );

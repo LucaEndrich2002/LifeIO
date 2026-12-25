@@ -1,6 +1,10 @@
 "use client";
 import { useActionState, useState } from "react";
 import type { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { ConfirmCheckbox } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { TextLink } from "@/components/ui/text-link";
 import type { goalBudgetMutationSchema } from "@/domain/goal-budget-links";
 import type { FormState } from "@/features/auth/form-state";
 import { saveGoalBudgetLink } from "@/server/goal-budget-link-actions";
@@ -22,54 +26,30 @@ export function GoalBudgetLinkForm({
       ).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}
-      <fieldset
-        disabled={pending}
-        className="min-w-0 space-y-4 disabled:opacity-60"
-      >
+      <fieldset disabled={pending} className="min-w-0 space-y-4">
         <legend className="sr-only">Budget-Verknüpfung</legend>
         {removing && (
-          <label className="flex min-h-12 items-start gap-3 rounded-xl border p-4 text-sm">
-            <input
-              type="checkbox"
-              name="confirm"
-              value="yes"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-              className="mt-1 size-4"
-            />
-            <span>
-              Nur diese Verknüpfung entfernen. Ziel und Budget bleiben erhalten.
-            </span>
-          </label>
+          <ConfirmCheckbox
+            name="confirm"
+            value="yes"
+            checked={confirmed}
+            onChange={(e) => setConfirmed(e.target.checked)}
+          >
+            Nur diese Verknüpfung entfernen. Ziel und Budget bleiben erhalten.
+          </ConfirmCheckbox>
         )}
-        <button
-          disabled={pending}
-          className="min-h-12 w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
-        >
+        <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending
             ? "Speichern …"
             : removing
               ? "Entfernen bestätigen"
               : "Dieses Budget verknüpfen"}
-        </button>
+        </Button>
       </fieldset>
-      {state.message && (
-        <div role="alert" className="space-y-2 rounded-xl border p-3 text-sm">
-          <p>{state.message}</p>
-          <a
-            href={destination}
-            className="inline-flex min-h-11 items-center underline"
-          >
-            Aktuellen Stand öffnen
-          </a>
-        </div>
-      )}
-      <a
-        href={destination}
-        className="inline-flex min-h-11 items-center text-sm underline"
-      >
+      <FormAlert message={state.message} recoveryHref={destination} />
+      <TextLink href={destination} reload>
         Abbrechen und zurück
-      </a>
+      </TextLink>
     </form>
   );
 }

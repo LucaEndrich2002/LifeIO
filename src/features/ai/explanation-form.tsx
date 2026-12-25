@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import {
   useActionState,
   useEffect,
@@ -8,6 +7,11 @@ import {
   type ReactNode,
 } from "react";
 import type { ExplanationState } from "@/domain/ai-explanation";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Card } from "@/components/ui/card";
+import { ConfirmCheckbox, Field, Textarea } from "@/components/ui/field";
+import { TextLink } from "@/components/ui/text-link";
 
 type State = ExplanationState<
   { time_zone: string },
@@ -97,14 +101,11 @@ export function ExplanationForm<S extends State>({
     <div className="space-y-6">
       {children}
       {!configured && (
-        <p
-          role="status"
-          className="rounded-xl border border-dashed p-4 text-sm"
-        >
+        <Callout role="status">
           Die KI-Verbindung ist noch nicht eingerichtet. Du kannst deine{" "}
           {text.unavailable} prüfen; das Senden an OpenAI ist noch nicht
           verfügbar.
-        </p>
+        </Callout>
       )}
       <form action={action} className="space-y-4">
         {Object.entries(hiddenFields).map(([name, value]) => (
@@ -113,135 +114,115 @@ export function ExplanationForm<S extends State>({
         <input type="hidden" name="fingerprint" value={fingerprint} />
         <fieldset
           disabled={pending || !configured}
-          className="min-w-0 space-y-4 disabled:opacity-60"
+          className="min-w-0 space-y-4"
         >
           <legend className="mb-3 text-lg font-semibold">{text.legend}</legend>
           <p id="ai-data-info" className="text-sm text-muted-foreground">
             {text.disclosure}
           </p>
-          <div>
-            <label
-              htmlFor="ai-question"
-              className="mb-2 block text-sm font-medium"
-            >
-              {text.label}
-            </label>
-            <textarea
-              id="ai-question"
-              name="question"
-              value={question}
-              onChange={(event) => {
-                setQuestion(event.target.value);
-                setConsent(false);
-              }}
-              rows={3}
-              maxLength={600}
-              placeholder={text.placeholder}
-              aria-describedby="ai-question-help"
-              className="w-full rounded-xl border bg-background p-3"
-            />
-            <p id="ai-question-help" className="text-xs text-muted-foreground">
-              Höchstens 600 Zeichen. Gib hier keine Zugangsdaten ein.{" "}
-              {text.help}
-            </p>
-          </div>
-          <label className="flex min-h-11 items-start gap-3 rounded-xl border p-4 text-sm">
-            <input
-              type="checkbox"
-              name="consent"
-              value="yes"
-              checked={consent}
-              onChange={(event) => setConsent(event.target.checked)}
-              className="mt-1 size-4 shrink-0"
-              aria-describedby="ai-data-info"
-            />
-            <span>
-              Ich möchte die angezeigten Daten und meine Frage zur Erklärung an
-              OpenAI senden.
-            </span>
-          </label>
+          <Field
+            id="ai-question"
+            helpId="ai-question-help"
+            label={text.label}
+            help={
+              <>
+                Höchstens 600 Zeichen. Gib hier keine Zugangsdaten ein.{" "}
+                {text.help}
+              </>
+            }
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                name="question"
+                value={question}
+                onChange={(event) => {
+                  setQuestion(event.target.value);
+                  setConsent(false);
+                }}
+                rows={3}
+                maxLength={600}
+                placeholder={text.placeholder}
+              />
+            )}
+          </Field>
+          <ConfirmCheckbox
+            name="consent"
+            value="yes"
+            checked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
+            aria-describedby="ai-data-info"
+          >
+            Ich möchte die angezeigten Daten und meine Frage zur Erklärung an
+            OpenAI senden.
+          </ConfirmCheckbox>
           <p className="text-xs leading-relaxed text-muted-foreground">
             LifeOS speichert keinen Chatverlauf. OpenAI kann Inhalte für
             Missbrauchsschutz verarbeiten und aufbewahren.{" "}
-            <a
+            <TextLink
               href="https://developers.openai.com/api/docs/guides/your-data"
               target="_blank"
               rel="noreferrer"
-              className="underline"
+              reload
             >
               Datennutzung bei OpenAI
-            </a>
+            </TextLink>
           </p>
-          <button
+          <Button
+            size="lg"
             disabled={!consent || pending}
-            className="min-h-12 w-full rounded-xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50"
+            className="w-full sm:w-auto"
           >
             {pending ? "Erklärung wird erstellt …" : "Mit OpenAI erklären"}
-          </button>
+          </Button>
         </fieldset>
         {pending && (
-          <p role="status" className="text-sm">
+          <Callout role="status">
             Deine freigegebenen {text.unavailable} werden geprüft und erklärt …
-          </p>
+          </Callout>
         )}
       </form>
-      <div
-        ref={result}
-        tabIndex={-1}
-        className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-live="polite"
-      >
+      <div ref={result} tabIndex={-1} aria-live="polite">
         {!pending && state.status === "error" && (
-          <div role="alert" className="space-y-2 rounded-xl border p-4">
+          <Callout role="alert" tone="destructive">
             <p>{state.message}</p>
-            <a
-              href={reloadHref}
-              className="inline-flex min-h-11 items-center text-sm underline"
-            >
+            <TextLink href={reloadHref} reload>
               {text.reload}
-            </a>
-          </div>
+            </TextLink>
+          </Callout>
         )}
         {!pending && state.status === "success" && (
-          <section
-            aria-label="KI-Erklärung"
-            className="space-y-4 rounded-2xl border bg-card p-5"
-          >
-            <h2 className="text-lg font-semibold">KI-Einordnung</h2>
-            <p className="text-xs text-muted-foreground">
-              Datenstand:{" "}
-              {new Intl.DateTimeFormat("de-DE", {
-                dateStyle: "short",
-                timeStyle: "short",
-                timeZone: state.facts.time_zone,
-              }).format(new Date(state.observedAt))}{" "}
-              · {state.facts.time_zone}
-            </p>
-            {state.answer.paragraphs.map((text, index) => (
-              <p
-                key={index}
-                className="text-sm leading-relaxed [overflow-wrap:anywhere]"
-              >
-                {text}
+          <section aria-label="KI-Erklärung">
+            <Card>
+              <h2 className="text-lg font-semibold">KI-Einordnung</h2>
+              <p className="text-xs text-muted-foreground">
+                Datenstand:{" "}
+                {new Intl.DateTimeFormat("de-DE", {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                  timeZone: state.facts.time_zone,
+                }).format(new Date(state.observedAt))}{" "}
+                · {state.facts.time_zone}
               </p>
-            ))}
-            <p className="text-xs text-muted-foreground">
-              KI-Texte können sich irren. Prüfe die Einordnung anhand deiner
-              oben angezeigten Originalwerte. {text.scope}
-            </p>
-            <div className="flex flex-wrap gap-4 text-sm">
-              {state.answer.sources
-                .filter((key) => sources[key])
-                .map((key) => (
-                  <Link
-                    key={key}
-                    className="inline-flex min-h-11 items-center underline"
-                    href={sources[key]!.href}
-                  >
-                    Quelle: {sources[key]!.label}
-                  </Link>
-                ))}
-            </div>
+              {state.answer.paragraphs.map((text, index) => (
+                <p key={index} className="text-sm leading-relaxed break-words">
+                  {text}
+                </p>
+              ))}
+              <p className="text-xs text-muted-foreground">
+                KI-Texte können sich irren. Prüfe die Einordnung anhand deiner
+                oben angezeigten Originalwerte. {text.scope}
+              </p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                {state.answer.sources
+                  .filter((key) => sources[key])
+                  .map((key) => (
+                    <TextLink key={key} href={sources[key]!.href}>
+                      Quelle: {sources[key]!.label}
+                    </TextLink>
+                  ))}
+              </div>
+            </Card>
           </section>
         )}
         {!pending && state.status === "idle" && (

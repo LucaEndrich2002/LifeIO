@@ -1,5 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { TextLink } from "@/components/ui/text-link";
 import {
   formatEuro,
   monthInZone,
@@ -35,29 +39,31 @@ export async function FixedCostsScreen({
     .range(page * 25, page * 25 + 24);
   if (error) throw new Error("Fixed costs unavailable.");
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">Fixkosten verwalten</h1>
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Die jeweils letzte Fassung deiner Fixkosten, einschließlich künftig
-        geplanter und beendeter Einträge. Frühere Beträge findest du im
-        jeweiligen Monat der Finanzübersicht.
-      </p>
-      <Link
-        className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
-        href={`/account/money/fixed/new?month=${month.data}`}
-      >
-        Fixkosten hinzufügen
-      </Link>
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <PageHeader
+        title="Fixkosten verwalten"
+        description="Die jeweils letzte Fassung deiner Fixkosten, einschließlich künftig geplanter und beendeter Einträge. Frühere Beträge findest du im jeweiligen Monat der Finanzübersicht."
+        actions={
+          <ButtonLink href={`/account/money/fixed/new?month=${month.data}`}>
+            Fixkosten hinzufügen
+          </ButtonLink>
+        }
+      />
       {!data?.length ? (
-        <p className="rounded-xl border p-5 text-sm">
-          {count
-            ? "Auf dieser Seite gibt es keine Einträge."
-            : "Du hast noch keine Fixkosten erfasst."}
-        </p>
+        <Card>
+          <p className="text-sm">
+            {count
+              ? "Auf dieser Seite gibt es keine Einträge."
+              : "Du hast noch keine Fixkosten erfasst."}
+          </p>
+        </Card>
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-3">
           {data.map((row) => (
-            <li key={row.id} className="space-y-2 rounded-xl border p-4">
+            <li
+              key={row.id}
+              className="space-y-1 rounded-lg border bg-card p-4"
+            >
               <h2 className="break-words font-medium">{row.name}</h2>
               <p className="tabular-nums">
                 {formatEuro(row.amount_minor)} monatlich
@@ -68,58 +74,36 @@ export async function FixedCostsScreen({
                   ? ` bis einschließlich ${monthLabel(row.end_month)}`
                   : " · ohne Endmonat"}
               </p>
-              <div className="flex flex-wrap gap-5 text-sm">
-                <Link
-                  className="inline-flex min-h-11 items-center underline"
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                <TextLink
                   href={`/account/money/fixed/${row.id}?month=${month.data}`}
                   aria-label={`${row.name} ändern`}
                 >
                   Ändern
-                </Link>
-                <Link
-                  className="inline-flex min-h-11 items-center underline"
+                </TextLink>
+                <TextLink
                   href={`/account/money/fixed/${row.id}?month=${month.data}&delete=1`}
                   aria-label={`${row.name} Endmonat festlegen`}
                 >
                   Endmonat festlegen
-                </Link>
+                </TextLink>
               </div>
             </li>
           ))}
         </ul>
       )}
-      {((count ?? 0) > 25 || page > 0) && (
-        <nav
-          aria-label="Fixkosten Seiten"
-          className="flex flex-wrap gap-5 text-sm"
-        >
-          {page > 0 && (
-            <Link
-              className="inline-flex min-h-11 items-center underline"
-              href={`/account/money/fixed?month=${month.data}&page=${page - 1}`}
-            >
-              Vorherige Seite
-            </Link>
-          )}
-          <span className="py-3">
-            Seite {page + 1} · {count} Einträge
-          </span>
-          {(page + 1) * 25 < (count ?? 0) && (
-            <Link
-              className="inline-flex min-h-11 items-center underline"
-              href={`/account/money/fixed?month=${month.data}&page=${page + 1}`}
-            >
-              Nächste Seite
-            </Link>
-          )}
-        </nav>
-      )}
-      <Link
-        className="inline-flex min-h-11 items-center text-sm underline"
-        href={`/account/money?month=${month.data}`}
-      >
+      <Pagination
+        label="Fixkosten Seiten"
+        page={page}
+        count={count ?? 0}
+        unit="Einträge"
+        href={(value) =>
+          `/account/money/fixed?month=${month.data}&page=${value}`
+        }
+      />
+      <TextLink href={`/account/money?month=${month.data}`}>
         Zur Monatsübersicht
-      </Link>
+      </TextLink>
     </div>
   );
 }

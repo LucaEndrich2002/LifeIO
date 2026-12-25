@@ -1,8 +1,15 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { Callout } from "@/components/ui/callout";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { TextLink } from "@/components/ui/text-link";
 import { homeInsightHref, type HomeQuery } from "@/domain/home";
 import { monthLabel } from "@/domain/money";
 import { loadHomeInsight } from "@/server/ai/home-data";
@@ -20,72 +27,75 @@ type Props = {
 export function HomeAiInsight(props: Props) {
   const { query } = props;
   return (
-    <section
-      id="home-ai"
-      aria-labelledby="home-ai-title"
-      className="space-y-5 rounded-2xl border bg-card p-6"
-    >
-      <header className="space-y-2">
-        <h2
-          id="home-ai-title"
-          className="flex items-center gap-2 text-xl font-semibold"
+    <section id="home-ai" aria-labelledby="home-ai-title">
+      <Card>
+        <CardHeader>
+          <CardTitle id="home-ai-title" className="flex items-center gap-2">
+            <Sparkles
+              aria-hidden="true"
+              className="size-5 shrink-0 text-primary"
+            />
+            Dein Überblick mit Life AI
+          </CardTitle>
+          <CardDescription>
+            Wähle einen Bereich, prüfe die Vorschau und entscheide dann, ob du
+            die Daten an OpenAI senden möchtest. Deine Erklärung erscheint hier.
+            Beim Öffnen oder Wechseln wird noch nichts gesendet.
+          </CardDescription>
+        </CardHeader>
+        <nav
+          aria-label="Bereich für die KI-Einordnung"
+          className="grid gap-2 sm:grid-cols-3"
         >
-          <Sparkles
-            aria-hidden="true"
-            className="size-5 shrink-0 text-primary"
-          />
-          Dein Überblick mit Life AI
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Wähle einen Bereich, prüfe die Vorschau und entscheide dann, ob du die
-          Daten an OpenAI senden möchtest. Deine Erklärung erscheint hier. Beim
-          Öffnen oder Wechseln wird noch nichts gesendet.
-        </p>
-      </header>
-      <nav
-        aria-label="Bereich für die KI-Einordnung"
-        className="grid gap-3 sm:grid-cols-3"
-      >
-        {(
-          [
-            ["month", "Meinen Monat einordnen", monthLabel(query.month)],
+          {(
             [
-              "plan",
-              "Meine Woche einordnen",
-              "Aktuelle Woche · Aufgaben und Termine",
-            ],
-            [
-              "goals",
-              "Meine Ziele einordnen",
-              `Angezeigte Zielseite ${query.goal_page + 1}`,
-            ],
-          ] as const
-        ).map(([insight, label, detail]) => (
-          <a
-            key={insight}
-            href={homeInsightHref({ ...query, insight })}
-            aria-current={query.insight === insight ? "true" : undefined}
-            className="min-w-0 space-y-1 rounded-xl border p-4 text-sm aria-[current=true]:border-primary aria-[current=true]:bg-accent"
-          >
-            <span className="block font-medium underline">{label}</span>
-            <span className="block text-muted-foreground">{detail}</span>
-          </a>
-        ))}
-      </nav>
-      {query.insight && (
-        <a
-          href={homeInsightHref({ ...query, insight: undefined })}
-          className="inline-flex min-h-11 items-center text-sm underline"
+              ["month", "Meinen Monat einordnen", monthLabel(query.month)],
+              [
+                "plan",
+                "Meine Woche einordnen",
+                "Aktuelle Woche · Aufgaben und Termine",
+              ],
+              [
+                "goals",
+                "Meine Ziele einordnen",
+                `Angezeigte Zielseite ${query.goal_page + 1}`,
+              ],
+            ] as const
+          ).map(([insight, label, detail]) => (
+            <a
+              key={insight}
+              href={homeInsightHref({ ...query, insight })}
+              aria-current={query.insight === insight ? "true" : undefined}
+              className="group min-w-0 space-y-1 rounded-md border border-input-border p-4 text-sm transition-colors hover:bg-muted aria-[current=true]:border-transparent aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
+            >
+              <span className="block font-medium">{label}</span>
+              <span className="block text-muted-foreground group-aria-[current=true]:text-accent-foreground">
+                {detail}
+              </span>
+            </a>
+          ))}
+        </nav>
+        {query.insight && (
+          <div>
+            <TextLink
+              href={homeInsightHref({ ...query, insight: undefined })}
+              reload
+            >
+              KI-Bereich schließen
+            </TextLink>
+          </div>
+        )}
+        <Suspense
+          key={homeInsightHref(query)}
+          fallback={
+            <p role="status" className="text-sm text-muted-foreground">
+              Deine Datenvorschau wird geladen …
+            </p>
+          }
         >
-          KI-Bereich schließen
-        </a>
-      )}
-      <Suspense
-        key={homeInsightHref(query)}
-        fallback={<p role="status">Deine Datenvorschau wird geladen …</p>}
-      >
-        <HomeAiPreview {...props} />
-      </Suspense>
+          <HomeAiPreview {...props} />
+        </Suspense>
+      </Card>
     </section>
   );
 }
@@ -102,18 +112,15 @@ export async function HomeAiPreview({ client, query, now }: Props) {
     );
   if (result.status === "unavailable")
     return (
-      <div role="alert" className="space-y-2 rounded-xl border p-4 text-sm">
+      <Callout tone="destructive" role="alert">
         <p>
           Die KI-Datenvorschau ist gerade nicht verfügbar. Deinen Überblick und
           die Originaldaten kannst du weiter nutzen.
         </p>
-        <a
-          href={reloadHref}
-          className="inline-flex min-h-11 items-center underline"
-        >
+        <TextLink href={reloadHref} reload tone="default">
           Datenvorschau erneut laden
-        </a>
-      </div>
+        </TextLink>
+      </Callout>
     );
   if (result.status === "page_limit")
     return (
@@ -122,12 +129,9 @@ export async function HomeAiPreview({ client, query, now }: Props) {
           Diese Zielseite liegt außerhalb der KI-Vorschau. Deine Ziele bleiben
           oben im Dashboard erreichbar.
         </p>
-        <a
-          href={homeInsightHref({ ...query, goal_page: 0 })}
-          className="inline-flex min-h-11 items-center underline"
-        >
+        <TextLink href={homeInsightHref({ ...query, goal_page: 0 })} reload>
           Erste Zielseite für die KI öffnen
-        </a>
+        </TextLink>
       </div>
     );
   const shared = { configured: !!aiConfig(), reloadHref };
@@ -156,19 +160,13 @@ export async function HomeAiPreview({ client, query, now }: Props) {
             : "Noch keine Ziele für eine Erklärung erfasst."}
         </p>
         {result.snapshot.facts.total ? (
-          <a
-            href={homeInsightHref({ ...query, goal_page: 0 })}
-            className="inline-flex min-h-11 items-center underline"
-          >
+          <TextLink href={homeInsightHref({ ...query, goal_page: 0 })} reload>
             Erste Zielseite für die KI öffnen
-          </a>
+          </TextLink>
         ) : (
-          <Link
-            href="/account/goals"
-            className="inline-flex min-h-11 items-center underline"
-          >
+          <TextLink href="/account/goals">
             Ziele für die KI-Übersicht anlegen
-          </Link>
+          </TextLink>
         )}
       </div>
     );
