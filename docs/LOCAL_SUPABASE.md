@@ -2,6 +2,30 @@
 
 Stand der erneuten Systemprüfung: 19.09.2026. Dieser Bericht beschreibt die damalige Einrichtung der lokalen Laufzeit; zu diesem Zeitpunkt gab es noch kein Anwendungsschema und keine Authentifizierungsoberfläche. Das Folgeinkrement vom 20.09.2026 ergänzt Profil, RLS und Auth-Mailtemplates, siehe [AUTH_PROFILE_STATUS.md](AUTH_PROFILE_STATUS.md).
 
+## Startblockade und Datensicherung am 20.11.2026
+
+Der damalige erfolgreiche Start unten beschreibt nicht den aktuellen Zustand: Docker Desktop 4.91.0 meldet beim Start einen nicht gefundenen Registrierungsschlüssel `SOFTWARE\Docker Inc.\Docker Desktop`; die Linux-Engine ist nicht erreichbar. Der Schlüssel ist bei der lesenden Prüfung weder in HKCU noch HKLM sichtbar, jeweils in der 32- und 64-Bit-Ansicht. Der vorhandene Installer trägt eine gültige Docker-Inc.-Signatur. Er wurde nicht erneut ausgeführt.
+
+Die WSL-Registrierung von `docker-desktop` verweist auf `%LOCALAPPDATA%\Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\Docker\wsl\main`. Unter diesem Paketpfad wurden die folgenden Dateien gefunden; der gewöhnliche Docker-Standardpfad enthält sie nicht:
+
+| Relativ zu `...\LocalCache\Local\Docker\wsl` | Größe in Bytes |
+| -------------------------------------------- | -------------: |
+| `main\ext4.vhdx`                             |    100.663.296 |
+| `disk\docker_data.vhdx`                      |  7.316.963.328 |
+
+Die Dateien wurden nur auf Existenz und Metadaten geprüft; ihre Wiederherstellbarkeit oder ihr Inhalt ist damit nicht nachgewiesen. Docker-Prozesse waren beendet und die WSL-Distribution gestoppt. Dateigrößen zusammen rund 6,9 GiB, freier Platz auf dem einzigen verfügbaren Laufwerk C: rund 5,3 GiB. Es wurde noch keine Sicherung erstellt.
+
+Ein Paketkontext kann Dateipfade und HKCU-Schreibzugriffe umleiten. Das passt zum beobachteten WSL-Pfad, beweist aber nicht, warum die Docker-Registrierung aktuell fehlt. Deshalb weder Registry-Werte erfinden noch das Codex-App-Paket deinstallieren oder zurücksetzen: Dort liegen die vorhandenen Docker-Datenträger. Hintergrund: [Microsoft zu Dateisystem- und Registry-Umleitung paketierter Desktop-Apps](https://learn.microsoft.com/en-us/windows/uwp/porting/desktop-to-uwp-behind-the-scenes).
+
+Für einen erneuten Installationseingriff ist zuerst ein konkreter Sicherungsort nötig. [Docker dokumentiert für nicht startendes Desktop die Sicherung der VM-Dateien im vollständig gestoppten Zustand](https://docs.docker.com/desktop/settings-and-maintenance/backup-and-restore/); bei abweichendem Datenpfad muss der tatsächliche Speicherort verwendet werden. Der Nutzer wurde nach einem lokalen oder externen Ordner mit mindestens 8 GiB freiem Platz gefragt. Keine Cloudübertragung, kein automatischer Speicherzukauf und keine Bereinigung fremder Daten.
+
+Nach Angabe des Sicherungsziels:
+
+1. Quellen und Ziel erneut auflösen, Stillstand und freien Platz prüfen. Beide Originaldateien erhalten; in einen neuen eindeutig benannten Unterordner kopieren, keine vorhandenen Sicherungen überschreiben.
+2. Dateigrößen und SHA-256 von Original und Kopie vergleichen. Docker-Einstellungen am tatsächlichen Paketpfad ebenfalls geschützt sichern, ohne Rohinhalte in Protokolle oder Git zu übernehmen. Ein passender Hash belegt eine vollständige Kopie, noch keinen erfolgreichen Restore.
+3. Erst danach den Installationsweg konkret prüfen: vorgesehene Version/Signatur, bisheriger Benutzermodus, vorhandener WSL-Datenpfad und ausreichende Installationsreserve. Die vorhandene Installation verwendete `--user --backend=wsl-2 --no-windows-containers`; kein Wechsel auf MSI oder einen anderen Backend-/Installationsmodus. Die offiziellen [Installationsoptionen](https://docs.docker.com/desktop/setup/install/windows-install/) enthalten keine pauschale Zusage, dass erneutes Installieren diese Registrierung repariert. Kein Uninstall, Reset oder Registry-Eingriff ohne geprüften Rückweg und konkreten Umfang.
+4. Nach tatsächlicher Reparatur zuerst die Linux-Engine und Zuordnung zum erhaltenen Datenbestand prüfen, danach `pnpm db:doctor --runtime` und die noch offene isolierte Restore-Probe. Den früheren Socket-Workaround unten nicht auf diesen anderen Fehler übertragen.
+
 ## Tatsächlicher Ausgangspunkt
 
 - Windows 11 Home, 64 Bit, Build 26200; Intel x64 und rund 16 GB RAM.
@@ -41,6 +65,17 @@ Damit wird keine zusätzliche Ubuntu-Distribution angelegt. Einen angeforderten 
 Auf diesem Windows-Rechner reichte die Netzwerkoption allein nicht aus: Docker Desktop veröffentlichte die Ports zunächst weiterhin auf allen Schnittstellen. Zusätzlich wurde daher in `%APPDATA%\Docker\settings-store.json` die Benutzereinstellung `PortBindingBehavior` auf `default-local-port-binding` gesetzt. Sie entspricht Dockers Standardbindung an localhost und gilt auch für künftige Container ohne explizite Host-IP. Die vorherige Einstellung wurde lokal unter `.cache/setup/docker-settings-before-loopback.json` gesichert. Nach dem Docker-Neustart und erneuten Erzeugen der Supabase-Container sind ausschließlich Loopback-Bindungen nachgewiesen.
 
 Bei einer Neueinrichtung die Docker-Desktop-Netzwerkeinstellung für standardmäßige localhost-Portbindung ebenfalls setzen und nach dem Start die tatsächlichen Host-Ports prüfen. Eine korrekte Netzwerkoption allein ist unter Docker Desktop kein ausreichender Nachweis.
+
+### Werkzeugnachweis der Netzwerkvorprüfung am 24.11.2026
+
+`pnpm test:tooling` führt zwölf neue Fälle für den unveränderten Einstieg `scripts/db-network.mjs` aus. Jeder Fall startet einen separaten Node-Prozess; Docker-Umgebungswerte sind fiktiv, alle Docker-Unterprozesse werden durch Antworten im Speicher ersetzt. Die Prüfungen kontaktieren keinen Daemon und verändern keine Netzwerke.
+
+- Entfernte oder unbekannte Host-Endpunkte werden vor Unterprozessaufrufen abgewiesen; nicht lesbare/ungültige Kontextantworten vor Netzwerkoperationen. `DOCKER_CONTEXT` hat gegenüber `DOCKER_HOST` Vorrang, auch wenn der Hostwert lokal ist.
+- Gültige lokale Endpunkte und bestehende Bridge-Netzwerke mit `127.0.0.1` bleiben nutzbar. Abweichender Treiber, fehlende oder offene Bindung sowie ungültige Inspektionsdaten führen zu Exit 1 ohne Reparatur oder Entfernung.
+- Nach fehlgeschlagener Inspektion darf nur die bestehende begrenzte Anlage mit Bridge-Treiber und Loopback-Option folgen. Fehler stoppen den Ablauf; eine erfolgreiche Anlage muss erneut inspiziert werden. Eine fehlgeschlagene zweite Inspektion bleibt auch bei plausibler Ausgabe ein Fehler.
+- Vollständige Befehlsfolgen, Exit-Codes und feste Ausgaben werden geprüft. Ein fiktiver Geheimnismarker in Daemon-Antworten und Fehlerausgaben darf nicht im Diagnoseprotokoll erscheinen.
+
+Dies ist ein automatisierter Nachweis der Skriptentscheidungen mit simulierten Antworten, kein erneuter erfolgreicher Docker-Start, keine tatsächliche Portprüfung und keine Wiederherstellung. Die oben dokumentierte Docker-Desktop-Besonderheit und die aktuelle Startblockade bleiben bestehen. Gesamtprüfstand: [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md).
 
 ## Beobachteter Docker-Neustartfehler
 

@@ -9,12 +9,22 @@ import {
   readDockerEndpoint,
 } from "./local-docker.mjs";
 
-const { values } = parseArgs({
-  options: {
-    "storage-path": { type: "string" },
-    runtime: { type: "boolean", default: false },
-  },
-});
+let values;
+try {
+  ({ values } = parseArgs({
+    options: {
+      "storage-path": { type: "string" },
+      runtime: { type: "boolean", default: false },
+    },
+  }));
+} catch {
+  // Parser errors can echo arguments. Stop before inspecting the host and keep
+  // accidental credentials or private paths out of diagnostic logs.
+  console.error(
+    "Invalid database diagnostic arguments. Use --runtime and/or --storage-path <directory>. Values withheld.",
+  );
+  process.exit(1);
+}
 const storagePath =
   values["storage-path"] ?? fileURLToPath(new URL("../", import.meta.url));
 const gib = 1024 ** 3;

@@ -72,7 +72,7 @@ Vitest prüft Konfigurationsvalidierung und zugängliche Navigation. Playwright 
 
 ## Supabase lokal
 
-Die vorhandene Money-Restore-Probe ergänzt Aufgabenlink-Erstellen an persönlichen Zielen und Terminlink-Erstellen an Sparzielen samt bestätigtem Entfernen bei erhaltenen Endpunkten über den gemeinsamen Helfer `scripts/recovery-plan-link-lifecycle.mjs`. `scripts/recovery-task-completion.mjs` prüft Abschluss und Wiederöffnen der gesicherten Aufgabe mit erhaltenen Zielverknüpfungen. Umfang und tatsächlicher Prüfstand: [Plan-Restore-Bericht](RECOVERY_PLAN_LINKS_STATUS.md).
+Die vorhandene Money-Restore-Probe ergänzt Aufgabenlink-Erstellen an persönlichen Zielen und Terminlink-Erstellen an Sparzielen samt bestätigtem Entfernen bei erhaltenen Endpunkten über den gemeinsamen Helfer `scripts/recovery-plan-link-lifecycle.mjs`. `scripts/recovery-task-completion.mjs` prüft Abschluss und Wiederöffnen der gesicherten Aufgabe mit erhaltenen Zielverknüpfungen. Der vorbereitete Helfer `scripts/recovery-calendar-edit.mjs` ergänzt Terminbearbeitung, Zeitzonenwechsel und die Tageszuordnung bei exklusivem Mitternachtsende. Umfang und tatsächlicher Prüfstand: [Plan-Restore-Bericht](RECOVERY_PLAN_LINKS_STATUS.md).
 
 Die bestehende Money-Restore-Probe umfasst außerdem gesicherte Ziel-Verknüpfungen mit Aufgaben und Terminen. `scripts/recovery-plan-links.mjs` prüft beide Zielarten, Navigation in beide Richtungen und Kontentrennung ohne Änderung von Anwendungsdaten. Umfang, Voraussetzungen und tatsächlicher Stand: [RECOVERY_PLAN_LINKS_STATUS.md](RECOVERY_PLAN_LINKS_STATUS.md).
 
@@ -89,6 +89,8 @@ Der Einstieg mit optionalen ersten Aufgaben benötigt `20261011090000_onboarding
 Der gespeicherte Wochenrückblick unter `/account/review` benötigt `20261011130000_weekly_reviews.sql`. Mit `pnpm exec supabase migration up --local` additiv anwenden; kein Reset und keine Providerkonfiguration nötig. Der Einstieg befindet sich auf dem persönlichen Home. Wochen werden erst auf ausdrücklichen Klick gespeichert. Umfang und Prüfstand: [WEEKLY_REVIEW_STATUS.md](WEEKLY_REVIEW_STATUS.md).
 
 Die konkrete Windows-Einrichtung und der aktuelle Stand sind in [LOCAL_SUPABASE.md](LOCAL_SUPABASE.md) beschrieben. `pnpm db:doctor` prüft die Voraussetzungen für die Erstinstallation ohne Datenänderungen. Nach vollständiger Einrichtung prüft `pnpm db:doctor --runtime` dieselben Komponenten mit 5 GiB verbleibender Betriebsreserve statt der 20 GiB Installationsreserve. Die Standardprüfung bleibt unverändert streng; vor größeren neuen Downloads erneut die Installationsreserve prüfen.
+
+Mit `--storage-path <directory>` lässt sich ein vorhandener Speicherpfad prüfen. Ungültige Optionen oder Positionsargumente beenden die Diagnose vor Hostabfragen mit Exit 1 und einem festen Nutzungshinweis ohne Eingabewerte. `pnpm test:tooling` prüft diese Fehlergrenze sowie gültige Optionen mit fiktiven Hostantworten: [LOGS_SECRETS_LIMITS_STATUS.md](LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-23112026-lokaler-voraussetzungscheck).
 
 Voraussetzung ist eine laufende Docker-Umgebung für Linux-Container. Die Supabase CLI ist als Projektabhängigkeit festgeschrieben; `supabase/config.toml` wurde mit ihr initialisiert und auf den benötigten lokalen Umfang reduziert.
 
@@ -118,6 +120,8 @@ Die Integrationssuite prüft zusätzlich das vollständige Anwendungsschema auf 
 `pnpm test:migrations:cli` ergänzt den tatsächlichen CLI-Lauf mit demselben fiktiven Altbestand, einer absichtlich fehlerhaften temporären Migration und geprüfter Fortsetzung. Eigene Testdatenbank mit eigenem Bridge und geprüftem Loopback-Port; kein Reset vorhandener Daten. Ablauf und Grenzen: [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md).
 
 `pnpm test:tooling` prüft die Fehlergrenze des lokalen Supabase-Teststarters mit ausschließlich fiktiven Werten und Unterprozess-Attrappen, ohne Datenbank oder Netzwerk. Ungültige CLI-Konfigurationen werden vor dem Teststart ohne Rohwerte abgewiesen. Inventar vorhandener Grenzen und offene Betriebsfragen: [LOGS_SECRETS_LIMITS_STATUS.md](LOGS_SECRETS_LIMITS_STATUS.md).
+
+Die Werkzeugtests prüfen außerdem die Docker-Vorprüfung der isolierten Restore-/Migrations-Proben. Fehlender Kontext, nicht erreichbare Engine, falscher Containertyp, nicht verfügbares Image und ungeeignete Serverversion erhalten feste Diagnosen ohne Rohwerte. Fehler stoppen vor Ressourcenanlage. Die simulierten Prüfungen benötigen keinen Docker; sie ersetzen keinen erfolgreichen Restore. Anleitung und tatsächlicher Stand: [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md#abbruch-vor-der-isolierten-probe).
 
 `pnpm test:auth:source` erzeugt eine eigene PostgreSQL-/Auth-/Mailpit-Umgebung, registriert zwei fiktive Konten, bestätigt deren lokale E-Mails und prüft Anmeldung sowie abgewiesene Zugangsdaten. Bestehende Datenbanken bleiben unberührt. Diese Quelle ist noch kein Restore-Nachweis: [AUTH_RECOVERY_ACCEPTANCE.md](AUTH_RECOVERY_ACCEPTANCE.md).
 

@@ -1,5 +1,17 @@
 # LifeOS – Roadmap
 
+Ergänzung 27.11.2026: Der Restore-Helfer übernimmt Ressourcen-IDs erst nach erfolgreicher Validierung in die Bereinigung. Zehn zusätzliche [Regressionstests](../RECOVERY_RUNBOOK.md#validierte-bereinigungsziele-am-27112026) prüfen ungültige Anlageantworten mit vollständig ersetzten Docker-Aufrufen. Tatsächlicher Restore und Veröffentlichung bleiben offen.
+
+Ergänzung 25.11.2026: Zehn unabhängige [Werkzeugtests der Bereinigungsgrenzen](../RECOVERY_RUNBOOK.md#werkzeugnachweis-der-bereinigungsgrenzen-am-25112026) prüfen die eigene Ressourcenkennzeichnung und gezielte Entfernung nach simulierter Teilanlage bzw. Startfehlern. Vollständig ersetzte Docker-Aufrufe belegen die Skriptentscheidungen; tatsächliche Wiederherstellung und Veröffentlichung bleiben offen.
+
+Ergänzung 24.11.2026: Zwölf unabhängige [Werkzeugtests der Netzwerkvorprüfung](../LOCAL_SUPABASE.md#werkzeugnachweis-der-netzwerkvorprüfung-am-24112026) prüfen lokale Endpunkte, Kontextvorrang, Erhalt bestehender Netzwerke und Prüfung der Loopback-Option mit vollständig simulierten Docker-Antworten. Produktionscode und Konfiguration bleiben unverändert; tatsächlicher Docker-Start, Portprüfung, Restore und Veröffentlichung bleiben offen.
+
+Ergänzung 23.11.2026: Der [lokale Voraussetzungscheck](../LOGS_SECRETS_LIMITS_STATUS.md#ergänzung-23112026-lokaler-voraussetzungscheck) gibt ungültige Argumente nicht mehr über rohe Parserfehler aus. Acht Werkzeugfälle prüfen Fehlergrenze und erhaltene Diagnoseoptionen unabhängig von Docker; tatsächlicher Gesamtprüfstand im Fortsetzungsstand. Die blockierte Restore-/Kalenderprüfung und der Onlinebetrieb bleiben offen.
+
+Ergänzung 19.11.2026: Die [Vorprüfung isolierter Wiederanlaufproben](../RECOVERY_RUNBOOK.md#abbruch-vor-der-isolierten-probe) unterscheidet lokale Docker-Voraussetzungen mit festen, geheimnisfreien Fehlermeldungen. Zwölf zusätzliche Werkzeugfälle sind unabhängig von Docker ausführbar. Die tatsächliche Restore-/Kalenderprüfung bleibt durch die lokale Engine blockiert; daraus folgt kein neuer Restore- oder CI-Nachweis.
+
+Ergänzung 16.11.2026: Ein weiterer [Plan-Restore-Prüfschritt](../RECOVERY_PLAN_LINKS_STATUS.md) für Terminbearbeitung, Zeitzonenwechsel, exklusives Mitternachtsende und erhaltene Zielverknüpfungen ist vorbereitet. Die Ausführung ist durch die lokale Docker-Installation blockiert; noch kein bestandener Restore- oder CI-Nachweis für diesen Schritt.
+
 Ergänzung 15.11.2026: Ein begrenzter [Plan-Restore-Nachweis](../RECOVERY_PLAN_LINKS_STATUS.md) ergänzt Aufgabenabschluss und Wiederöffnen per Tastatur, gespeicherte Statusansichten und erhaltene Verknüpfungen zu beiden Zielarten bei unveränderten übrigen Daten. Tatsächlicher Prüfstand im Bericht; weitere Plan-Schreibabläufe bleiben offen.
 
 Ergänzung 15.11.2026: Die [Plan-Restore-Probe](../RECOVERY_PLAN_LINKS_STATUS.md) ergänzt das Erstellen und bestätigte Entfernen von Terminlinks an Sparzielen. Der gemeinsame Ablauf erhält den Aufgabenlink-Nachweis an persönlichen Zielen und prüft unveränderte Endpunkte sowie übrige Daten. Tatsächlicher Prüfstand im Bericht; weitere Plan-Schreibabläufe bleiben offen.
