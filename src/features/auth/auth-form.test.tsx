@@ -162,8 +162,11 @@ describe("AuthForm", () => {
     const current = await screen.findByLabelText("Aktuelles Passwort");
     fireEvent.change(current, { target: { value: "current password" } });
     fireEvent.click(submit);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Bitte prüfe deine Eingaben.",
+    // The alert of the first answer is still there; wait for the new text.
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Bitte prüfe deine Eingaben.",
+      ),
     );
     expect(screen.getByLabelText("Aktuelles Passwort")).toHaveValue(
       "current password",
