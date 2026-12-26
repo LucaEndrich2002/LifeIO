@@ -1,6 +1,6 @@
 # LifeOS – Entwurf: produktiver Wiederanlauf und Rückfall
 
-Stand: 28.11.2026, Branch `claude/v1-restarbeiten-20261128`. **Entwurf, nicht erprobt.** Es gibt noch keine Produktionsumgebung, kein Cloud-Projekt und kein Backupziel ([DEVELOPMENT.md](DEVELOPMENT.md):156, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):54). Kein Schritt dieses Dokuments wurde gegen Vercel, Supabase Cloud oder echte Daten ausgeführt. Grundlage sind der lokale [Wiederanlaufleitfaden](RECOVERY_RUNBOOK.md), die [logische Restore-Probe](BACKUP_RESTORE_STATUS.md), die [Auth-Wiederherstellung](AUTH_RECOVERY_ACCEPTANCE.md) und die bisherige Praxis in `supabase/migrations`. Keine Produktions- oder Beta-Freigabe.
+Stand: 28.11.2026, Branch `claude/v1-restarbeiten-20261128`. **Entwurf, nicht erprobt.** Es gibt noch keine Produktionsumgebung und kein Backupziel, seit dem 26.12.2026 aber eine Testumgebung nur für fiktive Daten ([DEVELOPMENT.md](DEVELOPMENT.md):156, [BACKUP_RESTORE_STATUS.md](BACKUP_RESTORE_STATUS.md):54). Kein Schritt dieses Dokuments wurde gegen Vercel, Supabase Cloud oder echte Daten ausgeführt. Grundlage sind der lokale [Wiederanlaufleitfaden](RECOVERY_RUNBOOK.md), die [logische Restore-Probe](BACKUP_RESTORE_STATUS.md), die [Auth-Wiederherstellung](AUTH_RECOVERY_ACCEPTANCE.md) und die bisherige Praxis in `supabase/migrations`. Keine Produktions- oder Beta-Freigabe.
 
 Kennzeichnung:
 
@@ -10,13 +10,13 @@ Kennzeichnung:
 
 ## Ausgangslage
 
-| Bereich       | Stand 28.11.2026                                                                                                                                                                   |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Weder Projekt noch Deployment eingerichtet. **[Konto]**           |
-| Codebasis     | Seit dem 25.12.2026 ist der gesamte Stand (PRs #1–#50) in `main` integriert. `main` ist der Produktionsstand (Entscheidung 17).                                                    |
-| Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Ihre Datenbanktests und die Restore-Proben bestanden am 28.11.2026 in CI.                           |
-| Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                |
-| Nicht erprobt | Deploy, App-Rückfall, Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung; Auth-Konfiguration eines Cloud-Projekts. |
+| Bereich       | Stand 28.11.2026                                                                                                                                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Nur die Testumgebung vom 26.12.2026 ([DEPLOYMENT.md](DEPLOYMENT.md#testumgebung-vom-26122026)); für die Produktion ist nichts eingerichtet. **[Konto]** |
+| Codebasis     | Seit dem 25.12.2026 ist der gesamte Stand (PRs #1–#50) in `main` integriert. `main` ist der Produktionsstand (Entscheidung 17).                                                                                                                                          |
+| Schema        | 18 Migrationen, zuletzt `20261128090000_account_deletion.sql` (Kontolöschung). Ihre Datenbanktests und die Restore-Proben bestanden am 28.11.2026 in CI.                                                                                                                 |
+| Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                                                                                                      |
+| Nicht erprobt | Deploy, App-Rückfall, Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung; Auth-Konfiguration eines Cloud-Projekts.                                                                                       |
 
 ## Wer entscheidet
 
@@ -191,7 +191,7 @@ Die Restore-, Migrations- und Auth-Restore-Proben laufen gegen eigene, kurzlebig
 Kein automatisierter Test zielt auf eine Produktions-URL, und es gibt keinen Health-Endpunkt. Mindestprüfung von Hand:
 
 1. Öffentliche Seiten der fünf Bereiche laden; `/auth/login` erscheint.
-2. Antwortheader prüfen: CSP mit Nonce (`src/proxy.ts`), `X-Frame-Options: DENY` und `X-Content-Type-Options: nosniff` (`next.config.ts:12–13`), HTML mit `private, no-store` ([CONTENT_SECURITY_POLICY_STATUS.md](CONTENT_SECURITY_POLICY_STATUS.md):18). `/_next/image` antwortet mit 404 (seit `9e90f8d`).
+2. Antwortheader prüfen: CSP mit Nonce (`src/proxy.ts`), `X-Frame-Options: DENY` und `X-Content-Type-Options: nosniff` (`next.config.ts:12–13`), HTML mit `private, no-store` ([CONTENT_SECURITY_POLICY_STATUS.md](CONTENT_SECURITY_POLICY_STATUS.md):18). `/_next/image` antwortet ohne Parameter mit 404 aus der App (seit `9e90f8d`), bei Vercel mit 400 von der Plattform; `pnpm check:deployment` prüft beides.
 3. Mit einem eigenen Prüfkonto ohne echte Finanzdaten anmelden. Profil, `/account/money`, `/account/plan` und Abmeldung prüfen; ein falsches Passwort wird abgewiesen. Ein solches Konto mit nur fiktiven Daten ist vorgesehen (Entscheidung 17).
 4. Nur nach Restore: Migrationshistorie (`supabase_migrations.schema_migrations`) mit den Dateien des deployten Commits vergleichen. Rechte und RLS mit der Metadatenabfrage `tests/supabase/security-catalog.sql` lesen (nur Katalog, `begin read only`) und mit dem CI-Ergebnis desselben Commits vergleichen. Der vorhandene Leser ist auf Loopback beschränkt (`tests/supabase/security-catalog.ts:71`); ein Weg für die Cloud fehlt.
 5. Nur nach Restore: Zeilenzahlen je Tabelle auf Plausibilität prüfen, ohne Inhalte auszugeben. Vor dem Wiederöffnen der App bestätigen, dass `auth.sessions` und `auth.refresh_tokens` leer sind. Wiederholte Kontolöschungen bestätigen.

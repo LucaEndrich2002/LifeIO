@@ -4,7 +4,7 @@ Stand: 26.12.2026. **Für die Beta noch nicht ausgeführt.** Eine kostenlose Tes
 
 Kennzeichnung:
 
-- **[Konto]**: braucht dein Konto beim Anbieter. Das kann kein Agent für dich tun.
+- **[Konto]**: braucht dein Konto beim Anbieter. Konto anlegen, anmelden, bezahlen und Bedingungen annehmen kannst nur du; einzelne Schritte kann ein Agent über einen von dir verbundenen Konnektor ausführen.
 - **[Kosten]**: kann Geld kosten. Preise vor der Buchung beim Anbieter lesen.
 - **[Entscheidung]**: getroffen in [OPEN_DECISIONS.md](OPEN_DECISIONS.md), änderbar durch den Projektinhaber. Die Nummer steht dabei.
 - **[beim Anbieter prüfen]**: Verhalten hier nicht nachgewiesen. Vorher in der aktuellen Anbieterdokumentation oder am eigenen Projekt prüfen.
@@ -168,15 +168,15 @@ pnpm check:deployment https://<Domain>
 
 Jede Zeile beginnt mit `OK`, `FEHLER` oder `HINWEIS`. Bei einem `FEHLER` endet das Skript mit Exit 1; dann keine Personen einladen. Häufige Ursachen:
 
-| Meldung                                        | Zuerst prüfen                                                                                                                                                                                           |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Startseite: HTTP 401                           | Schritt 6.9: Der Schutz gilt auch für die Produktionsdomain                                                                                                                                             |
-| Startseite: HTTP 307 oder 308                  | Die andere Adresse (mit oder ohne `www`) angeben                                                                                                                                                        |
-| Kontobereich: HTTP 200 oder 500 ohne Umleitung | Schritt 6.4: Variablen fehlen oder nach der Änderung nicht neu deployt                                                                                                                                  |
-| Bildoptimierung aus: nicht abgelehnt           | Vercel beantwortet `/_next/image` selbst, vor der App, und lehnt fremde Bildadressen mit HTTP 400 ab. Jede andere Antwort heißt, dass fremde Bilder geladen werden: `images` in `next.config.ts` prüfen |
-| Supabase: HTTP 401                             | Projekt-URL und Schlüssel gehören nicht zusammen                                                                                                                                                        |
-| Tabellen: Tabelle fehlt                        | Schritt 3                                                                                                                                                                                               |
-| Tabellen: liefert Zeilen                       | **Sofort anhalten.** Daten sind ohne Anmeldung lesbar; Data API im Dashboard abschalten, dann Schritte 2 und 3 prüfen                                                                                   |
+| Meldung                                        | Zuerst prüfen                                                                                                                                                                                             |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startseite: HTTP 401                           | Schritt 6.9: Der Schutz gilt auch für die Produktionsdomain                                                                                                                                               |
+| Startseite: HTTP 307 oder 308                  | Die andere Adresse (mit oder ohne `www`) angeben                                                                                                                                                          |
+| Kontobereich: HTTP 200 oder 500 ohne Umleitung | Schritt 6.4: Variablen fehlen oder nach der Änderung nicht neu deployt                                                                                                                                    |
+| Fremde Bildadressen                            | Mit HTTP 401 oder 5xx zuerst die Startseite klären. Sonst `images` in `next.config.ts` prüfen: Die App antwortet auf `/_next/image` mit 404; Vercel antwortet selbst und lehnt fremde Adressen mit 400 ab |
+| Supabase: HTTP 401                             | Projekt-URL und Schlüssel gehören nicht zusammen                                                                                                                                                          |
+| Tabellen: Tabelle fehlt                        | Schritt 3                                                                                                                                                                                                 |
+| Tabellen: liefert Zeilen                       | **Sofort anhalten.** Daten sind ohne Anmeldung lesbar; Data API im Dashboard abschalten, dann Schritte 2 und 3 prüfen                                                                                     |
 
 `HINWEIS` zur Registrierung ist kein Fehler: Vergleiche den Wert mit Entscheidung 1.
 
@@ -226,7 +226,7 @@ Eingerichtet über die Konnektoren von Supabase und Vercel in Claude, Commit `8d
 - Migrationen über den Konnektor statt `supabase db push`. Supabase vergibt dabei eigene Versionsnummern nach der Uhrzeit. `supabase db push` erkennt die 21 Dateien an diesem Projekt deshalb voraussichtlich nicht als angewendet: **dort nicht verwenden**, weitere Migrationen ebenfalls über den Konnektor einspielen. Das Projekt für die Beta neu und nach Schritt 3 anlegen.
 - Vercel ist nicht mit GitHub verbunden. Der Build lädt den genannten Commit selbst; ein Push auf `main` ändert die Testumgebung nicht.
 
-**Offen:** die Werte aus Schritt 4 mit Kontrolle „Dashboard“, Schritt 5, eigene Domain und die Abnahme von Hand (Schritt 9). Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. Keine anderen Personen einladen.
+**Offen:** die Werte aus Schritt 4 mit Kontrolle „Dashboard“, der aktive Signierschlüssel, Schritt 5, eigene Domain und die Abnahme von Hand (Schritt 9). Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. Keine anderen Personen einladen.
 
 ## Quellen
 

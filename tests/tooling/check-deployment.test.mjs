@@ -11,7 +11,13 @@ const root = new URL("../../", import.meta.url);
 const script = fileURLToPath(new URL("scripts/check-deployment.mjs", root));
 const app = "https://app.example";
 const project = "https://project.example";
-const image = `${app}/_next/image?url=https%3A%2F%2Fexample.com%2Fimage.png&w=640&q=75`;
+const image = `${app}/_next/image`;
+const foreignImage = `${image}?url=https%3A%2F%2Fexample.com%2Fimage.png&w=640&q=75`;
+// Vercel answers the image path before the app, even with the optimizer off.
+const vercelRefusal = {
+  status: 400,
+  headers: { "x-vercel-error": "INVALID_IMAGE_OPTIMIZE_REQUEST" },
+};
 const publishableKey = "sb_publishable_fictional_key_for_tests";
 const canary = "fictional-value-must-not-escape";
 const supabase = { url: project, publishableKey };
@@ -178,10 +184,8 @@ test("accepts a plain HTTP redirect to sign-in and empty tables", async (t) => {
 
 test("accepts Vercel's own refusal to fetch an image from another host", async (t) => {
   const routes = healthy();
-  routes[image] = {
-    status: 400,
-    headers: { "x-vercel-error": "INVALID_IMAGE_OPTIMIZE_REQUEST" },
-  };
+  routes[image] = vercelRefusal;
+  routes[foreignImage] = vercelRefusal;
   const { fetch } = await serve(t, routes);
   assert.deepEqual(failed(await checkDeployment(app, supabase, fetch)), []);
 });
@@ -330,16 +334,23 @@ const failures = [
   ],
   [
     "the image optimizer is on",
-    answer(image, { status: 400 }),
-    ["Bildoptimierung aus"],
+    // An open optimizer passes on the 404 of an image it did fetch.
+    (routes) => {
+      routes[image] = { status: 400 };
+      routes[foreignImage] = { status: 404 };
+    },
+    ["Fremde Bildadressen"],
   ],
   [
     "Vercel fetches images from other hosts",
-    answer(image, {
-      status: 404,
-      headers: { "x-vercel-error": "NOT_FOUND" },
-    }),
-    ["Bildoptimierung aus"],
+    (routes) => {
+      routes[image] = vercelRefusal;
+      routes[foreignImage] = {
+        status: 404,
+        headers: { "x-vercel-error": "NOT_FOUND" },
+      };
+    },
+    ["Fremde Bildadressen"],
   ],
   [
     "unknown pages answer 200",

@@ -250,25 +250,32 @@ export async function checkDeployment(origin, supabase, request = fetch) {
         `HTTP ${response.status} ohne Umleitung zu /auth/login`,
       ),
   );
-  // Vercel answers this path itself, before the app, even with the optimizer
-  // off. Its refusal is fine; any other answer means it fetched the address.
-  check(
-    "Bildoptimierung aus",
-    await load(
-      request,
-      `${app}/_next/image?url=https%3A%2F%2Fexample.com%2Fimage.png&w=640&q=75`,
-    ),
-    ({ status, headers }) => {
-      const vercel = headers.get("x-vercel-error");
-      return verdict(
-        vercel
-          ? status === 400 && vercel === "INVALID_IMAGE_OPTIMIZE_REQUEST"
-          : status === 404,
-        `HTTP ${status}${vercel ? ", Vercel lehnt fremde Bildadressen ab" : ""}`,
-        `HTTP ${status}, fremde Bildadresse nicht abgelehnt`,
-      );
-    },
-  );
+  // The app answers 404 with the optimizer off. Vercel answers this path itself,
+  // before the app; there only a refused foreign address shows it is closed.
+  const image = await load(request, `${app}/_next/image`);
+  if (image.headers?.has("x-vercel-error"))
+    check(
+      "Fremde Bildadressen",
+      await load(
+        request,
+        `${app}/_next/image?url=https%3A%2F%2Fexample.com%2Fimage.png&w=640&q=75`,
+      ),
+      ({ status, headers }) =>
+        verdict(
+          status === 400 &&
+            headers.get("x-vercel-error") === "INVALID_IMAGE_OPTIMIZE_REQUEST",
+          "von Vercel abgelehnt",
+          `HTTP ${status}, von Vercel nicht abgelehnt`,
+        ),
+    );
+  else
+    check("Fremde Bildadressen", image, ({ status }) =>
+      verdict(
+        status === 404,
+        "Bildoptimierung aus, HTTP 404",
+        `HTTP ${status} statt 404`,
+      ),
+    );
   check(
     "Unbekannte Seite",
     await load(request, `${app}/does-not-exist`),
