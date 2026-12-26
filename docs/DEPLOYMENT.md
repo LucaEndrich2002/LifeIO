@@ -218,6 +218,9 @@ Eingerichtet über die Konnektoren von Supabase und Vercel in Claude, Commit `8d
 - Rechte wie in `tests/integration/security-posture.test.ts`: 16 Tabellen, 29 Funktionen, 18 Regeln, keine Abweichung.
 - Kernabläufe und Kontentrennung mit zwei erfundenen Konten als Rolle `authenticated`, direkt in der Datenbank und danach zurückgerollt. `delete_own_account()` löscht in der Cloud aus `auth.users`, alle Zeilen des Kontos verschwinden, das andere Konto bleibt.
 - `postgres` hat das Löschrecht auf `auth.sessions` und `auth.refresh_tokens`; ein Restore wurde nicht erprobt.
+- Abnahme im Browser über die öffentliche Adresse, automatisiert mit Playwright und fünf erfundenen Konten. Aus Schritt 9 bestanden: Punkt 3 (Anmeldung und Cookies), 4 (Kernabläufe, dazu Meilenstein, Wochenrückblick und Hinweise), 5 (Kontentrennung), 7 (Passwortänderung) und 8 (Löschung). Kernabläufe und Löschung in Chromium am Rechner und in Pixel-Größe, Firefox und WebKit in iPhone-Größe, die übrigen Punkte in Chromium am Rechner. Aus Punkt 1 nur, dass 11 Zeichen abgelehnt werden. Danach waren alle Konten gelöscht; Vercel meldete keine Laufzeitfehler.
+
+Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails an erfundene Adressen nicht ankommen. Registrierung per Mail und Wiederherstellung sind damit **nicht** belegt. WebKit schreibt beim schnellen Verlassen einer Seite „due to access control checks“ in die Konsole: Das sind abgebrochene Vorab-Ladevorgänge, kein Fehler.
 
 **Hinweise der Supabase-Berater:** 16-mal „Signed-In Users Can Execute SECURITY DEFINER Function“. Das sind genau die 16 geprüften Funktionen, über die LifeOS schreibt; sie sind gewollt. Dazu ein fehlender Index für `expenses_successor_owner` und unbenutzte Indizes; bei leerer Datenbank ohne Aussage.
 
@@ -226,7 +229,7 @@ Eingerichtet über die Konnektoren von Supabase und Vercel in Claude, Commit `8d
 - Migrationen über den Konnektor statt `supabase db push`. Supabase vergibt dabei eigene Versionsnummern nach der Uhrzeit. `supabase db push` erkennt die 21 Dateien an diesem Projekt deshalb voraussichtlich nicht als angewendet: **dort nicht verwenden**, weitere Migrationen ebenfalls über den Konnektor einspielen. Das Projekt für die Beta neu und nach Schritt 3 anlegen.
 - Vercel ist nicht mit GitHub verbunden. Der Build lädt den genannten Commit selbst; ein Push auf `main` ändert die Testumgebung nicht.
 
-**Offen:** die Werte aus Schritt 4 mit Kontrolle „Dashboard“, der aktive Signierschlüssel, Schritt 5, eigene Domain und die Abnahme von Hand (Schritt 9). Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. Keine anderen Personen einladen.
+**Offen:** die Werte aus Schritt 4 mit Kontrolle „Dashboard“ (die Site URL steht laut Auth-Protokoll noch auf `http://localhost:3000`), der aktive Signierschlüssel, Schritt 5, eigene Domain und aus Schritt 9 die Punkte 1, 2 und 6 sowie 9 und ein echtes Smartphone. Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. Keine anderen Personen einladen.
 
 ## Quellen
 
