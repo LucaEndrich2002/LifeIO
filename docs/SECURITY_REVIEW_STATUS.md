@@ -313,7 +313,7 @@ Eingeführt mit `c1196b4` in `supabase/migrations/20261128090000_account_deletio
 - Die erneute Anmeldung zählt zum gemeinsamen Topf aus B2.
 - Scheitert das RPC nach der erneuten Anmeldung, bleibt die vorherige Session gültig, steht aber in keinem Cookie mehr (niedrig, Code-Review).
 - **Behoben am 01.12.2026:** `errors.confirm` wird nun sichtbar am Bestätigungsfeld ausgegeben und über `aria-describedby` zugeordnet; `aria-invalid` kennzeichnet den Fehler. Zustimmung bleibt erforderlich. Die UI-Regression und der Nachweis ausbleibender Auth-/Löschaufrufe ohne Zustimmung bestehen lokal. Der ergänzte Auth-E2E-Fall bestand in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026); neue Prüfgrenzen siehe unten.
-- Dass die Funktion `auth.users` löschen darf, belegt `tests/integration/account-deletion.test.ts` auf dem lokalen Supabase-Stack in CI (28.11.2026). In Supabase Cloud ist das nach dem Einrichten erneut zu prüfen.
+- Dass die Funktion `auth.users` löschen darf, belegt `tests/integration/account-deletion.test.ts` auf dem lokalen Supabase-Stack in CI (28.11.2026). In Supabase Cloud am 26.12.2026 auf Datenbankebene bestätigt ([DEPLOYMENT.md](DEPLOYMENT.md#testumgebung-vom-26122026)); nach dem Einrichten des Beta-Projekts wiederholen.
 - Daten in Sicherungen bleiben bis zu deren Ablauf erhalten. Das gehört zum Aufbewahrungs- und Löschkonzept.
 
 ## Sitzungen, Tokenablauf und Signierschlüssel

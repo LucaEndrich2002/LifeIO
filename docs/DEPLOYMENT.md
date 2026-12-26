@@ -1,6 +1,6 @@
 # LifeOS – Beta online stellen
 
-Stand: 25.12.2026. **Anleitung, noch nicht ausgeführt.** Es gibt kein Supabase-Cloud-Projekt, kein Vercel-Projekt und kein Deployment. Kein Schritt wurde gegen die Anbieter erprobt. Die Anleitung ist keine Beta-Freigabe; was dafür noch fehlt, steht in [V1_STATUS.md](product/V1_STATUS.md), Zeile „Hosting“ und folgende.
+Stand: 26.12.2026. **Für die Beta noch nicht ausgeführt.** Eine kostenlose Testumgebung steht seit dem 26.12.2026 ([Ergebnis](#testumgebung-vom-26122026)); was dabei anders lief als beschrieben, ist unten eingearbeitet. Die Anleitung ist keine Beta-Freigabe; was dafür noch fehlt, steht in [V1_STATUS.md](product/V1_STATUS.md), Zeile „Hosting“ und folgende.
 
 Kennzeichnung:
 
@@ -25,14 +25,14 @@ Namen von Menüs und Schaltern stammen aus der Anbieterdokumentation vom 25.12.2
 1. Auf `supabase.com` eine Organisation und darin ein neues Projekt anlegen.
 2. Region: Empfohlen ist Frankfurt (`eu-central-1`). Eine bestimmte Region wählen, nicht die allgemeine Angabe „Europe“; die Region ist später nicht änderbar. **[Entscheidung]** 2
 3. Ein langes, zufälliges Datenbankpasswort erzeugen und speichern.
-4. PostgreSQL 17 verwenden, wie lokal (`supabase/config.toml`, `major_version`). **[beim Anbieter prüfen]**
+4. PostgreSQL 17 verwenden, wie lokal (`supabase/config.toml`, `major_version`). Neue Projekte hatten das am 26.12.2026 ohne eigene Einstellung.
 5. Tarif bewusst wählen: Free-Projekte pausieren bei zu wenig Aktivität und haben keine täglichen Sicherungen.
 
 ## 2. Data API absichern, vor der ersten Migration
 
 **[Konto]**
 
-1. In den Einstellungen der Data API **„Automatically expose new tables“ ausschalten**. Der Schalter wirkt nur auf Objekte, die danach entstehen; deshalb kommt er vor Schritt 3.
+1. In den Einstellungen der Data API **„Automatically expose new tables“ ausschalten**. Der Schalter wirkt nur auf Objekte, die danach entstehen; deshalb kommt er vor Schritt 3. Ohne Dashboard bewirkt das als Rolle `postgres` dasselbe, für `tables`, `sequences` und `functions`: `alter default privileges in schema public revoke all on <Objektart> from anon, authenticated, service_role;`
 2. Freigegebene Schemas: nur `public`. Extra search path: `public, extensions`. Höchstens 1000 Zeilen je Antwort.
 3. Storage, Realtime und Edge Functions nutzt LifeOS nicht. Dort nichts anlegen.
 
@@ -122,9 +122,10 @@ Dazu:
 
 **[Konto]** **[Kosten]** (Entscheidung 4)
 
-1. Auf `vercel.com` ein Projekt aus dem GitHub-Repository importieren. Der Import startet sofort ein erstes Deployment; deshalb die Variablen schon auf dieser Seite eintragen.
-2. Framework: Next.js, Root Directory: Projektwurzel. Build- und Installationsbefehl nicht ändern.
-3. Umgebungsvariablen **nur für „Production“**:
+1. Zuerst GitHub mit dem Vercel-Konto verbinden (Kontoeinstellungen, Anmeldeverbindungen). Ohne diese Verbindung scheitern Import und Deployment aus dem Repository, auch wenn es öffentlich ist.
+2. Auf `vercel.com` ein Projekt aus dem GitHub-Repository importieren. Der Import startet sofort ein erstes Deployment; deshalb die Variablen schon auf dieser Seite eintragen.
+3. Framework: Next.js, Root Directory: Projektwurzel. Build- und Installationsbefehl nicht ändern.
+4. Umgebungsvariablen **nur für „Production“**:
 
 | Variable                               | Wert                                                | Wann                                                           |
 | -------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
@@ -135,15 +136,15 @@ Dazu:
 
 Kein Secret Key und kein Service-Role-Schlüssel: Die App braucht keinen. Eine Änderung an Variablen wirkt erst nach einem neuen Deployment.
 
-4. Node.js-Version **24.x** (Settings, „Build and Deployment“). `package.json` verlangt `>=24 <25` und hat bei Vercel Vorrang; neue Projekte stehen sonst auf 26.x.
-5. pnpm: Vercel wählt die Version nach der Lockdatei, das kann 9 oder 10 sein. Im Build-Protokoll nachsehen. Für genau 10.34.5 aus `package.json` die Variable `ENABLE_EXPERIMENTAL_COREPACK=1` setzen. **[beim Anbieter prüfen]**
-6. Region der Funktionen nahe an der Datenbank: Empfohlen ist Frankfurt (`fra1`) zu Supabase Frankfurt (Settings, „Functions“). Ohne Einstellung laufen sie in Washington. **[Entscheidung]** 2 In welcher Region der Next.js-Proxy (`src/proxy.ts`) läuft, ist eigens festzustellen: Vercel verteilt Middleware standardmäßig auf alle Regionen. **[beim Anbieter prüfen]**
-7. Vorschau-Deployments, eine von zwei Möglichkeiten:
+5. Node.js-Version **24.x** (Settings, „Build and Deployment“). `package.json` verlangt `>=24 <25` und hat bei Vercel Vorrang; neue Projekte stehen sonst auf 26.x.
+6. pnpm: Die Variable `ENABLE_EXPERIMENTAL_COREPACK=1` setzen. Damit nahm der Build am 26.12.2026 genau 10.34.5 aus `package.json`; ohne sie wählt Vercel die Version nach der Lockdatei, das kann 9 oder 10 sein.
+7. Region der Funktionen nahe an der Datenbank: Empfohlen ist Frankfurt (`fra1`) zu Supabase Frankfurt (Settings, „Functions“). Ohne Einstellung laufen sie in Washington. **[Entscheidung]** 2 In welcher Region der Next.js-Proxy (`src/proxy.ts`) läuft, ist eigens festzustellen: Vercel verteilt Middleware standardmäßig auf alle Regionen. **[beim Anbieter prüfen]**
+8. Vorschau-Deployments, eine von zwei Möglichkeiten:
    - **Aus:** Settings, „Build and Deployment“, „Ignored Build Step“ auf „Only build production“.
    - **An, mit eigenem Supabase-Projekt:** Schritte 1 bis 5 für ein zweites Projekt mit fiktiven Daten wiederholen und dessen beide Werte nur für „Preview“ eintragen.
    - Nie die Werte des Produktionsprojekts für „Preview“ verwenden.
-8. „Deployment Protection“: „Standard Protection“. Damit bleibt die Produktionsdomain erreichbar, alles andere verlangt eine Vercel-Anmeldung.
-9. Nach diesen Einstellungen neu deployen; Region und Node-Version in der Übersicht des Deployments ablesen.
+9. „Deployment Protection“: „Standard Protection“. Damit bleibt die Produktionsdomain erreichbar, alles andere verlangt eine Vercel-Anmeldung.
+10. Nach diesen Einstellungen neu deployen; Region und Node-Version in der Übersicht des Deployments ablesen.
 
 Ab jetzt löst jeder Push auf `main` ein Deployment aus. Ob Vercel dabei auf die CI wartet, ist einzustellen. **[beim Anbieter prüfen]** Bei Änderungen mit Migration immer zuerst die Migration anwenden, dann die App ([Regeln](PRODUCTION_RECOVERY_DRAFT.md#schema-kompatibilität-expandcontract)).
 
@@ -167,15 +168,15 @@ pnpm check:deployment https://<Domain>
 
 Jede Zeile beginnt mit `OK`, `FEHLER` oder `HINWEIS`. Bei einem `FEHLER` endet das Skript mit Exit 1; dann keine Personen einladen. Häufige Ursachen:
 
-| Meldung                                        | Zuerst prüfen                                                                                                           |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Startseite: HTTP 401                           | Schritt 6.8: Der Schutz gilt auch für die Produktionsdomain                                                             |
-| Startseite: HTTP 307 oder 308                  | Die andere Adresse (mit oder ohne `www`) angeben                                                                        |
-| Kontobereich: HTTP 200 oder 500 ohne Umleitung | Schritt 6.3: Variablen fehlen oder nach der Änderung nicht neu deployt                                                  |
-| Bildoptimierung aus: anderer Status als 404    | Wie Vercel `/_next/image` bei abgeschalteter Optimierung beantwortet, ist nur lokal geprüft. **[beim Anbieter prüfen]** |
-| Supabase: HTTP 401                             | Projekt-URL und Schlüssel gehören nicht zusammen                                                                        |
-| Tabellen: Tabelle fehlt                        | Schritt 3                                                                                                               |
-| Tabellen: liefert Zeilen                       | **Sofort anhalten.** Daten sind ohne Anmeldung lesbar; Data API im Dashboard abschalten, dann Schritte 2 und 3 prüfen   |
+| Meldung                                        | Zuerst prüfen                                                                                                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startseite: HTTP 401                           | Schritt 6.9: Der Schutz gilt auch für die Produktionsdomain                                                                                                                                             |
+| Startseite: HTTP 307 oder 308                  | Die andere Adresse (mit oder ohne `www`) angeben                                                                                                                                                        |
+| Kontobereich: HTTP 200 oder 500 ohne Umleitung | Schritt 6.4: Variablen fehlen oder nach der Änderung nicht neu deployt                                                                                                                                  |
+| Bildoptimierung aus: nicht abgelehnt           | Vercel beantwortet `/_next/image` selbst, vor der App, und lehnt fremde Bildadressen mit HTTP 400 ab. Jede andere Antwort heißt, dass fremde Bilder geladen werden: `images` in `next.config.ts` prüfen |
+| Supabase: HTTP 401                             | Projekt-URL und Schlüssel gehören nicht zusammen                                                                                                                                                        |
+| Tabellen: Tabelle fehlt                        | Schritt 3                                                                                                                                                                                               |
+| Tabellen: liefert Zeilen                       | **Sofort anhalten.** Daten sind ohne Anmeldung lesbar; Data API im Dashboard abschalten, dann Schritte 2 und 3 prüfen                                                                                   |
 
 `HINWEIS` zur Registrierung ist kein Fehler: Vergleiche den Wert mit Entscheidung 1.
 
@@ -203,6 +204,29 @@ Mit einem eigenen Prüfkonto und **nur fiktiven Beträgen**, einmal am Rechner u
 - App zurücksetzen: [App-Rückfall](PRODUCTION_RECOVERY_DRAFT.md#app-rückfall).
 - Schritt 8 nach jedem Deployment und nach jeder Änderung im Supabase-Dashboard wiederholen.
 - Ergebnis mit Datum in [V1_STATUS.md](product/V1_STATUS.md), Zeile „Hosting“, festhalten.
+
+## Testumgebung vom 26.12.2026
+
+Eingerichtet über die Konnektoren von Supabase und Vercel in Claude, Commit `8dd771f`, nur für fiktive Daten. Adresse und Projektkennungen stehen bewusst nicht im öffentlichen Repository.
+
+**Eingerichtet:** Supabase Free in Frankfurt (`eu-central-1`, PostgreSQL 17.12), Vercel Hobby mit Funktionen in `fra1`, Node.js 24.x, „Standard Protection“, keine Vorschau-Deployments, KI aus.
+
+**Bestanden:**
+
+- Prüfskript aus Schritt 8: keine Zeile mit `FEHLER`; `HINWEIS`: Registrierung offen.
+- Alle 21 Migrationen stimmen per Prüfsumme mit den Dateien überein.
+- Rechte wie in `tests/integration/security-posture.test.ts`: 16 Tabellen, 29 Funktionen, 18 Regeln, keine Abweichung.
+- Kernabläufe und Kontentrennung mit zwei erfundenen Konten als Rolle `authenticated`, direkt in der Datenbank und danach zurückgerollt. `delete_own_account()` löscht in der Cloud aus `auth.users`, alle Zeilen des Kontos verschwinden, das andere Konto bleibt.
+- `postgres` hat das Löschrecht auf `auth.sessions` und `auth.refresh_tokens`; ein Restore wurde nicht erprobt.
+
+**Hinweise der Supabase-Berater:** 16-mal „Signed-In Users Can Execute SECURITY DEFINER Function“. Das sind genau die 16 geprüften Funktionen, über die LifeOS schreibt; sie sind gewollt. Dazu ein fehlender Index für `expenses_successor_owner` und unbenutzte Indizes; bei leerer Datenbank ohne Aussage.
+
+**Anders als in der Anleitung:**
+
+- Migrationen über den Konnektor statt `supabase db push`. Supabase vergibt dabei eigene Versionsnummern nach der Uhrzeit. `supabase db push` erkennt die 21 Dateien an diesem Projekt deshalb voraussichtlich nicht als angewendet: **dort nicht verwenden**, weitere Migrationen ebenfalls über den Konnektor einspielen. Das Projekt für die Beta neu und nach Schritt 3 anlegen.
+- Vercel ist nicht mit GitHub verbunden. Der Build lädt den genannten Commit selbst; ein Push auf `main` ändert die Testumgebung nicht.
+
+**Offen:** die Werte aus Schritt 4 mit Kontrolle „Dashboard“, Schritt 5, eigene Domain und die Abnahme von Hand (Schritt 9). Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. Keine anderen Personen einladen.
 
 ## Quellen
 
