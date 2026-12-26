@@ -244,6 +244,8 @@ Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails a
 
 **Zweites Deployment am 26.12.2026**, Commit `8efb754`: Registrierung, Anmeldung und Codeseiten zeigen Eingabefehler jetzt dauerhaft am Feld. Nach dem Deployment online geprüft: ungültige Eingaben auf `/auth/signup`, `/auth/login`, `/auth/confirm` und `/auth/recovery` in Chromium, Firefox und WebKit in iPhone-Größe; Prüfskript ohne `FEHLER`; keine Laufzeitfehler bei Vercel. Die übrigen Ergebnisse oben stammen von `8dd771f`; dazwischen hat sich am App-Code nur dieses Formular geändert. Die Meldung zum Mail-Limit erschien am selben Abend online beim Eigentümer (`over_email_send_rate_limit`).
 
+**Drittes Deployment am 26.12.2026**, Commit `bf04958`: Die öffentliche Vorschau ist jetzt deutlich vom Konto getrennt (Hinweis „Das ist nicht dein Konto“, eigener Browsertitel, kein Weg mehr aus dem Konto-Rahmen auf `/`, Knopf zum Konto auf der 404-Seite). Nach dem Deployment online geprüft, ohne Anmeldung: Startseite, `/money`, 404-Seite und der Weg von dort zur Anmeldung in Chromium (Rechner, Pixel-Größe, 320 px breit), Firefox und WebKit in iPhone-Größe; Prüfskript ohne `FEHLER`; keine Laufzeitfehler bei Vercel. Die Änderungen im Kontobereich sind online nicht angesehen; sie belegen Unit-Tests und die Auth-Browsertests in [CI](https://github.com/LucaEndrich2002/LifeIO/actions/runs/52011722219).
+
 **Konto des Eigentümers am 26.12.2026**, geprüft über Kontostatus und Auth-Protokoll, ohne Einsicht in Inhalte:
 
 - Registrierung mit echter Mail: Die Mail kam an. Ihr Link bestätigte die Adresse gut vier Stunden später nicht mehr. Eine über die App neu angeforderte Mail kam sofort, und ihr Link bestätigte die Adresse.
