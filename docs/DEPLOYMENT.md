@@ -222,6 +222,15 @@ Eingerichtet über die Konnektoren von Supabase und Vercel in Claude, Commit `8d
 
 Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails an erfundene Adressen nicht ankommen. Registrierung per Mail und Wiederherstellung sind damit **nicht** belegt. WebKit schreibt beim schnellen Verlassen einer Seite „due to access control checks“ in die Konsole: Das sind abgebrochene Vorab-Ladevorgänge, kein Fehler.
 
+**Auth-Einstellungen aus Schritt 4**, vom Eigentümer im Dashboard gesetzt und danach am Verhalten gemessen, wieder mit einem erfundenen Konto:
+
+- Site URL: Das Auth-Protokoll nennt die Adresse der App.
+- Mindestlänge 12: Eine Registrierung mit 11 Zeichen direkt an Supabase Auth scheitert mit `weak_password`.
+- „Secure password change“: Eine zwei Tage alte Sitzung bekommt direkt an Supabase Auth `reauthentication_needed`. In der App gelingt die Änderung mit dem aktuellen Passwort trotzdem.
+- ES256 signiert aktiv, das Zugriffstoken gilt 3600 Sekunden.
+- Refresh-Tokens wechseln bei jeder Erneuerung. Ein abgelöstes Token wird sofort noch angenommen, nach 11,5 Sekunden mit `refresh_token_already_used` abgelehnt und beendet die Sitzung (Version 1, wie lokal).
+- Nur vom Eigentümer gesetzt, nicht gemessen: „Secure email change“ und Codelänge 6. Nicht nachgesehen: Gültigkeit des Codes, weitere Redirect URLs, Web3.
+
 **Hinweise der Supabase-Berater:** 16-mal „Signed-In Users Can Execute SECURITY DEFINER Function“. Das sind genau die 16 geprüften Funktionen, über die LifeOS schreibt; sie sind gewollt. Dazu ein fehlender Index für `expenses_successor_owner` und unbenutzte Indizes; bei leerer Datenbank ohne Aussage.
 
 **Anders als in der Anleitung:**
@@ -229,7 +238,7 @@ Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails a
 - Migrationen über den Konnektor statt `supabase db push`. Supabase vergibt dabei eigene Versionsnummern nach der Uhrzeit. `supabase db push` erkennt die 21 Dateien an diesem Projekt deshalb voraussichtlich nicht als angewendet: **dort nicht verwenden**, weitere Migrationen ebenfalls über den Konnektor einspielen. Das Projekt für die Beta neu und nach Schritt 3 anlegen.
 - Vercel ist nicht mit GitHub verbunden. Der Build lädt den genannten Commit selbst; ein Push auf `main` ändert die Testumgebung nicht.
 
-**Offen:** die Werte aus Schritt 4 mit Kontrolle „Dashboard“ (die Site URL steht laut Auth-Protokoll noch auf `http://localhost:3000`), der aktive Signierschlüssel, Schritt 5, eigene Domain und aus Schritt 9 die Punkte 1, 2 und 6 sowie 9 und ein echtes Smartphone. Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. Keine anderen Personen einladen.
+**Offen:** Schritt 5, eigene Domain und aus Schritt 9 die Punkte 1, 2 und 6 sowie 9 und ein echtes Smartphone. Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. „Passwort vergessen?“ verlangt den Code und funktioniert deshalb erst nach Schritt 5. Keine anderen Personen einladen.
 
 ## Quellen
 

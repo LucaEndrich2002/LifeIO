@@ -29,7 +29,7 @@ Regeln: [AGENTS.md](AGENTS.md). Produkt: [README](README.md), [PRD](docs/product
 
 - Entschieden am 25.12.2026 im Auftrag des Nutzers: alle 23 Punkte in [OPEN_DECISIONS.md](docs/OPEN_DECISIONS.md), u. a. nur Eingeladene, Frankfurt, KI in der Beta aus, keine Löschfristen, `main` ist der Produktionsstand.
 - Braucht den Nutzer: Tarife bei Supabase und Vercel, Mailanbieter, Domain, GitHub-Verbindung in Vercel, Rechtsprüfung, fünf Testpersonen für J05 ([Anleitung](docs/HOME_COMPREHENSION_TEST.md)), Blick auf ein echtes iPhone (Safe-Area), Sicherungsziel und Reparatur für den lokalen Docker.
-- Danach möglich: Auth-Einstellungen der Testumgebung, dann Registrierung und Wiederherstellung per Mail, dann das Beta-Projekt nach [DEPLOYMENT.md](docs/DEPLOYMENT.md). Restumfang: [V1_STATUS.md](docs/product/V1_STATUS.md).
+- Danach möglich: Mailversand mit Registrierung und Wiederherstellung per Code, dann das Beta-Projekt nach [DEPLOYMENT.md](docs/DEPLOYMENT.md). Restumfang: [V1_STATUS.md](docs/product/V1_STATUS.md).
 - Ausgesetzt auf Nutzerwunsch: Abnahme echter KI-Antworten.
 
 ## Starten
