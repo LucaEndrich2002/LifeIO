@@ -4,6 +4,13 @@ test("example dashboard makes its data source and goal progress clear", async ({
   page,
 }) => {
   await page.goto("/");
+  // Visible without scrolling: people took this page for their own account.
+  await expect(page.getByText("Das ist nicht dein Konto")).toBeInViewport({
+    ratio: 1,
+  });
+  const ownAccount = page.getByRole("link", { name: "Zu meinem Konto" });
+  await expect(ownAccount).toBeInViewport({ ratio: 1 });
+  await expect(ownAccount).toHaveAttribute("href", "/account/home");
   await expect(
     page.getByText("Alle gezeigten Daten sind fiktiv.", { exact: false }),
   ).toBeVisible();

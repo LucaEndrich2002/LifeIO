@@ -11,7 +11,7 @@ test("all five areas are reachable and distinguish the preview from real data", 
     "Dein Tag, mit Überblick.",
   );
   await expect(page.getByRole("contentinfo")).toContainText(
-    "speichert noch keine persönlichen Daten",
+    "speichert keine persönlichen Daten",
   );
 
   for (const [label, path, title] of [

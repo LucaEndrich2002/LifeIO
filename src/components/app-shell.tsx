@@ -21,10 +21,10 @@ function SkipLink() {
   );
 }
 
-function Brand() {
+function Brand({ href = "/" }: { href?: string }) {
   return (
     <Link
-      href="/"
+      href={href}
       aria-label="LifeOS – Startseite"
       className="inline-flex min-h-11 items-center gap-2.5 rounded-md"
     >
@@ -86,6 +86,8 @@ export function AppShell({
   }
 
   const account = mode === "account";
+  // "/" only shows sample data; from the account the logo stays inside it.
+  const home = account ? "/account/home" : "/";
   // DOM order: header before the sidebar so that on mobile the Tab order is
   // brand → header actions → navigation → main; the grid puts the sidebar
   // visually left from `lg` on.
@@ -94,7 +96,7 @@ export function AppShell({
       <SkipLink />
       <header className="flex h-16 items-center justify-between gap-3 border-b px-4 sm:px-6 lg:col-start-2 lg:row-start-1 lg:px-10">
         <div className="lg:hidden">
-          <Brand />
+          <Brand href={home} />
         </div>
         <p className="eyebrow hidden lg:block">
           Dein LifeOS{" "}
@@ -123,7 +125,7 @@ export function AppShell({
             </>
           ) : (
             <>
-              <Badge>PREVIEW</Badge>
+              <Badge>Vorschau</Badge>
               <TextLink href="/account" prefetch={false} tone="primary">
                 Mein Konto
               </TextLink>
@@ -141,7 +143,7 @@ export function AppShell({
         )}
       >
         <div className="hidden px-2 lg:block">
-          <Brand />
+          <Brand href={home} />
         </div>
         {account ? (
           <AppNavigation
@@ -166,8 +168,8 @@ export function AppShell({
             <DashboardLink />
           ) : (
             <p className="text-xs leading-relaxed text-muted-foreground">
-              LifeOS entsteht Schritt für Schritt. Diese Vorschau speichert noch
-              keine persönlichen Daten.
+              Diese Vorschau speichert keine persönlichen Daten. Deine eigenen
+              Einträge findest du nur in deinem Konto.
             </p>
           )}
         </div>

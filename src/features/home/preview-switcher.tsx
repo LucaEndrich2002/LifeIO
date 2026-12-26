@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { FlaskConical } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -23,10 +23,14 @@ export function PreviewSwitcher({
             aria-hidden="true"
           />
           <div>
-            <p className="text-sm font-medium">Dashboard-Vorschau</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Alle gezeigten Daten sind fiktiv. Funktionen sind in Vorbereitung.
+            <p className="font-semibold">Das ist nicht dein Konto</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Du siehst die öffentliche Vorschau. Alle gezeigten Daten sind
+              fiktiv.
             </p>
+            <ButtonLink href="/account/home" prefetch={false} className="mt-3">
+              Zu meinem Konto
+            </ButtonLink>
           </div>
         </div>
         <div
@@ -48,7 +52,7 @@ export function PreviewSwitcher({
               aria-controls="dashboard-preview"
               onClick={() => setView(value)}
               className={cn(
-                "flex-1 border",
+                "flex-1 border sm:whitespace-nowrap",
                 view === value
                   ? "border-input-border bg-card text-foreground hover:bg-card"
                   : "border-transparent text-muted-foreground hover:bg-card hover:text-foreground",

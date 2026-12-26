@@ -130,7 +130,7 @@ function ExampleDashboard() {
               </li>
             </ul>
             <p className="mt-3 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
-              In dieser Vorschau lassen sich Einträge noch nicht bearbeiten oder
+              In dieser Vorschau lassen sich Einträge nicht bearbeiten oder
               abhaken.
             </p>
           </CardContent>
