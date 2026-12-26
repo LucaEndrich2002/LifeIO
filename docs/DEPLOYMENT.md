@@ -238,7 +238,7 @@ Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails a
 - Migrationen über den Konnektor statt `supabase db push`. Supabase vergibt dabei eigene Versionsnummern nach der Uhrzeit. `supabase db push` erkennt die 21 Dateien an diesem Projekt deshalb voraussichtlich nicht als angewendet: **dort nicht verwenden**, weitere Migrationen ebenfalls über den Konnektor einspielen. Das Projekt für die Beta neu und nach Schritt 3 anlegen.
 - Vercel ist nicht mit GitHub verbunden. Der Build lädt den genannten Commit selbst; ein Push auf `main` ändert die Testumgebung nicht.
 
-**Offen:** Schritt 5, eigene Domain und aus Schritt 9 die Punkte 1, 2 und 6 sowie 9 und ein echtes Smartphone. Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. „Passwort vergessen?“ verlangt den Code und funktioniert deshalb erst nach Schritt 5. Keine anderen Personen einladen.
+**Offen:** Schritt 5, eigene Domain und aus Schritt 9 die Punkte 1, 2 und 6 sowie 9 und auf einem echten Smartphone alles außer der Anmeldung. Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. „Passwort vergessen?“ verlangt den Code und funktioniert deshalb erst nach Schritt 5. Keine anderen Personen einladen.
 
 **Mail-Limit beim Testen:** Drei Registrierungen des Eigentümers scheiterten am 26.12.2026 mit `over_email_send_rate_limit`, obwohl noch keine Mail verschickt war. Supabase Auth 2.200.0 zählt laut Quelltext auch Registrierungen mit, deren Adresse danach mit `email_address_invalid` abgelehnt wird. Die Zeiten passen zu zwei Mails Vorrat, danach eine pro Stunde. Bis Schritt 5 also keine Registrierungen mit erfundenen Adressen testen.
 
@@ -249,6 +249,7 @@ Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails a
 - Registrierung mit echter Mail: Die Mail kam an. Ihr Link bestätigte die Adresse gut vier Stunden später nicht mehr. Eine über die App neu angeforderte Mail kam sofort, und ihr Link bestätigte die Adresse.
 - Die Anmeldung mit diesem Konto scheiterte an den Zugangsdaten (`invalid_credentials`). Ohne eigenen Mailversand gibt es dafür in der App keinen Ausweg; das leere Konto wurde mit Zustimmung gelöscht.
 - Ein neues Konto hat der Eigentümer wegen des Mail-Limits im Supabase-Dashboard bereits bestätigt angelegt. Damit gelang die Anmeldung mit Passwort um 20:50 Uhr; Sitzung und Profil sind vorhanden, Vercel meldete keine Laufzeitfehler.
+- Echtes Smartphone: Um 21:14 Uhr gelang dort die Anmeldung mit demselben Konto. Das Gerät nennt der Eigentümer, der Server zeigt eine zweite, getrennte Sitzung. Bedienung und Darstellung sind auf dem Gerät noch nicht abgenommen.
 - Nicht belegt: der durchgehende Ablauf aus Registrierung per Mail und anschließender Anmeldung mit demselben Konto, dazu alles mit Code.
 
 **Falle mit dem eingebauten Mailversand:** Die Links aus Bestätigungs- und Wiederherstellungsmail führen auf die öffentliche Startseite. Sie meldet niemanden an, zeigt aber Beispieldaten und wird leicht für das eigene Konto gehalten. Erkennungszeichen: Solange oben „PREVIEW“ steht, ist niemand angemeldet. Mit den Vorlagen aus Schritt 5 entfällt der Link.
