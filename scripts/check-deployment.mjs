@@ -250,13 +250,31 @@ export async function checkDeployment(origin, supabase, request = fetch) {
         `HTTP ${response.status} ohne Umleitung zu /auth/login`,
       ),
   );
-  for (const [name, path] of [
-    ["Bildoptimierung aus", "/_next/image"],
-    ["Unbekannte Seite", "/does-not-exist"],
-  ])
-    check(name, await load(request, `${app}${path}`), ({ status }) =>
+  // Vercel answers this path itself, before the app, even with the optimizer
+  // off. Its refusal is fine; any other answer means it fetched the address.
+  check(
+    "Bildoptimierung aus",
+    await load(
+      request,
+      `${app}/_next/image?url=https%3A%2F%2Fexample.com%2Fimage.png&w=640&q=75`,
+    ),
+    ({ status, headers }) => {
+      const vercel = headers.get("x-vercel-error");
+      return verdict(
+        vercel
+          ? status === 400 && vercel === "INVALID_IMAGE_OPTIMIZE_REQUEST"
+          : status === 404,
+        `HTTP ${status}${vercel ? ", Vercel lehnt fremde Bildadressen ab" : ""}`,
+        `HTTP ${status}, fremde Bildadresse nicht abgelehnt`,
+      );
+    },
+  );
+  check(
+    "Unbekannte Seite",
+    await load(request, `${app}/does-not-exist`),
+    ({ status }) =>
       verdict(status === 404, "HTTP 404", `HTTP ${status} statt 404`),
-    );
+  );
 
   const key = { apikey: supabase.publishableKey };
   // Fields: supabase/auth v2.196.0, internal/api/settings.go.

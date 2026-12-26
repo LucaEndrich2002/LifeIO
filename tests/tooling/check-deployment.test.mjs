@@ -11,6 +11,7 @@ const root = new URL("../../", import.meta.url);
 const script = fileURLToPath(new URL("scripts/check-deployment.mjs", root));
 const app = "https://app.example";
 const project = "https://project.example";
+const image = `${app}/_next/image?url=https%3A%2F%2Fexample.com%2Fimage.png&w=640&q=75`;
 const publishableKey = "sb_publishable_fictional_key_for_tests";
 const canary = "fictional-value-must-not-escape";
 const supabase = { url: project, publishableKey };
@@ -72,7 +73,7 @@ function healthy() {
       status: 200,
       body: '<!doctype html><meta id="__next-page-redirect" http-equiv="refresh" content="1;url=/auth/login"/>',
     },
-    [`${app}/_next/image`]: { status: 404 },
+    [image]: { status: 404 },
     [`${app}/does-not-exist`]: { status: 404 },
     // Shape: supabase/auth v2.196.0, internal/api/settings.go.
     [`${project}/auth/v1/settings`]: json(200, {
@@ -171,6 +172,16 @@ test("accepts a plain HTTP redirect to sign-in and empty tables", async (t) => {
     headers: { location: "/auth/login" },
   };
   for (const table of tables) routes[restUrl(table)] = json(200, []);
+  const { fetch } = await serve(t, routes);
+  assert.deepEqual(failed(await checkDeployment(app, supabase, fetch)), []);
+});
+
+test("accepts Vercel's own refusal to fetch an image from another host", async (t) => {
+  const routes = healthy();
+  routes[image] = {
+    status: 400,
+    headers: { "x-vercel-error": "INVALID_IMAGE_OPTIMIZE_REQUEST" },
+  };
   const { fetch } = await serve(t, routes);
   assert.deepEqual(failed(await checkDeployment(app, supabase, fetch)), []);
 });
@@ -319,7 +330,15 @@ const failures = [
   ],
   [
     "the image optimizer is on",
-    answer(`${app}/_next/image`, { status: 400 }),
+    answer(image, { status: 400 }),
+    ["Bildoptimierung aus"],
+  ],
+  [
+    "Vercel fetches images from other hosts",
+    answer(image, {
+      status: 404,
+      headers: { "x-vercel-error": "NOT_FOUND" },
+    }),
     ["Bildoptimierung aus"],
   ],
   [
