@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const client = vi.hoisted(() => ({
   auth: {
+    signUp: vi.fn(),
     verifyOtp: vi.fn(),
     updateUser: vi.fn(),
     signOut: vi.fn(),
@@ -24,6 +25,7 @@ import {
   changePassword,
   confirmEmail,
   deleteAccount,
+  signUp,
   verifyRecovery,
 } from "./auth-actions";
 
@@ -34,6 +36,44 @@ const form = (password = "victim password 1") => {
   data.set("password", password);
   return data;
 };
+
+describe("signUp", () => {
+  it("names the field when the password is too short, without asking Auth", async () => {
+    const state = await signUp({ status: "idle" }, form("short"));
+    expect(state.errors?.password).toBe("Verwende mindestens 12 Zeichen.");
+    expect(client.auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it("does not blame the input when no more mail can be sent", async () => {
+    client.auth.signUp.mockResolvedValue({
+      error: { code: "over_email_send_rate_limit" },
+    });
+    const state = await signUp({ status: "idle" }, form());
+    expect(state).toEqual({
+      status: "error",
+      message:
+        "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es in einer Stunde erneut.",
+    });
+  });
+
+  it("stays general for every other refusal", async () => {
+    client.auth.signUp.mockResolvedValue({
+      error: { code: "email_address_invalid" },
+    });
+    const state = await signUp({ status: "idle" }, form());
+    expect(state.message).toContain(
+      "Die Registrierung ist gerade nicht möglich.",
+    );
+    expect(state.errors).toBeUndefined();
+  });
+
+  it("goes to the confirmation page after a sign-up", async () => {
+    client.auth.signUp.mockResolvedValue({ error: null });
+    await expect(signUp({ status: "idle" }, form())).rejects.toThrow(
+      "redirect:/auth/confirm",
+    );
+  });
+});
 
 describe("confirmEmail", () => {
   beforeEach(() => {

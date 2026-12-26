@@ -113,12 +113,19 @@ test("registration, email confirmation, profile persistence and logout", async (
   try {
     await page.goto("/auth/signup");
     await page.getByLabel("E-Mail-Adresse").fill(credentials.email);
-    await page
-      .getByLabel("Passwort", { exact: true })
-      .fill(credentials.password);
-    await page
-      .getByRole("button", { name: "Konto erstellen", exact: true })
-      .click();
+    const password = page.getByLabel("Passwort", { exact: true });
+    const create = page.getByRole("button", {
+      name: "Konto erstellen",
+      exact: true,
+    });
+    await password.fill("elfZeichen1");
+    await create.click();
+    await expect(password).toHaveAccessibleDescription(
+      /Fehler: Verwende mindestens 12 Zeichen\./,
+    );
+    await expect(page).toHaveURL("/auth/signup");
+    await password.fill(credentials.password);
+    await create.click();
     await expect(page).toHaveURL("/auth/confirm");
     await page.goto("/account");
     await expect(page).toHaveURL("/auth/login");

@@ -40,6 +40,34 @@ describe("AuthForm", () => {
     );
   });
 
+  it("sends incomplete input, so the error stays next to the field", async () => {
+    // A browser bubble alone disappears, and the form then looks submitted.
+    // jsdom only blocks missing values; account.spec.ts covers a short password.
+    const action = vi.fn().mockResolvedValue({
+      status: "error",
+      message: "Bitte prüfe deine Eingaben.",
+      errors: { password: "Verwende mindestens 12 Zeichen." },
+    });
+    render(
+      <AuthForm mode="signup" action={action} submitLabel="Konto erstellen" />,
+    );
+    fireEvent.change(screen.getByLabelText("E-Mail-Adresse"), {
+      target: { value: "person@example.test" },
+    });
+    const password = screen.getByLabelText("Passwort");
+    fireEvent.click(screen.getByRole("button", { name: "Konto erstellen" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bitte prüfe deine Eingaben.",
+    );
+    expect(password).toHaveAttribute("aria-invalid", "true");
+    expect(password).toHaveAccessibleDescription(
+      /Fehler: Verwende mindestens 12 Zeichen\./,
+    );
+    expect(screen.getByLabelText("E-Mail-Adresse")).toHaveValue(
+      "person@example.test",
+    );
+  });
+
   it("asks for the current password when the session needs it", () => {
     render(
       <AuthForm

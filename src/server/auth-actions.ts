@@ -44,7 +44,9 @@ export async function signUp(
     return {
       status: "error",
       message:
-        "Die Registrierung ist gerade nicht möglich. Prüfe deine Angaben oder versuche es später erneut.",
+        error.code === "over_email_send_rate_limit"
+          ? "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es in einer Stunde erneut."
+          : "Die Registrierung ist gerade nicht möglich. Prüfe deine Angaben oder versuche es später erneut.",
     };
   // Same next step for new and already registered addresses; no account enumeration.
   redirect("/auth/confirm");

@@ -82,7 +82,7 @@ export function AuthForm({
       : []),
   ];
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} noValidate className="space-y-5">
       {fields.map((field) => (
         <Field
           key={field.name}
