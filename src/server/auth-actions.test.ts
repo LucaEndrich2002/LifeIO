@@ -52,7 +52,7 @@ describe("signUp", () => {
     expect(state).toEqual({
       status: "error",
       message:
-        "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es in einer Stunde erneut.",
+        "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es später erneut.",
     });
   });
 

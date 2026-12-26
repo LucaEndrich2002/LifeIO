@@ -45,7 +45,7 @@ export async function signUp(
       status: "error",
       message:
         error.code === "over_email_send_rate_limit"
-          ? "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es in einer Stunde erneut."
+          ? "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es später erneut."
           : "Die Registrierung ist gerade nicht möglich. Prüfe deine Angaben oder versuche es später erneut.",
     };
   // Same next step for new and already registered addresses; no account enumeration.
