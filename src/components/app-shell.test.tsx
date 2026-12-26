@@ -17,3 +17,9 @@ describe("brand link", () => {
     for (const link of links) expect(link).toHaveAttribute("href", href);
   });
 });
+
+it("never links from the account to the sample data", () => {
+  render(<AppShell mode="account">Inhalt</AppShell>);
+  for (const link of screen.getAllByRole("link"))
+    expect(link).not.toHaveAttribute("href", "/");
+});

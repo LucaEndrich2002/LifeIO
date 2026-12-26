@@ -252,7 +252,7 @@ Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails a
 - Echtes Smartphone: Um 21:14 Uhr gelang dort die Anmeldung mit demselben Konto. Das Gerät nennt der Eigentümer, der Server zeigt eine zweite, getrennte Sitzung. Nach einem kurzen Blick meldet er keine Darstellungsfehler; das Gerätemodell ist nicht festgehalten. Bis 21:16 Uhr wurde dort nichts gespeichert, die Kernabläufe auf dem Gerät sind also nicht belegt.
 - Nicht belegt: der durchgehende Ablauf aus Registrierung per Mail und anschließender Anmeldung mit demselben Konto, dazu alles mit Code.
 
-**Falle mit dem eingebauten Mailversand:** Die Links aus Bestätigungs- und Wiederherstellungsmail führen auf die öffentliche Startseite. Sie meldet niemanden an, zeigt aber Beispieldaten und wird leicht für das eigene Konto gehalten. Erkennungszeichen: Dort steht oben „Vorschau“ und über den Beispieldaten „Das ist nicht dein Konto“ (bis zum zweiten Deployment nur „PREVIEW“). Mit den Vorlagen aus Schritt 5 entfällt der Link.
+**Falle mit dem eingebauten Mailversand:** Die Links aus Bestätigungs- und Wiederherstellungsmail führen auf die öffentliche Startseite. Sie meldet niemanden an, zeigt aber Beispieldaten und wird leicht für das eigene Konto gehalten. Erkennungszeichen ab dem dritten Deployment: oben „Vorschau“ und über den Beispieldaten „Das ist nicht dein Konto“; im zweiten (`8efb754`) steht oben „PREVIEW“. Mit den Vorlagen aus Schritt 5 entfällt der Link.
 
 ## Quellen
 

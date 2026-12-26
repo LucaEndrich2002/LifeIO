@@ -7,9 +7,16 @@ export default function NotFound() {
       <PageHeader
         eyebrow="404"
         title="Diese Seite gibt es nicht."
-        description="Über den Link findest du zurück zu deinem Überblick."
+        description="Von hier kommst du in dein Konto oder auf die öffentliche Startseite."
       />
-      <ButtonLink href="/">Zur Startseite</ButtonLink>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink href="/account/home" prefetch={false}>
+          Zu meinem Konto
+        </ButtonLink>
+        <ButtonLink href="/" variant="secondary">
+          Zur Startseite
+        </ButtonLink>
+      </div>
     </main>
   );
 }

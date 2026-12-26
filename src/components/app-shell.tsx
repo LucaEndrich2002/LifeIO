@@ -38,14 +38,6 @@ function Brand({ href = "/" }: { href?: string }) {
   );
 }
 
-function DashboardLink() {
-  return (
-    <TextLink href="/" tone="muted" icon={ArrowLeft}>
-      Zur Dashboard-Vorschau
-    </TextLink>
-  );
-}
-
 function Main({
   className,
   children,
@@ -79,14 +71,16 @@ export function AppShell({
           {children}
         </Main>
         <footer className="mx-auto w-full max-w-md px-6 pb-8">
-          <DashboardLink />
+          <TextLink href="/" tone="muted" icon={ArrowLeft}>
+            Zur Dashboard-Vorschau
+          </TextLink>
         </footer>
       </div>
     );
   }
 
   const account = mode === "account";
-  // "/" only shows sample data; from the account the logo stays inside it.
+  // "/" only shows sample data, so nothing in the account shell links there.
   const home = account ? "/account/home" : "/";
   // DOM order: header before the sidebar so that on mobile the Tab order is
   // brand → header actions → navigation → main; the grid puts the sidebar
@@ -159,21 +153,23 @@ export function AppShell({
           <ThemeToggle />
         </div>
       </div>
-      <Main className="flex-1 px-6 pt-8 pb-8 lg:col-start-2 lg:px-10 lg:pt-10 lg:pb-10">
+      <Main
+        className={cn(
+          "flex-1 px-6 pt-8 lg:col-start-2 lg:px-10 lg:pt-10 lg:pb-10",
+          // The last element clears the fixed bottom navigation.
+          account ? "pb-24" : "pb-8",
+        )}
+      >
         <div className="mx-auto w-full max-w-6xl">{children}</div>
       </Main>
-      <footer className="px-6 pb-24 lg:col-start-2 lg:px-10 lg:pb-8">
-        <div className="mx-auto w-full max-w-6xl">
-          {account ? (
-            <DashboardLink />
-          ) : (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Diese Vorschau speichert keine persönlichen Daten. Deine eigenen
-              Einträge findest du nur in deinem Konto.
-            </p>
-          )}
-        </div>
-      </footer>
+      {!account && (
+        <footer className="px-6 pb-24 lg:col-start-2 lg:px-10 lg:pb-8">
+          <p className="mx-auto w-full max-w-6xl text-xs leading-relaxed text-muted-foreground">
+            Diese Vorschau speichert keine persönlichen Daten. Deine eigenen
+            Einträge findest du nur in deinem Konto.
+          </p>
+        </footer>
+      )}
       {account && (
         <AppNavigation
           items={accountNavigation.slice(0, 5)}

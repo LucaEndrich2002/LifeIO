@@ -13,6 +13,7 @@ test("all five areas are reachable and distinguish the preview from real data", 
   await expect(page.getByRole("contentinfo")).toContainText(
     "speichert keine persönlichen Daten",
   );
+  await expect(page).toHaveTitle("Vorschau · LifeOS");
 
   for (const [label, path, title] of [
     ["Money", "/money", "Dein Geld, gut sortiert."],
@@ -26,6 +27,7 @@ test("all five areas are reachable and distinguish the preview from real data", 
       .click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page).toHaveTitle(`${label} · Vorschau · LifeOS`);
     if (label === "Money") {
       await expect(
         page.getByRole("link", { name: "Private Finanzübersicht öffnen" }),

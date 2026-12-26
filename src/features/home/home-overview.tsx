@@ -222,9 +222,8 @@ function EmptyDashboard() {
           Dein Überblick beginnt mit dir.
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Sobald du später dein Konto einrichtest und erste Einträge erfasst,
-          kommen hier Geld, Zeit und Ziele zusammen. Bis dahin kannst du die
-          geplanten Bereiche entdecken.
+          In deinem Konto kommen Geld, Zeit und Ziele zusammen, sobald du erste
+          Einträge erfasst. Hier kannst du die Bereiche entdecken.
         </p>
       </section>
       <div className="grid gap-4 md:grid-cols-3">
