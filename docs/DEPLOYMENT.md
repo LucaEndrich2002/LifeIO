@@ -220,7 +220,7 @@ Eingerichtet über die Konnektoren von Supabase und Vercel in Claude, Commit `8d
 - `postgres` hat das Löschrecht auf `auth.sessions` und `auth.refresh_tokens`; ein Restore wurde nicht erprobt.
 - Abnahme im Browser über die öffentliche Adresse, automatisiert mit Playwright und fünf erfundenen Konten. Aus Schritt 9 bestanden: Punkt 3 (Anmeldung und Cookies), 4 (Kernabläufe, dazu Meilenstein, Wochenrückblick und Hinweise), 5 (Kontentrennung), 7 (Passwortänderung) und 8 (Löschung). Kernabläufe und Löschung in Chromium am Rechner und in Pixel-Größe, Firefox und WebKit in iPhone-Größe, die übrigen Punkte in Chromium am Rechner. Aus Punkt 1 nur, dass 11 Zeichen abgelehnt werden. Danach waren alle Konten gelöscht; Vercel meldete keine Laufzeitfehler.
 
-Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails an erfundene Adressen nicht ankommen. Registrierung per Mail und Wiederherstellung sind damit **nicht** belegt. WebKit schreibt beim schnellen Verlassen einer Seite „due to access control checks“ in die Konsole: Das sind abgebrochene Vorab-Ladevorgänge, kein Fehler.
+Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails an erfundene Adressen nicht ankommen. Registrierung per Mail und Wiederherstellung sind damit **nicht** belegt; zur Registrierung siehe unten „Konto des Eigentümers“. WebKit schreibt beim schnellen Verlassen einer Seite „due to access control checks“ in die Konsole: Das sind abgebrochene Vorab-Ladevorgänge, kein Fehler.
 
 **Auth-Einstellungen aus Schritt 4**, vom Eigentümer im Dashboard gesetzt und danach am Verhalten gemessen, wieder mit einem erfundenen Konto:
 
@@ -242,7 +242,16 @@ Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails a
 
 **Mail-Limit beim Testen:** Drei Registrierungen des Eigentümers scheiterten am 26.12.2026 mit `over_email_send_rate_limit`, obwohl noch keine Mail verschickt war. Supabase Auth 2.200.0 zählt laut Quelltext auch Registrierungen mit, deren Adresse danach mit `email_address_invalid` abgelehnt wird. Die Zeiten passen zu zwei Mails Vorrat, danach eine pro Stunde. Bis Schritt 5 also keine Registrierungen mit erfundenen Adressen testen.
 
-**Zweites Deployment am 26.12.2026**, Commit `8efb754`: Registrierung, Anmeldung und Codeseiten zeigen Eingabefehler jetzt dauerhaft am Feld. Nach dem Deployment online geprüft: ungültige Eingaben auf `/auth/signup`, `/auth/login`, `/auth/confirm` und `/auth/recovery` in Chromium, Firefox und WebKit in iPhone-Größe; Prüfskript ohne `FEHLER`; keine Laufzeitfehler bei Vercel. Die übrigen Ergebnisse oben stammen von `8dd771f`; dazwischen hat sich am App-Code nur dieses Formular geändert. Die Meldung zum Mail-Limit ist online nicht ausgelöst worden, nur durch einen Test abgedeckt.
+**Zweites Deployment am 26.12.2026**, Commit `8efb754`: Registrierung, Anmeldung und Codeseiten zeigen Eingabefehler jetzt dauerhaft am Feld. Nach dem Deployment online geprüft: ungültige Eingaben auf `/auth/signup`, `/auth/login`, `/auth/confirm` und `/auth/recovery` in Chromium, Firefox und WebKit in iPhone-Größe; Prüfskript ohne `FEHLER`; keine Laufzeitfehler bei Vercel. Die übrigen Ergebnisse oben stammen von `8dd771f`; dazwischen hat sich am App-Code nur dieses Formular geändert. Die Meldung zum Mail-Limit erschien am selben Abend online beim Eigentümer (`over_email_send_rate_limit`).
+
+**Konto des Eigentümers am 26.12.2026**, geprüft über Kontostatus und Auth-Protokoll, ohne Einsicht in Inhalte:
+
+- Registrierung mit echter Mail: Die Mail kam an. Ihr Link bestätigte die Adresse gut vier Stunden später nicht mehr. Eine über die App neu angeforderte Mail kam sofort, und ihr Link bestätigte die Adresse.
+- Die Anmeldung mit diesem Konto scheiterte an den Zugangsdaten (`invalid_credentials`). Ohne eigenen Mailversand gibt es dafür in der App keinen Ausweg; das leere Konto wurde mit Zustimmung gelöscht.
+- Ein neues Konto hat der Eigentümer wegen des Mail-Limits im Supabase-Dashboard bereits bestätigt angelegt. Damit gelang die Anmeldung mit Passwort um 20:50 Uhr; Sitzung und Profil sind vorhanden, Vercel meldete keine Laufzeitfehler.
+- Nicht belegt: der durchgehende Ablauf aus Registrierung per Mail und anschließender Anmeldung mit demselben Konto, dazu alles mit Code.
+
+**Falle mit dem eingebauten Mailversand:** Die Links aus Bestätigungs- und Wiederherstellungsmail führen auf die öffentliche Startseite. Sie meldet niemanden an, zeigt aber Beispieldaten und wird leicht für das eigene Konto gehalten. Erkennungszeichen: Solange oben „PREVIEW“ steht, ist niemand angemeldet. Mit den Vorlagen aus Schritt 5 entfällt der Link.
 
 ## Quellen
 
