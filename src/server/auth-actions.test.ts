@@ -1,3 +1,4 @@
+import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const client = vi.hoisted(() => ({
@@ -25,6 +26,7 @@ import {
   changePassword,
   confirmEmail,
   deleteAccount,
+  signIn,
   signUp,
   verifyRecovery,
 } from "./auth-actions";
@@ -36,6 +38,56 @@ const form = (password = "victim password 1") => {
   data.set("password", password);
   return data;
 };
+
+// What auth-js reports for a real refusal, and for everything else.
+const refusal = (code: string, status = 400) =>
+  new AuthApiError(code, status, code);
+const outages = [
+  ["a rate limit", refusal("over_request_rate_limit", 429)],
+  ["an overloaded service", refusal("unexpected_failure", 540)],
+  ["an unreachable service", new AuthRetryableFetchError("fetch failed", 0)],
+] as const;
+const later =
+  "Das ist gerade nicht möglich. Bitte versuche es in ein paar Minuten erneut.";
+
+describe("signIn", () => {
+  it("opens the account after a successful sign-in", async () => {
+    client.auth.signInWithPassword.mockResolvedValue({ error: null });
+    await expect(signIn({ status: "idle" }, form())).rejects.toThrow(
+      "redirect:/account",
+    );
+  });
+
+  it.each(["invalid_credentials", "email_not_confirmed"])(
+    "gives the same advice for every refusal (%s) and keeps the address",
+    async (code) => {
+      client.auth.signInWithPassword.mockResolvedValue({
+        error: refusal(code),
+      });
+      expect(await signIn({ status: "idle" }, form())).toEqual({
+        status: "error",
+        message:
+          "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort und bestätige zuerst deine E-Mail-Adresse.",
+        email: "person@example.test",
+      });
+    },
+  );
+
+  it.each(outages)("does not blame the password for %s", async (_, error) => {
+    client.auth.signInWithPassword.mockResolvedValue({ error });
+    const state = await signIn({ status: "idle" }, form());
+    expect(state.message).toBe(later);
+  });
+
+  it("returns the typed address with an input error, never the password", async () => {
+    const data = form("");
+    data.set("email", "person@");
+    const state = await signIn({ status: "idle" }, data);
+    expect(state.email).toBe("person@");
+    expect(Object.keys(state.errors ?? {})).toEqual(["email", "password"]);
+    expect(client.auth.signInWithPassword).not.toHaveBeenCalled();
+  });
+});
 
 describe("signUp", () => {
   it("names the field when the password is too short, without asking Auth", async () => {
@@ -53,6 +105,7 @@ describe("signUp", () => {
       status: "error",
       message:
         "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es später erneut.",
+      email: "person@example.test",
     });
   });
 
@@ -113,6 +166,13 @@ describe("confirmEmail", () => {
     expect(client.auth.signOut).not.toHaveBeenCalled();
   });
 
+  it.each(outages)("does not blame the code for %s", async (_, error) => {
+    client.auth.verifyOtp.mockResolvedValue({ error });
+    const state = await confirmEmail({ status: "idle" }, form());
+    expect(state.message).toBe(later);
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
+  });
+
   it("requires a valid password before verifying the code", async () => {
     const state = await confirmEmail({ status: "idle" }, form("short"));
     expect(state.status).toBe("error");
@@ -169,10 +229,19 @@ describe("verifyRecovery", () => {
   });
 
   it("rejects an invalid code without touching the password", async () => {
-    client.auth.verifyOtp.mockResolvedValue({ error: {} });
+    client.auth.verifyOtp.mockResolvedValue({
+      error: refusal("otp_expired", 403),
+    });
     const state = await verifyRecovery({ status: "idle" }, form());
     expect(state.status).toBe("error");
     expect(state.message).toContain("ungültig oder abgelaufen");
+    expect(client.auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it.each(outages)("does not blame the code for %s", async (_, error) => {
+    client.auth.verifyOtp.mockResolvedValue({ error });
+    const state = await verifyRecovery({ status: "idle" }, form());
+    expect(state.message).toBe(later);
     expect(client.auth.updateUser).not.toHaveBeenCalled();
   });
 });
@@ -243,6 +312,27 @@ describe("deleteAccount", () => {
     expect(state.errors).toBeUndefined();
     expect(client.rpc).not.toHaveBeenCalled();
     expect(client.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it.each(outages)(
+    "keeps the form open when the session cannot be checked: %s",
+    async (_, error) => {
+      client.auth.getUser.mockResolvedValue({ data: { user: null }, error });
+      const state = await deleteAccount({ status: "idle" }, deletion());
+      expect(state.status).toBe("error");
+      expect(client.auth.signInWithPassword).not.toHaveBeenCalled();
+      expect(client.rpc).not.toHaveBeenCalled();
+    },
+  );
+
+  it("asks for a sign-in once the session has ended", async () => {
+    client.auth.getUser.mockResolvedValue({
+      data: { user: null },
+      error: refusal("session_not_found", 403),
+    });
+    await expect(deleteAccount({ status: "idle" }, deletion())).rejects.toThrow(
+      "redirect:/auth/login",
+    );
   });
 
   it("drops the session of another account without deleting", async () => {
@@ -346,6 +436,20 @@ describe("changePassword", () => {
     expect(state.errors).toBeUndefined();
     expect(client.auth.updateUser).not.toHaveBeenCalled();
   });
+
+  it.each(outages)(
+    "keeps the form open when the session cannot be checked: %s",
+    async (_, error) => {
+      client.auth.getUser.mockResolvedValue({ data: { user: null }, error });
+      const state = await changePassword(
+        { status: "idle" },
+        change("current password"),
+      );
+      expect(state.status).toBe("error");
+      expect(client.auth.signInWithPassword).not.toHaveBeenCalled();
+      expect(client.auth.updateUser).not.toHaveBeenCalled();
+    },
+  );
 
   it("drops the session of another account instead of keeping it", async () => {
     client.auth.signInWithPassword.mockResolvedValue({

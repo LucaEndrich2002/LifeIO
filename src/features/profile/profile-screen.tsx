@@ -85,7 +85,14 @@ export async function ProfileScreen({
           Mein Dashboard öffnen
         </ButtonLink>
       )}
-      <SignOutButton allDevices />
+      <div className="flex flex-wrap gap-3">
+        {profile && (
+          <ButtonLink href="/account/password" variant="secondary">
+            Passwort ändern
+          </ButtonLink>
+        )}
+        <SignOutButton allDevices />
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>Konto löschen</CardTitle>

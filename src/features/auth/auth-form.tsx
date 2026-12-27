@@ -21,7 +21,7 @@ export function AuthForm({
     status: "idle",
   });
   const [values, setValues] = useState({
-    email: "",
+    email: state.email ?? "",
     currentPassword: "",
     password: "",
     token: "",
@@ -82,7 +82,14 @@ export function AuthForm({
       : []),
   ];
   return (
-    <form action={formAction} noValidate className="space-y-5">
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        if (pending) event.preventDefault();
+      }}
+      noValidate
+      className="space-y-5"
+    >
       {fields.map((field) => (
         <Field
           key={field.name}
@@ -93,7 +100,7 @@ export function AuthForm({
               ? undefined
               : mode === "confirm"
                 ? "Das Passwort aus deiner Registrierung. Damit meldest du dich künftig an."
-                : "12 bis 128 Zeichen. Ein Passwortmanager hilft dir dabei."
+                : "12 bis 72 Zeichen. Ein Passwortmanager hilft dir dabei."
           }
           helpId="password-help"
           error={state.errors?.[field.name]}
@@ -119,12 +126,15 @@ export function AuthForm({
           )}
         </Field>
       ))}
-      <FormAlert message={state.message} />
+      {/* Hidden while pending, so a repeated error is announced again. */}
+      {!pending && <FormAlert message={state.message} />}
+      {/* `disabled` would drop the focus; Safari does not focus on click. */}
       <Button
         type="submit"
         size="lg"
-        disabled={pending}
-        className="w-full sm:w-auto"
+        aria-disabled={pending}
+        onClick={(event) => event.currentTarget.focus()}
+        className="w-full aria-disabled:opacity-60 sm:w-auto"
       >
         {pending ? "Einen Moment …" : submitLabel}
       </Button>

@@ -4,6 +4,10 @@ import { getSupabasePublicEnv } from "@/lib/env/public";
 import { createContentSecurityPolicy } from "@/server/content-security-policy";
 import { sessionCookieOptions } from "@/server/session-cookies";
 
+// Other sites learn nothing. "no-referrer" would also send "Origin: null" with
+// our own forms before hydration, and Next.js refuses such Server Actions.
+const referrerPolicy = "same-origin";
+
 export async function proxy(request: NextRequest) {
   const { nonce, policy } = createContentSecurityPolicy();
   const privateRoute = /^\/(auth|account)(\/|$)/.test(request.nextUrl.pathname);
@@ -16,7 +20,7 @@ export async function proxy(request: NextRequest) {
     next.headers.set("Content-Security-Policy", policy);
     // Never reuse HTML with a nonce or personalized data across requests.
     next.headers.set("Cache-Control", "private, no-store, max-age=0");
-    if (privateRoute) next.headers.set("Referrer-Policy", "no-referrer");
+    if (privateRoute) next.headers.set("Referrer-Policy", referrerPolicy);
     return next;
   }
   let response = nextResponse();
@@ -37,7 +41,7 @@ export async function proxy(request: NextRequest) {
           response.headers.set(name, value);
         response.headers.set("Content-Security-Policy", policy);
         response.headers.set("Cache-Control", "private, no-store, max-age=0");
-        response.headers.set("Referrer-Policy", "no-referrer");
+        response.headers.set("Referrer-Policy", referrerPolicy);
       },
     },
   });

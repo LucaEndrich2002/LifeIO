@@ -1,10 +1,6 @@
 "use server";
 
 import "server-only";
-import {
-  isAuthApiError,
-  isAuthSessionMissingError,
-} from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
@@ -16,16 +12,21 @@ import {
   signupSchema,
 } from "@/domain/auth";
 import type { FormState } from "@/features/auth/form-state";
-import { passwordChangeNeedsCurrent } from "@/server/identity";
+import { authRefused, passwordChangeNeedsCurrent } from "@/server/identity";
 import {
   createSupabaseReadClient,
   createSupabaseServerClient,
 } from "@/server/supabase";
 
-function invalid(error: z.ZodError): FormState {
+const later =
+  "Das ist gerade nicht möglich. Bitte versuche es in ein paar Minuten erneut.";
+
+function invalid(error: z.ZodError, form: FormData): FormState {
+  const email = form.get("email");
   return {
     status: "error",
     message: "Bitte prüfe deine Eingaben.",
+    ...(typeof email === "string" && { email }),
     errors: Object.fromEntries(
       error.issues.map((issue) => [String(issue.path[0]), issue.message]),
     ),
@@ -37,7 +38,7 @@ export async function signUp(
   form: FormData,
 ): Promise<FormState> {
   const input = signupSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
+  if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signUp(input.data);
   if (error)
@@ -47,6 +48,7 @@ export async function signUp(
         error.code === "over_email_send_rate_limit"
           ? "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es später erneut."
           : "Die Registrierung ist gerade nicht möglich. Prüfe deine Angaben oder versuche es später erneut.",
+      email: input.data.email,
     };
   // Same next step for new and already registered addresses; no account enumeration.
   redirect("/auth/confirm");
@@ -57,14 +59,16 @@ export async function signIn(
   form: FormData,
 ): Promise<FormState> {
   const input = loginSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
+  if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword(input.data);
   if (error)
     return {
       status: "error",
-      message:
-        "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort und bestätige zuerst deine E-Mail-Adresse.",
+      message: authRefused(error)
+        ? "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort und bestätige zuerst deine E-Mail-Adresse."
+        : later,
+      email: input.data.email,
     };
   redirect("/account");
 }
@@ -74,7 +78,7 @@ export async function confirmEmail(
   form: FormData,
 ): Promise<FormState> {
   const input = signupConfirmationSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
+  if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({
     email: input.data.email,
@@ -84,8 +88,10 @@ export async function confirmEmail(
   if (error)
     return {
       status: "error",
-      message:
-        "Der Code ist ungültig oder abgelaufen. Prüfe auch die E-Mail-Adresse.",
+      message: authRefused(error)
+        ? "Der Code ist ungültig oder abgelaufen. Prüfe auch die E-Mail-Adresse."
+        : later,
+      email: input.data.email,
     };
   // The code proves the address, not who chose the password: Auth keeps the
   // password of an earlier unconfirmed sign-up. Setting the one entered now
@@ -110,7 +116,7 @@ export async function requestRecovery(
   form: FormData,
 ): Promise<FormState> {
   const input = emailFormSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
+  if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
   // Always the same response, including unknown addresses and rate limits.
   await supabase.auth.resetPasswordForEmail(input.data.email);
@@ -122,7 +128,7 @@ export async function resendConfirmation(
   form: FormData,
 ): Promise<FormState> {
   const input = emailFormSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
+  if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
   await supabase.auth.resend({ type: "signup", email: input.data.email });
   redirect("/auth/confirm");
@@ -133,7 +139,7 @@ export async function verifyRecovery(
   form: FormData,
 ): Promise<FormState> {
   const input = signupConfirmationSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
+  if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({
     email: input.data.email,
@@ -143,8 +149,10 @@ export async function verifyRecovery(
   if (error)
     return {
       status: "error",
-      message:
-        "Der Code ist ungültig oder abgelaufen. Fordere bei Bedarf einen neuen Code an.",
+      message: authRefused(error)
+        ? "Der Code ist ungültig oder abgelaufen. Fordere bei Bedarf einen neuen Code an."
+        : later,
+      email: input.data.email,
     };
   // Auth also confirms an unconfirmed sign-up with a recovery code and keeps
   // its password, which may be someone else's. Replace it in the same step,
@@ -158,15 +166,16 @@ export async function changePassword(
   form: FormData,
 ): Promise<FormState> {
   const input = newPasswordSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
+  if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user?.email) redirect("/auth/login");
   const failed: FormState = {
     status: "error",
     message:
       "Das Passwort konnte nicht geändert werden. Versuche es erneut oder fordere über „Passwort vergessen?“ einen neuen Code an.",
   };
+  const { data, error: sessionError } = await supabase.auth.getUser();
+  if (sessionError && !authRefused(sessionError)) return failed;
+  if (!data.user?.email) redirect("/auth/login");
   // Re-authenticate: an open session alone must not take over the account.
   // Only right after an e-mail code can the person not know a password.
   if (await passwordChangeNeedsCurrent(supabase)) {
@@ -234,12 +243,7 @@ export async function signOutAllDevices(): Promise<FormState> {
   // Without a valid session signOut sends nothing and still reports no error.
   const session = await supabase.auth.getUser();
   if (session.error) {
-    // Only Auth itself can say that the session is gone; a gateway cannot.
-    const ended =
-      isAuthSessionMissingError(session.error) ||
-      (isAuthApiError(session.error) &&
-        [401, 403, 404].includes(session.error.status));
-    if (!ended) return unavailable;
+    if (!authRefused(session.error)) return unavailable;
     redirect("/auth/login?notice=devices-not-signed-out");
   }
   const { error } = await supabase.auth.signOut({ scope: "global" });
@@ -252,20 +256,21 @@ export async function deleteAccount(
   form: FormData,
 ): Promise<FormState> {
   const input = deleteAccountSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
+  if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getUser();
+  const unavailable: FormState = {
+    status: "error",
+    message:
+      "Dein Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut.",
+  };
+  const { data, error: sessionError } = await supabase.auth.getUser();
+  if (sessionError && !authRefused(sessionError)) return unavailable;
   if (!data.user?.email) redirect("/auth/login");
   // Re-authenticate: a copied session token alone must not erase the account.
   const login = await supabase.auth.signInWithPassword({
     email: data.user.email,
     password: input.data.password,
   });
-  const unavailable: FormState = {
-    status: "error",
-    message:
-      "Dein Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut.",
-  };
   if (login.error?.code === "invalid_credentials")
     return {
       status: "error",

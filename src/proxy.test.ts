@@ -110,7 +110,9 @@ describe("browser policy and session proxy", () => {
     expect(response.headers.get("Cache-Control")).toBe(
       "private, no-store, max-age=0",
     );
-    expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+    // "no-referrer" would turn the Origin of a form sent before hydration into
+    // "null", and Next.js refuses such a Server Action.
+    expect(response.headers.get("Referrer-Policy")).toBe("same-origin");
     expect(response.headers.get("Content-Security-Policy")).toBe(
       response.headers.get("x-middleware-request-content-security-policy"),
     );

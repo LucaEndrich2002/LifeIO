@@ -17,15 +17,19 @@ describe("account input validation", () => {
       }),
     ).toEqual({ email: "person@example.test", password: "  long password  " });
   });
-  it.each(["short", "x".repeat(129)])(
-    "rejects passwords outside the supported length",
-    (password) => {
-      expect(
-        signupSchema.safeParse({ email: "person@example.test", password })
-          .success,
-      ).toBe(false);
-    },
-  );
+  // Supabase Auth refuses passwords of more than 72 bytes, not characters.
+  it.each([
+    ["short", false],
+    ["x".repeat(72), true],
+    ["x".repeat(73), false],
+    ["ä".repeat(36), true],
+    ["ä".repeat(37), false],
+  ])("accepts only password lengths that Auth accepts: %s", (password, ok) => {
+    expect(
+      signupSchema.safeParse({ email: "person@example.test", password })
+        .success,
+    ).toBe(ok);
+  });
   it("does not apply a new-password rule to a login attempt", () => {
     expect(
       loginSchema.safeParse({ email: "person@example.test", password: "old" })

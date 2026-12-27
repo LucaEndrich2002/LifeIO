@@ -150,6 +150,14 @@ test("registration, email confirmation, profile persistence and logout", async (
     await expect(page.getByRole("status")).toHaveText(
       "Dein Profil wurde gespeichert.",
     );
+    // Saving again without a reload must not store another time zone: React
+    // resets the form after each action, and this page came without a reload.
+    await expect(page.getByLabel("Zeitzone")).toHaveValue("America/New_York");
+    const again = page.waitForResponse(
+      (response) => response.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "Profil speichern" }).click();
+    await (await again).finished();
     await page.reload();
     await expect(page.getByLabel("Anzeigename")).toHaveValue("Alex Beispiel");
     await expect(page.getByLabel("Zeitzone")).toHaveValue("America/New_York");
@@ -246,7 +254,7 @@ test("password recovery requires a valid one-time code", async ({ page }) => {
 test("changing the password of a signed-in session requires the current password", async ({
   page,
 }) => {
-  const fixture = await createFixture();
+  const fixture = await createPlanFixture({ complete: false });
   const newPassword = `${fixture.password}-new`;
   const signIn = async (password: string) => {
     await page.goto("/auth/login");
@@ -257,7 +265,8 @@ test("changing the password of a signed-in session requires the current password
   try {
     await signIn(fixture.password);
     await expect(page).toHaveURL("/account");
-    await page.goto("/account/password");
+    await page.getByRole("link", { name: "Passwort ändern" }).click();
+    await expect(page).toHaveURL("/account/password");
     const current = page.getByLabel("Aktuelles Passwort");
     await expect(current).toBeVisible();
     await expect(
@@ -287,6 +296,24 @@ test("changing the password of a signed-in session requires the current password
   } finally {
     await removeFixture(fixture.id);
   }
+});
+
+test.describe("before hydration", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("an early submit shows its error and keeps the address", async ({
+    page,
+  }) => {
+    await page.goto("/auth/login");
+    await page.getByLabel("E-Mail-Adresse").fill("person@example.test");
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Bitte prüfe deine Eingaben.",
+    );
+    await expect(page.getByLabel("E-Mail-Adresse")).toHaveValue(
+      "person@example.test",
+    );
+  });
 });
 
 test("anonymous and forged-session requests cannot read private data", async ({

@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 const remove = vi.hoisted(() => vi.fn());
@@ -81,5 +87,32 @@ describe("DeleteAccountForm", () => {
     );
     const corrected = remove.mock.calls[1]?.[1] as FormData;
     expect(corrected.get("confirm")).toBe("on");
+  });
+
+  it("keeps the focus and announces a repeated error again", async () => {
+    const answers: ((state: object) => void)[] = [];
+    remove.mockImplementation(
+      () => new Promise((resolve) => answers.push(resolve)),
+    );
+    render(<DeleteAccountForm />);
+    const button = screen.getByRole("button");
+    for (const attempt of [1, 2]) {
+      fireEvent.change(screen.getByLabelText("Aktuelles Passwort"), {
+        target: { value: "secret" },
+      });
+      fireEvent.click(screen.getByRole("checkbox"));
+      fireEvent.click(button);
+      await waitFor(() => expect(remove).toHaveBeenCalledTimes(attempt));
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      expect(screen.queryByRole("alert")).toBeNull();
+      // A second click must not delete twice.
+      fireEvent.click(button);
+      await act(async () =>
+        answers.at(-1)!({ status: "error", message: "Nicht gelöscht." }),
+      );
+      expect(screen.getByRole("alert")).toHaveTextContent("Nicht gelöscht.");
+      expect(remove).toHaveBeenCalledTimes(attempt);
+      expect(button).toHaveFocus();
+    }
   });
 });

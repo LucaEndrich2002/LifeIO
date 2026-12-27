@@ -1,6 +1,13 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AuthForm } from "./auth-form";
+import type { FormState } from "./form-state";
 
 describe("AuthForm", () => {
   it("asks for the password together with the code when confirming an address", () => {
@@ -36,7 +43,7 @@ describe("AuthForm", () => {
     expect(password).toHaveAttribute("autocomplete", "new-password");
     expect(password).toHaveAttribute("minlength", "12");
     expect(password).toHaveAccessibleDescription(
-      "12 bis 128 Zeichen. Ein Passwortmanager hilft dir dabei.",
+      "12 bis 72 Zeichen. Ein Passwortmanager hilft dir dabei.",
     );
   });
 
@@ -184,5 +191,29 @@ describe("AuthForm", () => {
     expect((action.mock.calls[2]?.[1] as FormData).get("currentPassword")).toBe(
       "current password",
     );
+  });
+
+  it("keeps the focus and announces a repeated error again", async () => {
+    const answers: ((state: FormState) => void)[] = [];
+    const action = vi.fn(
+      () => new Promise<FormState>((resolve) => answers.push(resolve)),
+    );
+    render(<AuthForm mode="login" action={action} submitLabel="Anmelden" />);
+    const submit = screen.getByRole("button", { name: "Anmelden" });
+    for (const attempt of [1, 2]) {
+      fireEvent.click(submit);
+      await waitFor(() => expect(action).toHaveBeenCalledTimes(attempt));
+      expect(submit).toHaveAttribute("aria-disabled", "true");
+      expect(submit).toHaveFocus();
+      // Only an alert that appears again is read out again.
+      expect(screen.queryByRole("alert")).toBeNull();
+      fireEvent.click(submit);
+      await act(async () =>
+        answers.at(-1)!({ status: "error", message: "Falsches Passwort." }),
+      );
+      expect(screen.getByRole("alert")).toHaveTextContent("Falsches Passwort.");
+      expect(action).toHaveBeenCalledTimes(attempt);
+      expect(submit).toHaveFocus();
+    }
   });
 });

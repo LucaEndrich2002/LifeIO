@@ -1,5 +1,6 @@
 import { AuthScreen } from "@/features/auth/auth-screen";
 import { passwordChangeNeedsCurrent, requireIdentity } from "@/server/identity";
+export const metadata = { title: "Passwort ändern" };
 export default async function PasswordPage({
   searchParams,
 }: {

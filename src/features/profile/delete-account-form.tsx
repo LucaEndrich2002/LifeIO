@@ -19,7 +19,14 @@ export function DeleteAccountForm() {
   });
   const consentError = state.errors?.confirm;
   return (
-    <form action={action} autoComplete="off" className="space-y-5">
+    <form
+      action={action}
+      autoComplete="off"
+      onSubmit={(event) => {
+        if (pending) event.preventDefault();
+      }}
+      className="space-y-5"
+    >
       <Field
         id="delete_password"
         label="Aktuelles Passwort"
@@ -50,8 +57,16 @@ export function DeleteAccountForm() {
           <FieldError id={consentErrorId}>{consentError}</FieldError>
         ) : null}
       </div>
-      <FormAlert message={state.message} />
-      <Button variant="destructive" size="lg" disabled={pending}>
+      {/* Hidden while pending, so a repeated error is announced again. */}
+      {!pending && <FormAlert message={state.message} />}
+      {/* `disabled` would drop the focus; Safari does not focus on click. */}
+      <Button
+        variant="destructive"
+        size="lg"
+        aria-disabled={pending}
+        onClick={(event) => event.currentTarget.focus()}
+        className="aria-disabled:opacity-60"
+      >
         {pending ? "Konto wird gelöscht …" : "Konto endgültig löschen"}
       </Button>
     </form>

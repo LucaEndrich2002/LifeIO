@@ -6,10 +6,14 @@ export const emailSchema = z
   .max(254)
   .email("Bitte gib eine gültige E-Mail-Adresse ein.")
   .toLowerCase();
+// Supabase Auth refuses more than 72 bytes; an umlaut takes two.
 export const passwordSchema = z
   .string()
   .min(12, "Verwende mindestens 12 Zeichen.")
-  .max(128, "Verwende höchstens 128 Zeichen.");
+  .refine(
+    (value) => new TextEncoder().encode(value).length <= 72,
+    "Verwende höchstens 72 Zeichen. Umlaute und Emojis zählen mehrfach.",
+  );
 export const signupSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
