@@ -156,8 +156,12 @@ test("registration, email confirmation, profile persistence and logout", async (
     const again = page.waitForResponse(
       (response) => response.request().method() === "POST",
     );
-    await page.getByRole("button", { name: "Profil speichern" }).click();
-    await (await again).finished();
+    const save = page.getByRole("button", { name: "Profil speichern" });
+    await save.click();
+    await again;
+    // Named so again only after the answer. Waiting for the end of the response
+    // can hang: Next.js sometimes cancels the rest of the stream.
+    await expect(save).toBeEnabled();
     await page.reload();
     await expect(page.getByLabel("Anzeigename")).toHaveValue("Alex Beispiel");
     await expect(page.getByLabel("Zeitzone")).toHaveValue("America/New_York");
