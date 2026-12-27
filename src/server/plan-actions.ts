@@ -68,7 +68,7 @@ export async function savePlan(
       if (kind === "fixed" && operation !== "create") {
         const { data, error } = await supabase
           .from("expenses")
-          .select("start_month,end_month,superseded_by")
+          .select("start_month,end_month,revision")
           .eq("user_id", user.id)
           .eq("id", id)
           .eq("recurrence", "monthly")
@@ -79,8 +79,9 @@ export async function savePlan(
             message: "Die Fixkosten sind nicht verfügbar.",
           };
         const start = data.start_month!.slice(0, 7);
+        // An entry changed elsewhere is a conflict, which the database reports.
         if (
-          !data.superseded_by &&
+          data.revision === revision &&
           ((operation === "change" &&
             (input.data.month <= start ||
               (data.end_month &&

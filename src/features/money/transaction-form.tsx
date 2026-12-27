@@ -168,9 +168,9 @@ export function TransactionForm({
       <FormAlert
         message={state.message}
         recoveryHref={
-          initial.operation !== "create"
-            ? `/account/money/${kind}/${initial.id}?month=${initial.returnMonth}`
-            : undefined
+          state.errors || initial.operation === "create"
+            ? undefined
+            : `/account/money/${kind}/${initial.id}?month=${initial.returnMonth}`
         }
       />
       <TextLink href={`/account/money?month=${initial.returnMonth}`}>
