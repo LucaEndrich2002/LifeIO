@@ -88,6 +88,9 @@ describe("Home AI preview states", () => {
         sources: ["financial"],
       },
     });
+    // Each request needs its own consent.
+    expect(send).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(send);
     expect(
       await screen.findByRole("region", { name: "KI-Erklärung" }),

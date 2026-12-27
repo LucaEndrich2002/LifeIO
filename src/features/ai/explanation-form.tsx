@@ -90,10 +90,17 @@ export function ExplanationForm<S extends State>({
   submit: (previous: S, form: FormData) => Promise<S>;
   children: ReactNode;
 }) {
-  const [state, action, pending] = useActionState(submit, initialState);
-  const text = copy[subject];
   const [question, setQuestion] = useState("");
   const [consent, setConsent] = useState(false);
+  const [state, action, pending] = useActionState(
+    (previous: Awaited<S>, form: FormData) => {
+      // Consent counts for one request only.
+      setConsent(false);
+      return submit(previous, form);
+    },
+    initialState,
+  );
+  const text = copy[subject];
   // Consent covers the final question, so it waits until changes are noticed.
   const interactive = useSyncExternalStore(
     noUpdates,

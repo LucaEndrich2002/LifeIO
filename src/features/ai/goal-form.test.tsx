@@ -88,6 +88,12 @@ describe("goal explanation form", () => {
     expect(
       screen.getByLabelText("Deine Frage zum Sparziel (optional)"),
     ).toHaveValue("Warum später?");
+    // Consent counts for one request only.
+    expect((ask.mock.calls[0]![1] as FormData).get("consent")).toBe("yes");
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(
+      screen.getByRole("button", { name: "Mit OpenAI erklären" }),
+    ).toBeDisabled();
     expect(
       screen.getByRole("link", { name: "Prognosedaten neu laden" }),
     ).toHaveAttribute("href", `/account/ai/goals/${goalId}`);

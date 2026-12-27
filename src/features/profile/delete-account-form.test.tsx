@@ -101,16 +101,19 @@ describe("DeleteAccountForm", () => {
         target: { value: "secret" },
       });
       fireEvent.click(screen.getByRole("checkbox"));
-      fireEvent.click(button);
+      fireEvent.click(button, { detail: 1 });
       await waitFor(() => expect(remove).toHaveBeenCalledTimes(attempt));
       expect(button).toHaveAttribute("aria-disabled", "true");
-      expect(screen.queryByRole("alert")).toBeNull();
+      const waiting = screen.queryByRole("alert");
+      if (attempt === 2) expect(waiting).toHaveClass("invisible");
       // A second click must not delete twice.
-      fireEvent.click(button);
+      fireEvent.click(button, { detail: 1 });
       await act(async () =>
         answers.at(-1)!({ status: "error", message: "Nicht gelöscht." }),
       );
       expect(screen.getByRole("alert")).toHaveTextContent("Nicht gelöscht.");
+      expect(screen.getByRole("alert")).not.toHaveClass("invisible");
+      expect(screen.getByRole("alert")).not.toBe(waiting);
       expect(remove).toHaveBeenCalledTimes(attempt);
       expect(button).toHaveFocus();
     }

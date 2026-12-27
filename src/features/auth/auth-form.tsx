@@ -126,14 +126,22 @@ export function AuthForm({
           )}
         </Field>
       ))}
-      {/* Hidden while pending, so a repeated error is announced again. */}
-      {!pending && <FormAlert message={state.message} />}
-      {/* `disabled` would drop the focus; Safari does not focus on click. */}
+      {/* A new alert after each answer, so a repeated error is announced again.
+          Meanwhile the old one keeps its place, or the button would jump. */}
+      <FormAlert
+        key={String(pending)}
+        message={state.message}
+        className={pending ? "invisible" : undefined}
+      />
+      {/* `disabled` would drop the focus; Safari does not focus on click.
+          Enter also arrives as a click, but the focus belongs in its field. */}
       <Button
         type="submit"
         size="lg"
         aria-disabled={pending}
-        onClick={(event) => event.currentTarget.focus()}
+        onClick={(event) => {
+          if (event.detail) event.currentTarget.focus();
+        }}
         className="w-full aria-disabled:opacity-60 sm:w-auto"
       >
         {pending ? "Einen Moment …" : submitLabel}

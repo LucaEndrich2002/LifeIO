@@ -201,19 +201,36 @@ describe("AuthForm", () => {
     render(<AuthForm mode="login" action={action} submitLabel="Anmelden" />);
     const submit = screen.getByRole("button", { name: "Anmelden" });
     for (const attempt of [1, 2]) {
-      fireEvent.click(submit);
+      fireEvent.click(submit, { detail: 1 });
       await waitFor(() => expect(action).toHaveBeenCalledTimes(attempt));
       expect(submit).toHaveAttribute("aria-disabled", "true");
       expect(submit).toHaveFocus();
-      // Only an alert that appears again is read out again.
-      expect(screen.queryByRole("alert")).toBeNull();
-      fireEvent.click(submit);
+      // Only an alert that appears again is read out again. The old one keeps
+      // its place, or a double click would hit a link below the button.
+      const waiting = screen.queryByRole("alert");
+      if (attempt === 2) expect(waiting).toHaveClass("invisible");
+      fireEvent.click(submit, { detail: 1 });
       await act(async () =>
         answers.at(-1)!({ status: "error", message: "Falsches Passwort." }),
       );
       expect(screen.getByRole("alert")).toHaveTextContent("Falsches Passwort.");
+      expect(screen.getByRole("alert")).not.toHaveClass("invisible");
+      expect(screen.getByRole("alert")).not.toBe(waiting);
       expect(action).toHaveBeenCalledTimes(attempt);
       expect(submit).toHaveFocus();
     }
+  });
+
+  it("leaves the focus in the field after Enter", async () => {
+    const action = vi
+      .fn()
+      .mockResolvedValue({ status: "error", message: "Falsches Passwort." });
+    render(<AuthForm mode="login" action={action} submitLabel="Anmelden" />);
+    const password = screen.getByLabelText("Passwort");
+    password.focus();
+    // Browsers turn Enter into a click on the button, with `detail` 0.
+    fireEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(password).toHaveFocus();
   });
 });
