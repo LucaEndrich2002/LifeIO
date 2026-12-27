@@ -31,12 +31,12 @@ describe("page titles", () => {
         await auth.generateMetadata({
           params: Promise.resolve({ mode: name }),
         }),
-      ).toEqual({});
+      ).toStrictEqual({});
       expect(
         await onboarding.generateMetadata({
           params: Promise.resolve({ step: name }),
         }),
-      ).toEqual({});
+      ).toStrictEqual({});
     },
   );
 });
