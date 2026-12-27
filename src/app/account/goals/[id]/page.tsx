@@ -1,4 +1,5 @@
 import { GoalScreen, type GoalQuery } from "@/features/goals/goal-screen";
+export const metadata = { title: "Ziel" };
 export default async function GoalPage({
   params,
   searchParams,

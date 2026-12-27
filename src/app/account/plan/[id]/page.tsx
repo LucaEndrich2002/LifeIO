@@ -1,5 +1,6 @@
 import { TaskScreen } from "@/features/plan/task-screen";
 import type { TaskSearch } from "@/features/plan/tasks-screen";
+export const metadata = { title: "Aufgabe" };
 export default async function TaskPage({
   params,
   searchParams,

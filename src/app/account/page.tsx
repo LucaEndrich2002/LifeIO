@@ -1,4 +1,5 @@
 import { ProfileScreen } from "@/features/profile/profile-screen";
+export const metadata = { title: "Profil" };
 export default async function AccountPage({
   searchParams,
 }: {

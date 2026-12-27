@@ -1,4 +1,5 @@
 import { PlanGoalsScreen } from "@/features/plan/plan-goals-screen";
+export const metadata = { title: "Ziele zu diesem Termin" };
 export default async function EventGoalsPage({
   params,
   searchParams,

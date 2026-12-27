@@ -1,4 +1,5 @@
 import { GoalBudgetLinkScreen } from "@/features/goals/goal-budget-link-screen";
+export const metadata = { title: "Budget-Verknüpfung" };
 export default async function GoalBudgetLinkPage({
   params,
   searchParams,

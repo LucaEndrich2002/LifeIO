@@ -95,6 +95,9 @@ test("keyboard users can skip the navigation", async ({
   const skip = page.getByRole("link", { name: "Zum Inhalt springen" });
   await tabTo(skip, browserName);
   await expect(skip).toBeInViewport({ ratio: 1 });
+  // The one global focus ring (globals.css) applies to every control.
+  await expect(skip).toHaveCSS("outline-style", "solid");
+  await expect(skip).toHaveCSS("outline-width", "2px");
   // The link floats above the page instead of pushing the content down.
   expect(await main.boundingBox()).toEqual(before);
   await page.keyboard.press("Enter");

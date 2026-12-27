@@ -54,6 +54,12 @@ describe("fixed periods and monthly budgets", () => {
       percent: "90",
       progress: 90,
     });
+    // Documented example: 500 EUR budget, 550 EUR spent.
+    expect(budgetStatus(50000, 55000)).toEqual({
+      remaining: -5000,
+      percent: "110",
+      progress: 100,
+    });
     expect(budgetStatus(50000, 55001)).toEqual({
       remaining: -5001,
       percent: "110",

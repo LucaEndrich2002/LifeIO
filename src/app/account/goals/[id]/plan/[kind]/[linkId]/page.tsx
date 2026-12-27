@@ -2,6 +2,7 @@ import {
   GoalPlanLinkScreen,
   type PlanLinkSearch,
 } from "@/features/goals/goal-plan-link-screen";
+export const metadata = { title: "Ziel-Verknüpfung" };
 export default async function GoalPlanLinkPage({
   params,
   searchParams,

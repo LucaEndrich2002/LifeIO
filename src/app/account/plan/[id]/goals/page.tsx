@@ -1,4 +1,5 @@
 import { PlanGoalsScreen } from "@/features/plan/plan-goals-screen";
+export const metadata = { title: "Ziele zu dieser Aufgabe" };
 export default async function TaskGoalsPage({
   params,
   searchParams,

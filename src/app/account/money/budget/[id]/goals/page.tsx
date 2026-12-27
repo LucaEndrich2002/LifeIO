@@ -1,4 +1,5 @@
 import { BudgetGoalsScreen } from "@/features/money/budget-goals-screen";
+export const metadata = { title: "Ziele zu diesem Budget" };
 export default async function BudgetGoalsPage({
   params,
   searchParams,

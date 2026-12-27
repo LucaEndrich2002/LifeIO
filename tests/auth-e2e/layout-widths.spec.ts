@@ -33,6 +33,7 @@ test("private pages fit tablet, sidebar and wide desktop widths", async ({
   const user = await createPlanFixture();
   try {
     await login(page, user);
+    const titles = new Set<string>();
     for (const width of [768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const path of privatePages) {
@@ -46,8 +47,11 @@ test("private pages fit tablet, sidebar and wide desktop widths", async ({
           ),
           `${path} at ${width}px`,
         ).toBe(true);
+        titles.add(await page.title());
       }
     }
+    // Next.js reads a page change out only if the title changes.
+    expect(titles.size).toBe(privatePages.length);
   } finally {
     await removeFixture(user.id);
   }

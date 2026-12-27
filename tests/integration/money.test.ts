@@ -121,6 +121,7 @@ describe("Money ledger mutations and complete monthly snapshots", () => {
         })
       ).error,
     ).toBeNull();
+    expect((await snapshot(user)).totals.income).toBe(305000);
     expect(availableMinor((await snapshot(user)).totals)).toBe(120000);
     expect(
       (

@@ -1,4 +1,5 @@
 import { MilestoneScreen } from "@/features/goals/milestone-screen";
+export const metadata = { title: "Meilenstein" };
 export default async function MilestonePage({
   params,
   searchParams,

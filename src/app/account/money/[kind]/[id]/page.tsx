@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { transactionKindSchema } from "@/domain/transactions";
 import { TransactionScreen } from "@/features/money/transaction-screen";
 import { PlanScreen } from "@/features/money/plan-screen";
-
+export const metadata = { title: "Eintrag in Money" };
 export default async function TransactionPage({
   params,
   searchParams,

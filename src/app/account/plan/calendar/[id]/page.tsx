@@ -1,5 +1,6 @@
 import { CalendarEventScreen } from "@/features/plan/calendar-event-screen";
 import type { CalendarSearch } from "@/domain/calendar";
+export const metadata = { title: "Termin" };
 export default async function CalendarEventPage({
   params,
   searchParams,
