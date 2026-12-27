@@ -17,7 +17,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ mode: string }>;
 }): Promise<Metadata> {
-  return { title: titles[(await params).mode] };
+  const { mode } = await params;
+  // Even an undefined title would replace the general one.
+  return Object.hasOwn(titles, mode) ? { title: titles[mode] } : {};
 }
 
 export default async function AuthPage({

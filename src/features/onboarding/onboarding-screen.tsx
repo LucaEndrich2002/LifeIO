@@ -6,6 +6,7 @@ import { monthInZone } from "@/domain/money";
 import {
   nextStep,
   onboardingSteps,
+  stepNames,
   type OnboardingStep,
 } from "@/domain/onboarding";
 import { OnboardingForm } from "@/features/onboarding/onboarding-form";
@@ -62,29 +63,11 @@ export async function OnboardingScreen({ step }: { step: OnboardingStep }) {
                       : "border-input-border text-muted-foreground hover:bg-muted",
                   )}
                 >
-                  {position + 1}.{" "}
-                  {
-                    {
-                      income: "Einkommen",
-                      expenses: "Fixkosten",
-                      goal: "Sparziel",
-                      tasks: "Aufgaben",
-                      review: "Übersicht",
-                    }[item]
-                  }
+                  {position + 1}. {stepNames[item]}
                 </Link>
               ) : (
                 <span className="flex min-h-11 items-center px-3 text-xs text-muted-foreground">
-                  {position + 1}.{" "}
-                  {
-                    {
-                      income: "Einkommen",
-                      expenses: "Fixkosten",
-                      goal: "Sparziel",
-                      tasks: "Aufgaben",
-                      review: "Übersicht",
-                    }[item]
-                  }
+                  {position + 1}. {stepNames[item]}
                 </span>
               )}
             </li>

@@ -11,6 +11,13 @@ export const onboardingSteps = [
 ] as const;
 export const stepSchema = z.enum(onboardingSteps);
 export type OnboardingStep = z.infer<typeof stepSchema>;
+export const stepNames: Record<OnboardingStep, string> = {
+  income: "Einkommen",
+  expenses: "Fixkosten",
+  goal: "Sparziel",
+  tasks: "Aufgaben",
+  review: "Übersicht",
+};
 const name = z
   .string()
   .trim()
