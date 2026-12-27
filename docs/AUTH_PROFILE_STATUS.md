@@ -4,7 +4,7 @@ Stand: 20.09.2026. Arbeitsbranch: `codex/auth-and-profile`, aufgebaut auf dem Da
 
 ## Verfügbar
 
-Über „Mein Konto“ in der Dashboard-Vorschau gelangt man zum geschützten Profil oder zur Anmeldung. Unterstützt werden Registrierung mit E-Mail und Passwort, Bestätigung per sechsstelligen E-Mail-Code, erneuter Codeversand, Anmeldung, Abmeldung der aktuellen Sitzung sowie Passwortwiederherstellung per einmaligem Code. Passwörter haben 12–128 Zeichen; E-Mail-Codes gelten gemäß lokaler Auth-Konfiguration eine Stunde.
+Über „Mein Konto“ in der Dashboard-Vorschau gelangt man zum geschützten Profil oder zur Anmeldung. Unterstützt werden Registrierung mit E-Mail und Passwort, Bestätigung per sechsstelligen E-Mail-Code, erneuter Codeversand, Anmeldung, Abmeldung der aktuellen Sitzung sowie Passwortwiederherstellung per einmaligem Code. Passwörter haben 12–72 Zeichen (bis 27.12.2026 versprach das Formular 128; Supabase Auth nimmt höchstens 72 Bytes an, Umlaute zählen doppelt); E-Mail-Codes gelten gemäß lokaler Auth-Konfiguration eine Stunde.
 
 Das Profil speichert Anzeigename, explizite IANA-Zeitzone und EUR. Erlaubt sind die Zonen der festen Liste `src/domain/time-zones.ts`; App und Datenbank prüfen seit 01.12.2026 dieselbe Liste. Deutsch, Montag als Wochenbeginn und Europe/Berlin als änderbare Voreinstellung sind die im Task vorgeschlagenen Arbeitsannahmen. Es wurde keine abweichende Nutzervorgabe übermittelt. Ein erneutes Speichern aktualisiert denselben Datensatz. Der Kontobereich verwendet eigene Lade-/Fehlerzustände und erklärt die tatsächliche Speicherung; die öffentliche Dashboard-Vorschau bleibt klar als fiktiv gekennzeichnet.
 

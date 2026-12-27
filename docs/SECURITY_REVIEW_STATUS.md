@@ -159,7 +159,7 @@ Stelle: `src/server/auth-actions.ts:50` (`signIn`, stellvertretend für alle Aut
 
 **Warum nicht verhindert.** Die App drosselt Auth-Aufrufe nicht; nur die KI hat ein Kontingent (`claim_ai_request`). `createServerClient` (`src/server/supabase.ts:13`, `src/proxy.ts:25`) gibt keine Client-IP weiter. Supabase übernimmt eine weitergeleitete IP nur bei Aufrufen mit Secret Key, den die App nicht hat. `supabase/config.toml:58` setzt nur `email_sent`. Die Abklingzeit nach einem fehlgeschlagenen Refresh gilt nur innerhalb einer Client-Instanz; der Proxy erzeugt je Anfrage eine neue.
 
-**Einordnung.** Der zweite Skeptiker hält das Szenario derzeit für nicht reproduzierbar: Lokal greifen die Grenzen je IP nicht; die Auth-E2E meldet sich seriell weit öfter als 30-mal in 5 Minuten an, ohne 429. Ein Deployment gibt es noch nicht, und Vercel nutzt wechselnde Egress-IPs. Ob ein gemeinsamer Topf entsteht, hängt also von der späteren Hosting-Konfiguration ab. `docs/LOGS_SECRETS_LIMITS_STATUS.md` führt Auth- und IP-Grenzen bereits als offen, nennt diesen Mechanismus aber nicht.
+**Einordnung.** Der zweite Skeptiker hält das Szenario derzeit für nicht reproduzierbar: Lokal greifen die Grenzen je IP nicht; die Auth-E2E meldet sich seriell weit öfter als 30-mal in 5 Minuten an, ohne 429. Ein Deployment gab es bei dieser Prüfung noch nicht (seit 26.12.2026 läuft eine Testumgebung, [DEPLOYMENT.md](DEPLOYMENT.md)), und Vercel nutzt wechselnde Egress-IPs. Ob ein gemeinsamer Topf entsteht, hängt also von der späteren Hosting-Konfiguration ab. `docs/LOGS_SECRETS_LIMITS_STATUS.md` führt Auth- und IP-Grenzen bereits als offen, nennt diesen Mechanismus aber nicht.
 
 **Empfehlung (Hosting und Anfragegrenzen).**
 
@@ -367,3 +367,14 @@ Die UI-Regression scheiterte zunächst an der fehlenden Meldung (ein Fehler, neu
 Lint, Typprüfung, 284 Unit-Tests, Produktionsbuild und vollständige Formatprüfung bestanden. Öffentliche E2E: 19 bestanden; der bereits bestehende Desktop-Breitentest wird auf Mobilgeräten ausgelassen. Der erweiterte Kontolöschungsfall in `tests/auth-e2e/account.spec.ts` prüft fehlende Zustimmung trotz gezielt umgangener nativer Browservalidierung, zugeordnete Fehlermeldung, erhaltenes Konto und unveränderte Zeilenzahlen vor den bisherigen Passwort-/Löschfällen. `pnpm test:auth` endet lokal mit Exit 1 vor Browserausführung, weil Supabase nicht verfügbar ist. Der neue Auth-Browserfall ist daher noch nicht nachgewiesen; frühere CI-Ergebnisse belegen ihn nicht. Logs: `.cache/account-consent-*-20261201.log`. Kein neuer CI-, Restore- oder Cloudnachweis.
 
 Nachtrag 02.12.2026: Der erweiterte Kontolöschungsfall (`tests/auth-e2e/account.spec.ts:344`) bestand in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) auf Desktop und Mobil.
+
+## Nachtrag vom 27.12.2026: Anmeldung und Störungen
+
+Eine Durchsicht der Testumgebung fand diese Fehler. Sie sind auf dem Branch `claude/entry-fixes-20261227` behoben:
+
+- **Falsche Schuldzuweisung (gehört zu B2):** `signIn`, `confirmEmail` und `verifyRecovery` meldeten auch bei Anfragegrenze oder Ausfall „falsches Passwort“ oder „ungültiger Code“. Sie unterscheiden jetzt mit `authRefused` (`src/server/identity.ts`): Nur eine echte Ablehnung durch Auth nennt die Eingabe, alles andere „gerade nicht möglich“. Die Meldung hängt nicht davon ab, ob es die Adresse gibt.
+- **Scheinbar beendete Sitzung:** `requireIdentity`, `changePassword` und `deleteAccount` leiteten bei einem Ausfall zur Anmeldung um. Private Seiten zeigen jetzt die Fehlerseite mit „Erneut versuchen“, die beiden Formulare bleiben offen. Ohne bestätigte Sitzung werden weiterhin keine Daten gelesen oder geändert.
+- **Passwortlänge:** Neue Passwörter dürfen höchstens 72 Bytes lang sein, wie bei Supabase Auth. Die Angaben „12–128“ oben beschreiben den Stand der damaligen Prüfung.
+- **`Referrer-Policy`:** `/auth` und `/account` senden `same-origin` statt `no-referrer` ([CONTENT_SECURITY_POLICY_STATUS.md](CONTENT_SECURITY_POLICY_STATUS.md)).
+
+Nicht geändert: Bei abgelaufenem Zugriffstoken und gleichzeitigem Ausfall von Auth wartet eine Anfrage weiterhin rund 25 Sekunden, weil die Bibliothek die Erneuerung wiederholt. Eine Frist an dieser Stelle könnte eine gelungene Erneuerung abschneiden und die Sitzung beenden.
