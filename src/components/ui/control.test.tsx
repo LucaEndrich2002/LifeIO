@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -105,5 +105,28 @@ describe("Eingaben vor der Hydration", () => {
       confirmed: false,
       choice: "second",
     });
+  });
+});
+
+describe("Eingaben nach dem Absenden", () => {
+  it("bleiben stehen, wenn React das Formular zurücksetzt", () => {
+    // React resets a form after every action, also after a failed one.
+    render(<Form />);
+    fireEvent.change(screen.getByLabelText("E-Mail"), {
+      target: { value: "a@example.test" },
+    });
+    fireEvent.change(screen.getByLabelText("Notiz"), {
+      target: { value: "Text" },
+    });
+    fireEvent.change(screen.getByLabelText("Art"), { target: { value: "b" } });
+    fireEvent.click(screen.getByLabelText("Bestätigt"));
+    fireEvent.click(screen.getByLabelText("first"));
+    screen.getByLabelText<HTMLInputElement>("E-Mail").form!.reset();
+    expect(screen.getByLabelText("E-Mail")).toHaveValue("a@example.test");
+    expect(screen.getByLabelText("Notiz")).toHaveValue("Text");
+    expect(screen.getByLabelText("Art")).toHaveValue("b");
+    expect(screen.getByLabelText("Bestätigt")).toBeChecked();
+    expect(screen.getByLabelText("first")).toBeChecked();
+    expect(screen.getByLabelText("second")).not.toBeChecked();
   });
 });

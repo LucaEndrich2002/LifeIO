@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input, Select } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import { categories, type TransactionKind } from "@/domain/transactions";
 import { amountInput, formatEuro } from "@/domain/money";
 import type { FormState } from "@/features/auth/form-state";
@@ -30,6 +31,7 @@ export function TransactionForm({
     saveTransaction.bind(null, kind),
     { status: "idle" } as FormState,
   );
+  const formRef = useFirstError(state);
   const [name, setName] = useState(initial.name);
   const [amount, setAmount] = useState(
     initial.amount === null ? "" : amountInput(initial.amount),
@@ -40,7 +42,13 @@ export function TransactionForm({
   const errors = state.errors ?? {};
   const dateName = kind === "income" ? "month" : "spent_on";
   return (
-    <form action={action} autoComplete="off" noValidate className="space-y-5">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="space-y-5"
+    >
       {(["id", "revision", "operation"] as const).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}

@@ -6,6 +6,7 @@ import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { ConfirmCheckbox } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { useFirstError } from "@/components/ui/use-first-error";
 import { OnboardingField } from "@/features/onboarding/onboarding-field";
 import { amountInput } from "@/domain/money";
 import type { OnboardingStep } from "@/domain/onboarding";
@@ -37,6 +38,7 @@ export function OnboardingForm({
     saveOnboarding.bind(null, step),
     { status: "idle" } as FormState,
   );
+  const formRef = useFirstError(state);
   const [decision, setDecision] = useState(
     initial.decision === "skipped" ? "skipped" : "saved",
   );
@@ -73,7 +75,13 @@ export function OnboardingForm({
   };
 
   return (
-    <form action={action} autoComplete="off" noValidate className="space-y-6">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="space-y-6"
+    >
       <input type="hidden" name="revision" value={initial.revision} />
       <fieldset
         disabled={pending}
@@ -288,7 +296,7 @@ export function OnboardingForm({
       </fieldset>
       <FormAlert
         message={state.message}
-        recoveryHref={`/account/onboarding/${step}`}
+        recoveryHref={state.errors ? undefined : `/account/onboarding/${step}`}
         recoveryLabel="Aktuellen Stand neu laden"
       />
     </form>

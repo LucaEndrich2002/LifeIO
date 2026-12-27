@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input, Select } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import type { FormState } from "@/features/auth/form-state";
 import { saveTask } from "@/server/task-actions";
 
@@ -20,6 +21,7 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
   const [state, action, pending] = useActionState(saveTask, {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   const [title, setTitle] = useState(initial.title);
   const [priority, setPriority] = useState<string>(initial.priority);
   const [due, setDue] = useState(initial.due_on);
@@ -37,7 +39,13 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
         : "Wieder öffnen";
   const destination = taskListHref(initial);
   return (
-    <form action={action} autoComplete="off" noValidate className="space-y-3">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="space-y-3"
+    >
       {(
         [
           "id",
@@ -145,7 +153,10 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
           {pending ? "Speichern …" : label}
         </Button>
       </fieldset>
-      <FormAlert message={state.message} recoveryHref={destination} />
+      <FormAlert
+        message={state.message}
+        recoveryHref={state.errors ? undefined : destination}
+      />
       {!compact && <TextLink href={destination}>Abbrechen und zurück</TextLink>}
     </form>
   );

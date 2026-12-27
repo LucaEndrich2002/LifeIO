@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import { amountInput, formatEuro, monthLabel } from "@/domain/money";
 import type { FormState } from "@/features/auth/form-state";
 import { savePlan } from "@/server/plan-actions";
@@ -32,6 +33,7 @@ export function PlanForm({
   const [state, action, pending] = useActionState(savePlan.bind(null, kind), {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   const [values, setValues] = useState({
     name: initial.name,
     amount: initial.amount === null ? "" : amountInput(initial.amount),
@@ -82,7 +84,13 @@ export function PlanForm({
       : []),
   ];
   return (
-    <form action={action} autoComplete="off" noValidate className="space-y-5">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="space-y-5"
+    >
       {(["id", "new_id", "revision", "operation", "return_month"] as const).map(
         (key) => (
           <input key={key} type="hidden" name={key} value={initial[key]} />
@@ -189,9 +197,11 @@ export function PlanForm({
       <FormAlert
         message={state.message}
         recoveryHref={
-          kind === "fixed"
-            ? `/account/money/fixed?month=${initial.return_month}`
-            : `/account/money?month=${initial.return_month}`
+          state.errors
+            ? undefined
+            : kind === "fixed"
+              ? `/account/money/fixed?month=${initial.return_month}`
+              : `/account/money?month=${initial.return_month}`
         }
       />
       <TextLink href={`/account/money?month=${initial.return_month}`}>

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input, Select } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import type { FormState } from "@/features/auth/form-state";
 import { saveCalendarEvent } from "@/server/calendar-actions";
 export type CalendarInitial = z.output<typeof calendarMutationSchema> &
@@ -24,6 +25,7 @@ export function CalendarForm({
   const [state, action, pending] = useActionState(saveCalendarEvent, {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   const [values, setValues] = useState<Record<string, string>>({
     title: initial.title,
     time_zone: initial.time_zone,
@@ -35,7 +37,13 @@ export function CalendarForm({
   const [confirmed, setConfirmed] = useState(false);
   const removing = initial.operation === "remove";
   return (
-    <form action={action} autoComplete="off" noValidate className="space-y-4">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="space-y-4"
+    >
       {(["id", "revision", "operation", "view", "day", "page"] as const).map(
         (key) => (
           <input key={key} type="hidden" name={key} value={initial[key]} />
@@ -170,7 +178,11 @@ export function CalendarForm({
               : "Termin speichern"}
         </Button>
       </fieldset>
-      <FormAlert message={state.message} recoveryHref={calendarHref(initial)} />
+      <FormAlert
+        message={state.message}
+        // A wrong field is corrected here; only a conflict needs the saved state.
+        recoveryHref={state.errors ? undefined : calendarHref(initial)}
+      />
       <TextLink href={calendarHref(initial)}>Abbrechen und zurück</TextLink>
     </form>
   );

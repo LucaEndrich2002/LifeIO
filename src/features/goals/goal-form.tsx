@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import { formatEuro } from "@/domain/money";
 import type { FormState } from "@/features/auth/form-state";
 import { saveGoal } from "@/server/goal-actions";
@@ -28,6 +29,7 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
   const [state, action, pending] = useActionState(saveGoal, {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   const [values, setValues] = useState(initial);
   const [confirmed, setConfirmed] = useState(false);
   const metadata =
@@ -58,7 +60,13 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
       : [];
   const errors = state.errors ?? {};
   return (
-    <form action={action} autoComplete="off" noValidate className="space-y-5">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="space-y-5"
+    >
       {(["id", "entry_id", "revision", "operation"] as const).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}
@@ -161,9 +169,11 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
       <FormAlert
         message={state.message}
         recoveryHref={
-          initial.operation === "create"
-            ? "/account/goals"
-            : `/account/goals/${initial.id}`
+          state.errors
+            ? undefined
+            : initial.operation === "create"
+              ? "/account/goals"
+              : `/account/goals/${initial.id}`
         }
       />
       <TextLink

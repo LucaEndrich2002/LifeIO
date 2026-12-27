@@ -65,7 +65,10 @@ export function PersonalGoalForm({
           {pending ? "Speichern …" : "Persönliches Ziel speichern"}
         </Button>
       </fieldset>
-      <FormAlert message={state.message} recoveryHref={destination} />
+      <FormAlert
+        message={state.message}
+        recoveryHref={state.errors ? undefined : destination}
+      />
       <TextLink href={destination}>Abbrechen und zurück</TextLink>
     </form>
   );

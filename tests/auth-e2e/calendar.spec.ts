@@ -36,11 +36,19 @@ test("calendar supports keyboard creation, spanning days, edits and confirmed de
     await page
       .getByRole("link", { name: "Termin anlegen", exact: true })
       .click();
+    const zone = page.getByLabel("Zeitzone des Termins");
+    await zone.selectOption("America/New_York");
     await page.getByRole("button", { name: "Termin speichern" }).click();
-    await expect(page.getByLabel("Titel des Termins")).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
+    const title = page.getByLabel("Titel des Termins");
+    await expect(title).toHaveAttribute("aria-invalid", "true");
+    // On a small phone the button and the title never fit on one screen.
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Bitte gib einen Titel ein.")).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(zone).toHaveValue("America/New_York");
+    await zone.selectOption("Europe/Berlin");
     await page.getByLabel("Titel des Termins").fill("Nachtfahrt");
     await page.getByLabel("Beginn", { exact: true }).fill("2026-09-28T23:30");
     await page.getByLabel("Ende", { exact: true }).fill("2026-09-30T00:00");

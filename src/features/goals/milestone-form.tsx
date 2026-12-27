@@ -91,7 +91,10 @@ export function MilestoneForm({ initial }: { initial: MilestoneInitial }) {
           </Button>
         )}
       </fieldset>
-      <FormAlert message={state.message} recoveryHref={destination} />
+      <FormAlert
+        message={state.message}
+        recoveryHref={state.errors ? undefined : destination}
+      />
       {!compact && <TextLink href={destination}>Abbrechen und zurück</TextLink>}
     </form>
   );
