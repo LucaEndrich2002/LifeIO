@@ -23,14 +23,15 @@ export function authRefused(error: unknown) {
 }
 
 export async function requireIdentity(writable = false) {
-  const supabase = await (writable
-    ? createSupabaseServerClient()
-    : createSupabaseReadClient());
-  const { data, error } = await supabase.auth.getUser();
+  const reader = await createSupabaseReadClient();
+  const { data, error } = await reader.auth.getUser();
   // The error page offers a retry; the login page would look like a lost session.
   if (error && !authRefused(error))
     throw new Error("Session could not be checked.");
   if (!data.user) redirect("/auth/login");
+  // Only now: just creating a client that can write cookies already renews an
+  // expired session, and deletes it when that fails for any reason.
+  const supabase = writable ? await createSupabaseServerClient() : reader;
   return { supabase, user: data.user };
 }
 

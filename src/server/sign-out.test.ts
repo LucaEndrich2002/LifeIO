@@ -23,7 +23,12 @@ vi.mock("@/lib/env/public", () => ({
     publishableKey: "test",
   }),
 }));
-import { signOut, signOutAllDevices } from "./auth-actions";
+import {
+  changePassword,
+  deleteAccount,
+  signOut,
+  signOutAllDevices,
+} from "./auth-actions";
 
 const auth = vi.fn<(url: string) => Response>();
 const user = vi.fn<() => Response>();
@@ -33,9 +38,7 @@ const done = () => new Response(null, { status: 204 });
 const revoked = () =>
   Response.json({ error_code: "session_not_found" }, { status: 403 });
 
-beforeEach(() => {
-  auth.mockReset();
-  jar.clear();
+const setSession = (expires_at: number) =>
   jar.set(
     "sb-127-auth-token",
     "base64-" +
@@ -43,10 +46,15 @@ beforeEach(() => {
         JSON.stringify({
           access_token: "test-access",
           refresh_token: "test-refresh",
-          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          expires_at,
         }),
       ).toString("base64url"),
   );
+
+beforeEach(() => {
+  auth.mockReset();
+  jar.clear();
+  setSession(Math.floor(Date.now() / 1000) + 3600);
   user.mockImplementation(() => Response.json({ id: "test-user" }));
   vi.stubGlobal("fetch", async (url: string) =>
     new URL(url).pathname === "/auth/v1/user" ? user() : auth(url),
@@ -113,6 +121,25 @@ describe("signOutAllDevices", () => {
           "Abmelden auf allen Geräten ist gerade nicht möglich. Bitte versuche es erneut.",
       });
       expect(scopes()).toEqual(["global"]);
+      expect(jar.size).toBe(1);
+    },
+  );
+});
+
+describe("forms that need the password", () => {
+  const form = new FormData();
+  form.set("password", "a new long password");
+  form.set("confirm", "on");
+
+  it.each([
+    ["changePassword", changePassword],
+    ["deleteAccount", deleteAccount],
+  ])(
+    "%s keeps an expired session when Auth cannot renew it",
+    async (_name, action) => {
+      setSession(1);
+      auth.mockImplementation(() => Response.json({}, { status: 429 }));
+      expect((await action({ status: "idle" }, form)).status).toBe("error");
       expect(jar.size).toBe(1);
     },
   );

@@ -117,11 +117,15 @@ describe("a visit with an expired access token", () => {
       const [name = "", value] = part.split("=");
       if (value) jar.set(name, value);
     }
-    const page = await requireIdentity().then(
-      ({ user }) => user.id,
-      (error: Error) => error.message,
-    );
-    return { page, sent: response.cookies.get(cookie) };
+    const result = (writable: boolean) =>
+      requireIdentity(writable).then(
+        ({ user }) => user.id,
+        (error: Error) => error.message,
+      );
+    const page = await result(false);
+    // A Server Action could also write cookies, so it must not end more.
+    expect(await result(true)).toBe(page);
+    return { page, sent: response.cookies.get(cookie), kept: jar.size };
   }
 
   it.each([
@@ -139,6 +143,7 @@ describe("a visit with an expired access token", () => {
       expect(await visit()).toEqual({
         page: "Session could not be checked.",
         sent: undefined,
+        kept: 1,
       });
     },
   );

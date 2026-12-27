@@ -167,15 +167,17 @@ export async function changePassword(
 ): Promise<FormState> {
   const input = newPasswordSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error, form);
-  const supabase = await createSupabaseServerClient();
+  const reader = await createSupabaseReadClient();
   const failed: FormState = {
     status: "error",
     message:
       "Das Passwort konnte nicht geändert werden. Versuche es erneut oder fordere über „Passwort vergessen?“ einen neuen Code an.",
   };
-  const { data, error: sessionError } = await supabase.auth.getUser();
+  const { data, error: sessionError } = await reader.auth.getUser();
   if (sessionError && !authRefused(sessionError)) return failed;
   if (!data.user?.email) redirect("/auth/login");
+  // Only after the check, as in requireIdentity.
+  const supabase = await createSupabaseServerClient();
   // Re-authenticate: an open session alone must not take over the account.
   // Only right after an e-mail code can the person not know a password.
   if (await passwordChangeNeedsCurrent(supabase)) {
@@ -257,15 +259,17 @@ export async function deleteAccount(
 ): Promise<FormState> {
   const input = deleteAccountSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error, form);
-  const supabase = await createSupabaseServerClient();
+  const reader = await createSupabaseReadClient();
   const unavailable: FormState = {
     status: "error",
     message:
       "Dein Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut.",
   };
-  const { data, error: sessionError } = await supabase.auth.getUser();
+  const { data, error: sessionError } = await reader.auth.getUser();
   if (sessionError && !authRefused(sessionError)) return unavailable;
   if (!data.user?.email) redirect("/auth/login");
+  // Only after the check, as in requireIdentity.
+  const supabase = await createSupabaseServerClient();
   // Re-authenticate: a copied session token alone must not erase the account.
   const login = await supabase.auth.signInWithPassword({
     email: data.user.email,

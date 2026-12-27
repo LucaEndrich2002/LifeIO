@@ -16,6 +16,7 @@ const client = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/supabase", () => ({
   createSupabaseServerClient: async () => client,
+  createSupabaseReadClient: async () => client,
 }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
