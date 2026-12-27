@@ -86,6 +86,8 @@ describe("signOutAllDevices", () => {
   });
 
   it.each([
+    [402, "{}"],
+    [409, "{}"],
     [429, "{}"],
     [500, "{}"],
     // A gateway in front of Auth answers with a page instead of JSON.

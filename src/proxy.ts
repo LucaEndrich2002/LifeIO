@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "@/lib/env/public";
 import { createContentSecurityPolicy } from "@/server/content-security-policy";
+import { authRefused } from "@/server/identity";
 import { sessionCookieOptions } from "@/server/session-cookies";
 
 // Other sites learn nothing. "no-referrer" would also send "Origin: null" with
@@ -27,25 +28,36 @@ export async function proxy(request: NextRequest) {
   // Public pages get the same browser protection without contacting Auth.
   if (!privateRoute) return response;
   const { url, publishableKey } = getSupabasePublicEnv();
+  let endSession: (() => void) | undefined;
   const supabase = createServerClient(url, publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (items, headers) => {
-        for (const { name, value } of items) request.cookies.set(name, value);
-        const previousCookies = response.cookies.getAll();
-        response = nextResponse();
-        for (const cookie of previousCookies) response.cookies.set(cookie);
-        for (const { name, value, options } of items)
-          response.cookies.set(name, value, sessionCookieOptions(options, url));
-        for (const [name, value] of Object.entries(headers))
-          response.headers.set(name, value);
-        response.headers.set("Content-Security-Policy", policy);
-        response.headers.set("Cache-Control", "private, no-store, max-age=0");
-        response.headers.set("Referrer-Policy", referrerPolicy);
+        const write = () => {
+          for (const { name, value } of items) request.cookies.set(name, value);
+          const previousCookies = response.cookies.getAll();
+          response = nextResponse();
+          for (const cookie of previousCookies) response.cookies.set(cookie);
+          for (const { name, value, options } of items)
+            response.cookies.set(
+              name,
+              value,
+              sessionCookieOptions(options, url),
+            );
+          for (const [name, value] of Object.entries(headers))
+            response.headers.set(name, value);
+          response.headers.set("Content-Security-Policy", policy);
+          response.headers.set("Cache-Control", "private, no-store, max-age=0");
+          response.headers.set("Referrer-Policy", referrerPolicy);
+        };
+        if (items.some(({ value }) => value)) write();
+        else endSession = write;
       },
     },
   });
-  await supabase.auth.getClaims();
+  const { error } = await supabase.auth.getClaims();
+  // The library also deletes an expired session when Auth is only overloaded.
+  if (!error || authRefused(error)) endSession?.();
   return response;
 }
 

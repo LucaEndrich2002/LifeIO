@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import type { CookieOptions } from "@supabase/ssr";
 
@@ -29,6 +29,7 @@ vi.mock("@supabase/ssr", () => ({
 }));
 import { proxy } from "./proxy";
 
+beforeEach(() => mocks.claims.mockResolvedValue({ data: null, error: null }));
 afterEach(() => vi.unstubAllEnvs());
 
 describe("browser policy and session proxy", () => {
@@ -95,6 +96,7 @@ describe("browser policy and session proxy", () => {
           "Content-Security-Policy": "default-src *",
         },
       );
+      return { data: null, error: null };
     });
     const response = await proxy(
       new NextRequest("http://localhost:3000/account", {
@@ -135,6 +137,7 @@ describe("browser policy and session proxy", () => {
         ],
         {},
       );
+      return { data: null, error: null };
     });
     const response = await proxy(
       new NextRequest("http://localhost:3000/account", {

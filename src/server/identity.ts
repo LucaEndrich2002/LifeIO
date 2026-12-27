@@ -12,12 +12,13 @@ import {
 
 /**
  * True if Auth itself refused: wrong input or an ended session. A rate limit,
- * an outage or a gateway page says nothing about either.
+ * an outage, a used-up quota (402), too many renewals at once (409) or a
+ * gateway page says nothing about either.
  */
 export function authRefused(error: unknown) {
   return (
     isAuthSessionMissingError(error) ||
-    (isAuthApiError(error) && error.status < 500 && error.status !== 429)
+    (isAuthApiError(error) && [400, 401, 403, 404, 422].includes(error.status))
   );
 }
 
