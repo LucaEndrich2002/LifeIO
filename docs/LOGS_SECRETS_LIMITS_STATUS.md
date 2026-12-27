@@ -34,6 +34,16 @@ Commit `c1fbdd8` ergänzt `pnpm audit --prod --audit-level high` in `.github/wor
 
 Secret-Scan am 28.11.2026 mit Bordmitteln (`git log -p --all`, `git grep` über alle 122 Revisionen lokaler und `origin`-Refs, unerreichbare Objekte, Arbeitsbaum, `.github/workflows`), ohne eigenes Werkzeug. Gesucht wurde nach privaten Schlüsseln, JWTs, Supabase-Secret- und Service-Role-Schlüsseln, OpenAI-Schlüsseln, Passwort- und Token-Literalen, committeten `.env`-Dateien und SMTP-Zugangsdaten. Ergebnis: kein echtes Geheimnis in der Historie. Treffer sind Platzhalter in Tests (`src/lib/env/public.test.ts`, `tests/tooling/local-test-configuration.test.mjs`), fiktive Fixture-Passwörter oder zur Laufzeit erzeugte Werte (`randomUUID()`); committet ist nur `.env.example`, CI nutzt keine `secrets.*`. Die ignorierte, nie committete `.env.local` enthält einen echten OpenAI-Schlüssel: nur lokal halten und bei Weitergabe des Ordners (z. B. Kopie auf `D:`, Backups) ausnehmen oder vorher widerrufen. Offen bleibt ein Scan mit einem dedizierten Werkzeug (z. B. gitleaks), der einen Download braucht.
 
+## Ergänzung 27.12.2026: Abhängigkeits-Sicherheitsupdate
+
+`pnpm audit` meldete acht neu veröffentlichte Befunde, alle in mitgezogenen Paketen. In Produktionsabhängigkeiten waren es zwei mittlere (`semver` über `next` → `sharp` und `next` → `styled-jsx`); der CI-Job `audit` blieb deshalb grün, er schlägt erst ab „hoch“ an. Nur in Entwicklungswerkzeugen: `cross-spawn` (ein kritischer, zwei hohe, betreffen Windows), `parse5` über `jsdom` (hoch) und `minimatch` über `typescript-eslint` (zwei mittlere, einer davon der seit dem 27.11.2026 offene).
+
+Angehoben innerhalb der erlaubten Bereiche, nur in `pnpm-lock.yaml`: `semver` 6.3.2 und 7.8.6, `cross-spawn` 7.1.2, `parse5` 8.1.1 und das davon mitgezogene `entities` 9.0.0. Kein Paket kam neu dazu, `package.json` ist unverändert, jede angehobene Version war mindestens vier Wochen alt. Danach meldet `pnpm audit --prod` keine bekannten Schwachstellen.
+
+Offen bleiben die zwei mittleren `minimatch`-Befunde. `typescript-eslint` 8.75.0 behebt sie, zieht über `minimatch` 11 aber ein neues Paket mit (`@isaacs/nonrecursive-glob-match`). Neue Pakete nur nach Rückfrage; der Linter verarbeitet hier ausschließlich eigene Muster.
+
+Der Job läuft nur bei einem Push. Neue Befunde ohne Push fallen also erst beim nächsten auf; vor der Beta und danach regelmäßig `pnpm audit` von Hand ausführen.
+
 ## Inventar und vorhandene Nachweise
 
 | Bereich                      | Festgestellte Grenze / Nachweis                                                                                                                                                                                                                                                                    | Aussagegrenze                                                                                                                                                                                                             |
