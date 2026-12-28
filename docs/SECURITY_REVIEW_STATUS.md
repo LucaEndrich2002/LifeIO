@@ -370,7 +370,7 @@ Nachtrag 02.12.2026: Der erweiterte Kontolöschungsfall (`tests/auth-e2e/account
 
 ## Nachtrag vom 27.12.2026: Anmeldung und Störungen
 
-Eine Durchsicht der Testumgebung fand diese Fehler. Sie sind auf dem Branch `claude/entry-fixes-20261227` behoben:
+Eine Durchsicht der Testumgebung fand diese Fehler. Sie sind behoben, seit 27.12.2026 in `main` (`b8be1dd`, CI [52154873187](https://github.com/LucaEndrich2002/LifeIO/actions/runs/52154873187)):
 
 - **Falsche Schuldzuweisung (gehört zu B2):** `signIn`, `confirmEmail` und `verifyRecovery` meldeten auch bei Anfragegrenze oder Ausfall „falsches Passwort“ oder „ungültiger Code“. Sie unterscheiden jetzt mit `authRefused` (`src/server/identity.ts`): Nur eine echte Ablehnung durch Auth (Status 400, 401, 403, 404 oder 422) nennt die Eingabe, alles andere „gerade nicht möglich“. Die Meldung hängt nicht davon ab, ob es die Adresse gibt.
 - **Scheinbar beendete Sitzung:** `requireIdentity`, `changePassword` und `deleteAccount` leiteten bei einem Ausfall zur Anmeldung um. Private Seiten zeigen jetzt die Fehlerseite mit „Erneut versuchen“, die beiden Formulare bleiben offen. Ohne bestätigte Sitzung werden weiterhin keine Daten gelesen oder geändert. Nach einer Stunde ist das Zugriffstoken abgelaufen; dann löschte die Bibliothek die Sitzung auch bei Anfragegrenze oder pausiertem Projekt. Der Proxy (`src/proxy.ts`) löscht sie nur noch, wenn Auth die Erneuerung ablehnt. Server Actions prüfen die Sitzung zuerst mit dem Client, der keine Cookies schreiben kann.
