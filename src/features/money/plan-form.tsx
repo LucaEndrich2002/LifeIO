@@ -201,7 +201,8 @@ export function PlanForm({
             ? undefined
             : kind === "fixed"
               ? `/account/money/fixed?month=${initial.return_month}`
-              : `/account/money?month=${initial.return_month}`
+              : // The month that already has a budget may be another one.
+                `/account/money?month=${values.month || initial.return_month}#budget`
         }
       />
       <TextLink href={`/account/money?month=${initial.return_month}`}>

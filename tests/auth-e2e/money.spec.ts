@@ -65,7 +65,9 @@ async function login(
   await page
     .getByRole("link", { name: "Meine Finanzübersicht öffnen" })
     .click();
-  await expect(page).toHaveURL("/account/money?month=2026-09");
+  // The current month, not the month the setup began with.
+  await expect(page).toHaveURL("/account/money");
+  await page.goto("/account/money?month=2026-09");
 }
 async function save(page: Page, month = "2026-09") {
   await page.getByRole("button", { name: "Eintrag speichern" }).click();

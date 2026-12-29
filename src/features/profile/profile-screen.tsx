@@ -29,7 +29,7 @@ export async function ProfileScreen({
   const onboarding = profile
     ? await supabase
         .from("onboarding")
-        .select("completed_at,month")
+        .select("completed_at")
         .eq("user_id", user.id)
         .maybeSingle()
     : null;
@@ -63,7 +63,7 @@ export async function ProfileScreen({
         <ButtonLink
           href={
             onboarding?.data?.completed_at
-              ? `/account/money?month=${onboarding.data.month.slice(0, 7)}`
+              ? "/account/money"
               : "/account/onboarding"
           }
           variant="secondary"

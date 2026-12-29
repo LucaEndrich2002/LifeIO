@@ -114,6 +114,7 @@ export async function GoalScreen({
       monthly: latest ? amountInput(latest.amount_minor) : "",
       month:
         latest?.month.slice(0, 7) ?? monthInZone(new Date(), profile.time_zone),
+      startedMonth: data?.rates.find((rate) => rate.month <= today)?.month,
       deadline: goal?.deadline ?? "",
       amount: "",
       date: today,

@@ -5,7 +5,7 @@ import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
-import { formatEuro } from "@/domain/money";
+import { formatEuro, monthLabel } from "@/domain/money";
 import type { FormState } from "@/features/auth/form-state";
 import { saveGoal } from "@/server/goal-actions";
 
@@ -19,6 +19,8 @@ export type GoalInitial = {
   opening: string;
   monthly: string;
   month: string;
+  /** First month of the rate in force; a new one can only begin later. */
+  startedMonth?: string;
   deadline: string;
   amount: string;
   date: string;
@@ -81,8 +83,12 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
         </p>
         {initial.operation === "update" && (
           <p className="rounded-lg border bg-card p-4 text-sm">
-            Für eine andere Sparrate wähle einen Monat nach {initial.month}.
-            Frühere Monatspläne behalten ihre Rate. Für Änderungen nur an Name,
+            Für eine andere Sparrate wähle{" "}
+            {initial.startedMonth
+              ? `einen Monat nach ${monthLabel(initial.startedMonth)}`
+              : "ihren ersten Monat"}
+            . Frühere Monatspläne behalten ihre Rate, ab dem gewählten Monat
+            geplante Raten werden ersetzt. Für Änderungen nur an Name,
             Zielbetrag, Startguthaben oder Zieldatum lasse Rate und Startmonat
             unverändert.
           </p>

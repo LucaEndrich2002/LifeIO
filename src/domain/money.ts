@@ -4,7 +4,10 @@ export const MAX_AMOUNT_MINOR = 99_999_999_999;
 
 // Parse decimal text by place value; never round or multiply a decimal float.
 export function parseEuro(value: string): number | null {
-  const match = /^(0|[1-9]\d{0,8})(?:[,.](\d{1,2}))?$/.exec(value.trim());
+  const match = /^(0|[1-9]\d{0,8})(?:[,.](\d{1,2}))?$/.exec(
+    // Typed or pasted from a bank page.
+    value.trim().replace(/\s*€$/, ""),
+  );
   if (!match) return null;
   const minor =
     Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));

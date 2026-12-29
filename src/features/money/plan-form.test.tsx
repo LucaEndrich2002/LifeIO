@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-vi.mock("@/server/plan-actions", () => ({ savePlan: vi.fn() }));
+const save = vi.hoisted(() => vi.fn());
+vi.mock("@/server/plan-actions", () => ({ savePlan: save }));
 import { PlanForm, type PlanInitial } from "./plan-form";
 
 const initial: PlanInitial = {
@@ -52,5 +53,26 @@ describe("PlanForm beim Entfernen", () => {
     expect(screen.getByText(/vorherige Fassung/)).toHaveTextContent(
       "bis einschließlich März 2027",
     );
+  });
+});
+
+describe("PlanForm nach einem Konflikt", () => {
+  it("führt zum Monat, der schon ein Budget hat", async () => {
+    save.mockResolvedValue({ status: "error", message: "Bereits angelegt." });
+    render(
+      <PlanForm
+        kind="budget"
+        initial={{ ...initial, operation: "create", name: "Alltag" }}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Budgetmonat"), {
+      target: { value: "2027-01" },
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "Budget speichern" })),
+    );
+    expect(
+      screen.getByRole("link", { name: "Aktuellen Stand öffnen" }),
+    ).toHaveAttribute("href", "/account/money?month=2027-01#budget");
   });
 });

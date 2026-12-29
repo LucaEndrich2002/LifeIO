@@ -119,6 +119,54 @@ describe("saving goal management, contribution ledger and rate history", () => {
       (await mutate(a, "update", id, { ...update, monthly: 30000 }, 3)).error,
     ).not.toBeNull();
   });
+  it("takes back or moves a planned rate that has not begun", async () => {
+    const a = await account({ skipGoal: true });
+    const id = randomUUID();
+    let revision = 0;
+    const change = async (monthly: number, from: string) => {
+      const { error } = await mutate(
+        a,
+        "update",
+        id,
+        { ...input, monthly, month: from },
+        revision,
+      );
+      if (!error) revision += 1;
+      return error?.code;
+    };
+    const rates = async () =>
+      (await goal(a, id)).rates.map(
+        (rate) => `${rate.month.slice(0, 7)} ${rate.amount_minor}`,
+      );
+    expect((await mutate(a, "create", id)).error).toBeNull();
+    // A typing error in the year, then the month that was meant.
+    expect(await change(20000, "2099-07")).toBeUndefined();
+    expect(await change(20000, "2098-07")).toBeUndefined();
+    expect(await rates()).toEqual(["2098-07 20000", "2026-09 10000"]);
+    // A pause before a planned raise replaces the raise.
+    expect(await change(0, "2098-02")).toBeUndefined();
+    expect(await rates()).toEqual(["2098-02 0", "2026-09 10000"]);
+    expect((await month(a, "2098-07")).totals.savings).toBe(0);
+    expect((await month(a, "2098-01")).totals.savings).toBe(10000);
+    // A rate that has begun stays, and the refusal keeps the plan as it was.
+    expect(await change(30000, "2026-09")).toBe("22023");
+    expect(await change(30000, "2026-08")).toBe("22023");
+    expect(await rates()).toEqual(["2098-02 0", "2026-09 10000"]);
+    // Back to the rate that is in force.
+    expect(await change(10000, "2026-09")).toBeUndefined();
+    expect(await rates()).toEqual(["2026-09 10000"]);
+  });
+  it("corrects the first month of a goal while it is still ahead", async () => {
+    const a = await account({ skipGoal: true });
+    const id = randomUUID();
+    expect(
+      (await mutate(a, "create", id, { ...input, month: "2062-12" })).error,
+    ).toBeNull();
+    expect((await mutate(a, "update", id)).error).toBeNull();
+    expect((await goal(a, id)).rates).toEqual([
+      { month: "2026-09-01", amount_minor: 10000 },
+    ]);
+  });
   it("counts real contributions once, keeps cancellations in history and never deducts deposits again in Money", async () => {
     const a = await account();
     const id = await original(a);

@@ -68,7 +68,7 @@ test("empty goals can be filled and edited while Money preserves the earlier sav
       .getByRole("button", { name: "Sparziel speichern", exact: true })
       .click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
-      "nach dem letzten geplanten Startmonat",
+      "nach dem Startmonat der laufenden Rate",
     );
     await page.getByLabel("Sparrate gültig ab").fill("2026-10");
     await page.getByLabel("Zieldatum (optional)").fill("2027-06-30");
@@ -130,6 +130,8 @@ test("real deposits can exceed the target and are cancelled only after confirmat
     await page
       .getByRole("link", { name: "Einzahlung erfassen", exact: true })
       .click();
+    const announcer = page.locator("next-route-announcer");
+    await expect(announcer).toContainText("Einzahlung erfassen");
     await page.getByLabel("Einzahlung (€)").fill("7000,01");
     await page.getByLabel("Einzahlungsdatum").fill("2100-12-31");
     await page
@@ -146,6 +148,9 @@ test("real deposits can exceed the target and are cancelled only after confirmat
       .getByRole("button", { name: "Einzahlung speichern", exact: true })
       .click();
     await expect(page).toHaveURL(url);
+    // Form and goal share the path, so a screen reader hears a new title only.
+    // Next.js reads the heading out if the title is not there yet.
+    await expect(announcer).toContainText(/^(Ziel · LifeOS|Reserve)$/);
     await page.reload();
     await expect(page.getByRole("main").getByTestId("goal-balance")).toHaveText(
       "10.500,01 €",

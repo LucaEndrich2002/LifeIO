@@ -21,6 +21,8 @@ describe("exact EUR amounts", () => {
     ["10.99", 1099],
     [" 2800,5 ", 280050],
     ["999999999,99", 99999999999],
+    ["50 €", 5000],
+    ["12,50\u00a0€", 1250],
     ["0", 0],
   ])("parses %s by place value", (input, expected) =>
     expect(parseEuro(String(input))).toBe(expected),
@@ -37,6 +39,10 @@ describe("exact EUR amounts", () => {
     "1000000000",
     "0x10",
     "1.",
+    "€",
+    "50 €€",
+    "€ 50",
+    "1.234,56 €",
   ])("rejects ambiguous or out-of-range input %s", (input) =>
     expect(parseEuro(input)).toBeNull(),
   );
