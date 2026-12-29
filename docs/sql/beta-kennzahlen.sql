@@ -35,6 +35,8 @@ nutzung as (
   union all select user_id, created_at from public.entity_links
   union all select user_id, created_at from public.weekly_reviews
   union all select user_id, updated_at from public.weekly_reviews
+  -- Bleibt nach dem Abmelden stehen, anders als die Sitzung.
+  union all select id, last_sign_in_at from auth.users
   union all select user_id, created_at from auth.sessions
   -- Supabase speichert refreshed_at ohne Zeitzone, in UTC.
   union all select user_id, refreshed_at at time zone 'UTC' from auth.sessions
@@ -61,7 +63,7 @@ select kennzahl, anzahl, von, erklaerung from (
   union all select 5, 'Wieder genutzt ab Tag 7',
     count(*) filter (where exists (select 1 from nutzung where nutzung.user_id = aktiviert.user_id
       and am >= seit + interval '7 days')), count(*),
-    'Näherung nach oben, von Aktivierten ab Tag 14' from aktiviert where seit <= now() - interval '14 days'
+    'auch erst nach Tag 13, von Aktivierten ab Tag 14' from aktiviert where seit <= now() - interval '14 days'
   union all select 6, 'Sparziele', count(*), (select count(*) from aktiviert),
     'Ziele, daneben die Zahl der Aktivierten' from public.goals join aktiviert using (user_id) where kind = 'financial'
   union all select 7, 'Persönliche Ziele', count(*), (select count(*) from aktiviert),

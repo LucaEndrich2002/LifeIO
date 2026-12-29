@@ -70,20 +70,24 @@ describe("PlanForm beim Ändern", () => {
   // Removing a later version brings the previous one back; a new entry beside
   // it would count the cost twice.
   it("lässt bei einer späteren Fassung die vorherige neu ändern", () => {
-    render(
-      <PlanForm
-        kind="fixed"
-        initial={{
-          ...initial,
-          operation: "change",
-          removable: true,
-          previous_amount: 90000,
-        }}
-      />,
-    );
+    const change = {
+      ...initial,
+      operation: "change" as const,
+      removable: true,
+      previous_amount: 90000,
+      previous_start: "2026-09",
+    };
+    const { rerender } = render(<PlanForm kind="fixed" initial={change} />);
     expect(screen.queryByText(/lege ihn neu an/)).toBeNull();
     expect(screen.getByText(/entferne diese Fassung/)).toHaveTextContent(
-      "Dann gilt wieder die vorherige mit 900,00 €, und du kannst sie ab dem richtigen Monat ändern.",
+      /Dann gilt wieder die vorherige mit 900,00 €\. Sie lässt sich ab Oktober 2026 ändern\.$/,
+    );
+    // It takes over the last month, too.
+    rerender(
+      <PlanForm kind="fixed" initial={{ ...change, end_month: "2027-02" }} />,
+    );
+    expect(screen.getByText(/entferne diese Fassung/)).toHaveTextContent(
+      /Sie lässt sich ab Oktober 2026 bis Februar 2027 ändern\. Für später lege bei ihr zuerst einen späteren Endmonat fest\.$/,
     );
   });
 });

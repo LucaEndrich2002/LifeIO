@@ -6,6 +6,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
 import { amountInput, formatEuro, monthLabel } from "@/domain/money";
+import { nextMonth } from "@/domain/plans";
 import type { FormState } from "@/features/auth/form-state";
 import { savePlan } from "@/server/plan-actions";
 
@@ -24,6 +25,7 @@ export type PlanInitial = {
   return_month: string;
   /** Amount of the version that applies again once this one is removed. */
   previous_amount?: number;
+  previous_start?: string;
 };
 export function PlanForm({
   kind,
@@ -125,7 +127,7 @@ export function PlanForm({
               : initial.operation === "remove"
                 ? `Für irrtümlich angelegte Einträge. Der Eintrag zählt dann in keinem Monat mehr.${initial.previous_amount === undefined ? "" : ` Die vorherige Fassung mit ${formatEuro(initial.previous_amount)} gilt dann wieder, ${initial.end_month ? `bis einschließlich ${monthLabel(initial.end_month)}` : "ohne Endmonat"}.`}`
                 : initial.operation === "change"
-                  ? `Der neue Betrag gilt ab einem späteren Monat innerhalb der bisherigen Laufzeit. Monate davor behalten ihre bisherigen Werte. Die bisherigen Angaben werden als Verlauf aufbewahrt.${!initial.removable ? "" : initial.previous_amount === undefined ? " Stimmt schon der erste Monat nicht, entferne den Eintrag unter „Fixkosten verwalten“ und lege ihn neu an." : ` Stimmt schon der erste Monat nicht, entferne diese Fassung unter „Fixkosten verwalten“. Dann gilt wieder die vorherige mit ${formatEuro(initial.previous_amount)}, und du kannst sie ab dem richtigen Monat ändern.`}`
+                  ? `Der neue Betrag gilt ab einem späteren Monat innerhalb der bisherigen Laufzeit. Monate davor behalten ihre bisherigen Werte. Die bisherigen Angaben werden als Verlauf aufbewahrt.${!initial.removable ? "" : initial.previous_amount === undefined ? " Stimmt schon der erste Monat nicht, entferne den Eintrag unter „Fixkosten verwalten“ und lege ihn neu an." : ` Stimmt schon der erste Monat nicht, entferne diese Fassung unter „Fixkosten verwalten“. Dann gilt wieder die vorherige mit ${formatEuro(initial.previous_amount)}. Sie lässt sich ab ${monthLabel(nextMonth(initial.previous_start!)!)}${initial.end_month ? ` bis ${monthLabel(initial.end_month)} ändern. Für später lege bei ihr zuerst einen späteren Endmonat fest.` : " ändern."}`}`
                   : "Die Fixkosten zählen in jedem gültigen Monat einmal. Der letzte Monat zählt noch mit; ohne Endmonat läuft die Planung weiter. Erfasse diese Beträge nicht zusätzlich als variable Ausgabe."}
         </p>
         {fields.map((field) => (

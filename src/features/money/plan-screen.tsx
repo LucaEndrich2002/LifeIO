@@ -113,7 +113,7 @@ export async function PlanScreen({
       const previous = removable
         ? await supabase
             .from("expenses")
-            .select("amount_minor")
+            .select("amount_minor,start_month")
             .eq("user_id", user.id)
             .eq("superseded_by", data.id)
             .maybeSingle()
@@ -137,6 +137,7 @@ export async function PlanScreen({
             : candidate,
         operation: removing ? "remove" : ending ? "end" : "change",
         previous_amount: previous?.data?.amount_minor,
+        previous_start: previous?.data?.start_month?.slice(0, 7),
         removable,
       };
     } else {

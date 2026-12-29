@@ -2,7 +2,7 @@
 
 Stand: 16.10.2026. **Vorbereitet, noch nicht mit Menschen durchgeführt.** Ein erfolgreicher Vorbereitungslauf ist keine bestandene Produktabnahme.
 
-Hinweis vom 30.12.2026: Aufnahmen von vor dem 27.11.2026 zeigen das alte Design und sind nicht mehr zu verwenden. Ein aktuelles Paket entsteht auf zwei Wegen: mit `pnpm test:home:prepare` (Abschnitt unten) oder als CI-Artefakt `home-study-kit`, das sieben Tage aufbewahrt wird und eine GitHub-Anmeldung braucht. Ohne lokale Datenbank lässt sich dieselbe Aufnahme auch mit einem erfundenen Konto in der Online-Testumgebung machen; `manifest.json` nennt dann unter `source` diese Herkunft und den Commit.
+Hinweis vom 30.12.2026: Aufnahmen von vor dem 27.11.2026 zeigen das alte Design und sind nicht mehr zu verwenden. Ein aktuelles Paket entsteht auf zwei Wegen: mit `pnpm test:home:prepare` (Abschnitt unten) oder als CI-Artefakt `home-study-kit`, das sieben Tage aufbewahrt wird und eine GitHub-Anmeldung braucht. Das am 30.12.2026 an den Projektinhaber übergebene Paket entstand einmalig mit einem erfundenen Konto in der Online-Testumgebung, mit denselben Daten und Prüfungen; sein `manifest.json` nennt diese Herkunft unter `source`. Einen Befehl dafür gibt es im Repository nicht.
 
 ## Material erstellen und öffnen
 

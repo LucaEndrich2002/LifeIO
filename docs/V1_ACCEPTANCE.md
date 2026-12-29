@@ -94,7 +94,7 @@ PRD.md:46–52.
 - E `tests/auth-e2e/goals.spec.ts:116` „real deposits can exceed the target and are cancelled only after confirmation“ und `:220` „forecast explains future contributions, flags deadlines and follows saved pauses and restarts“ erwarten 35 % und 13 Beiträge.
 - E `goals.spec.ts:29` „empty goals can be filled and edited while Money preserves the earlier savings rate“ legt ein Ziel über `/account/goals/new` an.
 
-**J05 – Monat verstehen: nicht abgedeckt.** Manuelle Prüfung mit fünf Personen, bisher nicht durchgeführt. Das Testpaket beschreibt [HOME_COMPREHENSION_TEST.md](HOME_COMPREHENSION_TEST.md); CI erzeugt es mit `pnpm test:home:prepare` (`tests/home-study/prepare.spec.ts`). Ein erfolgreicher Vorbereitungslauf ist kein Testergebnis. Die lokalen Aufnahmen unter `.cache/home-study/` zeigen noch das alte Design. Das CI-Artefakt `home-study-kit` aus Lauf 46114974648 zeigt bereits das neue Design; es wird voraussichtlich bis 05.12.2026 aufbewahrt (HOME_COMPREHENSION_TEST.md).
+**J05 – Monat verstehen: nicht abgedeckt.** Manuelle Prüfung mit fünf Personen, bisher nicht durchgeführt. Das Testpaket beschreibt [HOME_COMPREHENSION_TEST.md](HOME_COMPREHENSION_TEST.md); CI erzeugt es mit `pnpm test:home:prepare` (`tests/home-study/prepare.spec.ts`). Ein erfolgreicher Vorbereitungslauf ist kein Testergebnis. Aufnahmen von vor dem 27.11.2026 zeigen das alte Design; welche Pakete gelten, steht dort.
 
 ## Anforderungen R01–R14
 
