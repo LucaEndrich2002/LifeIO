@@ -10,7 +10,7 @@ import {
   transactionKindSchema,
 } from "@/domain/transactions";
 import type { FormState } from "@/features/auth/form-state";
-import { throwIfDisturbed } from "@/server/database-error";
+import { createError, throwIfDisturbed } from "@/server/database-error";
 import { formIdentity, sessionUnavailable } from "@/server/identity";
 import type { Json } from "@/types/database";
 
@@ -75,9 +75,11 @@ export async function saveTransaction(
       return {
         status: "error",
         message:
-          error.code === "40001"
-            ? "Dieser Eintrag wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand erneut, bevor du speicherst."
-            : "Der Eintrag konnte nicht gespeichert werden. Er ist möglicherweise nicht mehr verfügbar. Deine Eingaben bleiben erhalten.",
+          mutation.data.operation === "create"
+            ? createError(error.code)
+            : error.code === "40001"
+              ? "Dieser Eintrag wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand erneut, bevor du speicherst."
+              : "Der Eintrag konnte nicht gespeichert werden. Er ist möglicherweise nicht mehr verfügbar. Deine Eingaben bleiben erhalten.",
       };
   } catch {
     return {

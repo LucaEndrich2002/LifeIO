@@ -8,7 +8,7 @@ import {
   planMutationSchema,
 } from "@/domain/plans";
 import type { FormState } from "@/features/auth/form-state";
-import { throwIfDisturbed } from "@/server/database-error";
+import { createError, throwIfDisturbed } from "@/server/database-error";
 import { formIdentity, sessionUnavailable } from "@/server/identity";
 import type { Json } from "@/types/database";
 
@@ -124,11 +124,13 @@ export async function savePlan(
       return {
         status: "error",
         message:
-          result.error.code === "40001"
-            ? "Dieser Plan wurde inzwischen geändert oder für diesen Monat bereits angelegt. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
-            : operation === "remove" && result.error.code === "22023"
-              ? "Der erste Monat dieses Eintrags ist vorbei. Du kannst stattdessen einen Endmonat festlegen."
-              : "Die Änderung konnte nicht gespeichert werden. Bitte öffne den aktuellen Stand und prüfe die Angaben.",
+          kind === "fixed" && operation === "create"
+            ? createError(result.error.code)
+            : result.error.code === "40001"
+              ? "Dieser Plan wurde inzwischen geändert oder für diesen Monat bereits angelegt. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
+              : operation === "remove" && result.error.code === "22023"
+                ? "Der erste Monat dieses Eintrags ist vorbei. Du kannst stattdessen einen Endmonat festlegen."
+                : "Die Änderung konnte nicht gespeichert werden. Bitte öffne den aktuellen Stand und prüfe die Angaben.",
       };
   } catch {
     return {

@@ -7,7 +7,7 @@ import {
   personalGoalMutationSchema,
 } from "@/domain/personal-goals";
 import type { FormState } from "@/features/auth/form-state";
-import { throwIfDisturbed } from "@/server/database-error";
+import { createError, throwIfDisturbed } from "@/server/database-error";
 import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function savePersonalGoal(
@@ -50,9 +50,11 @@ export async function savePersonalGoal(
       return {
         status: "error",
         message:
-          error.code === "40001"
-            ? "Dieses Ziel wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
-            : "Das Ziel konnte nicht gespeichert werden. Bitte prüfe deine Angaben und versuche es erneut.",
+          mutation.data.operation === "create"
+            ? createError(error.code)
+            : error.code === "40001"
+              ? "Dieses Ziel wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
+              : "Das Ziel konnte nicht gespeichert werden. Bitte prüfe deine Angaben und versuche es erneut.",
       };
   } catch {
     return {

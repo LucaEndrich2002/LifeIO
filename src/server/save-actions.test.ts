@@ -204,7 +204,7 @@ const untyped: typeof typed = [
 ];
 
 const user = vi.fn<() => Response>();
-const database = vi.fn<() => Response>();
+const database = vi.fn<(path: string) => Response>();
 beforeEach(() => {
   const expires_at = Math.floor(Date.now() / 1000) + 3600;
   jar.clear();
@@ -221,9 +221,10 @@ beforeEach(() => {
       }),
   );
   user.mockImplementation(() => Response.json({ id: "test-user" }));
-  vi.stubGlobal("fetch", async (url: string) =>
-    new URL(url).pathname === "/auth/v1/user" ? user() : database(),
-  );
+  vi.stubGlobal("fetch", async (url: string) => {
+    const path = new URL(url).pathname;
+    return path === "/auth/v1/user" ? user() : database(path);
+  });
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -244,6 +245,72 @@ describe("a save while Auth is disturbed", () => {
       Response.json({ error_code: "session_not_found" }, { status: 403 }),
     );
     await expect(typed[0]![1]()).rejects.toThrow("redirect:/auth/login");
+  });
+});
+
+const refuse = (code: string) =>
+  database.mockImplementation((path) =>
+    path.includes("/rpc/")
+      ? Response.json({ code, message: "" }, { status: 400 })
+      : Response.json({ time_zone: "Europe/Berlin" }),
+  );
+
+// These forms offer no link to a saved state, so the text must not ask for it.
+describe("a new entry that the database refuses", () => {
+  const month = "2026-12";
+  const fixed = () =>
+    savePlan(
+      "fixed",
+      idle,
+      form({
+        ...created,
+        new_id: id,
+        return_month: month,
+        name: "Miete",
+        amount: "100",
+        month,
+        end_month: "",
+      }),
+    );
+  const event = () =>
+    saveCalendarEvent(
+      idle,
+      form({
+        ...created,
+        day: "2026-12-29",
+        title: "Arzt",
+        time_zone: "Europe/Berlin",
+        start_local: "2026-12-30T10:00",
+        end_local: "2026-12-30T11:00",
+        start_occurrence: "auto",
+        end_occurrence: "auto",
+      }),
+    );
+  const names = [
+    "task",
+    "income",
+    "savings goal",
+    "personal goal",
+    "milestone",
+  ];
+  const entries: typeof typed = [
+    ...typed.filter(([name]) => names.includes(name)),
+    ["fixed cost", fixed],
+    ["event", event],
+  ];
+
+  it("covers every form", () => expect(entries).toHaveLength(7));
+
+  it.each(entries)("explains it without a dead end (%s)", async (_, save) => {
+    // The first answer got lost, and the input was changed before the retry.
+    refuse("40001");
+    const saved = (await save()).message;
+    expect(saved).toContain("wurde bereits gespeichert");
+    expect(saved).toContain("Deine Eingaben bleiben");
+    refuse("22023");
+    const wrong = (await save()).message;
+    for (const text of [saved, wrong])
+      expect(text).not.toMatch(/aktuellen Stand|nicht mehr verfügbar/);
   });
 });
 
@@ -278,14 +345,11 @@ describe("a save while the database is disturbed", () => {
   );
 
   it("still names the entry when the database refuses it", async () => {
-    database.mockImplementation(() =>
-      Response.json({ code: "42501", message: "" }, { status: 403 }),
-    );
-    expect((await typed[0]![1]()).message).toContain("nicht mehr verfügbar");
-    database.mockImplementation(() =>
-      Response.json({ code: "40001", message: "" }, { status: 500 }),
-    );
-    expect((await typed[0]![1]()).message).toContain("inzwischen geändert");
+    const update = typed.find(([name]) => name === "event")![1];
+    refuse("42501");
+    expect((await update()).message).toContain("nicht mehr verfügbar");
+    refuse("40001");
+    expect((await update()).message).toContain("inzwischen geändert");
   });
 
   it("does not report checked notifications", async () => {

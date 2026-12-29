@@ -81,7 +81,7 @@ Weitere Cookies setzt LifeOS nicht. [RECHTLICH PRÜFEN: keine Einwilligung nöti
 
 - **Einnahmen, einmalige Ausgaben und Budgets** bleiben, bis du sie oder dein Konto löschst. Danach bleiben nur eine interne Nummer und der Löschzeitpunkt, außer in bereits gespeicherten Wochenrückblicken (siehe unten).
 - **Fixkosten** kannst du entfernen, bis ihr erster Monat vorbei ist. Dann bleibt dasselbe zurück wie bei gelöschten Einnahmen. Alle anderen Fixkosten bleiben bis zur Kontolöschung, auch frühere Fassungen.
-- **Ziele, Sparraten und Einzahlungen** lassen sich nicht einzeln löschen. Sie bleiben bis zur Kontolöschung, auch stornierte Einzahlungen.
+- **Ziele, Sparraten und Einzahlungen** lassen sich nicht einzeln löschen. Sie bleiben bis zur Kontolöschung, auch stornierte Einzahlungen. Ausnahme: Änderst du eine geplante Sparrate, die noch nicht begonnen hat, wird sie ersetzt und dabei gelöscht.
 - **Entfernte Aufgaben, Termine, Meilensteine und Verknüpfungen** siehst du nicht mehr. Sie bleiben aber bis zur Kontolöschung in der Datenbank [ODER FRIST].
 - **Wochenrückblicke und Hinweise** bleiben bis zur Kontolöschung [ODER FRIST] und können Namen und Beträge inzwischen entfernter Einträge enthalten, zum Beispiel Name und Limit eines gelöschten Budgets. Hinweise zu entfernten Aufgaben und gelöschten Budgets verschwinden mit.
 - **Sicherungskopien:** [FRIST, Z. B. 7 TAGE]

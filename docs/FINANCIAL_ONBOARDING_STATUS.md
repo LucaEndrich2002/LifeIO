@@ -4,7 +4,7 @@ Ergänzung vom 11.10.2026: Der Einstieg enthält inzwischen auch optionale erste
 
 Stand: 20.09.2026. Task-Branch: `codex/financial-onboarding`, aufbauend auf `codex/auth-and-profile`.
 
-Dieser Bericht beschreibt den abgeschlossenen Einrichtungs-Task. Das Folgeinkrement [MONEY_TRANSACTIONS_STATUS.md](MONEY_TRANSACTIONS_STATUS.md) ergänzt inzwischen die laufende Pflege von Einnahmen und variablen Ausgaben. Nach Abschluss führt `/account/overview` zur aktuellen Money-Ansicht des Startmonats; eine separate, veraltete Startrechnung wird nicht weitergeführt.
+Dieser Bericht beschreibt den abgeschlossenen Einrichtungs-Task. Das Folgeinkrement [MONEY_TRANSACTIONS_STATUS.md](MONEY_TRANSACTIONS_STATUS.md) ergänzt inzwischen die laufende Pflege von Einnahmen und variablen Ausgaben. Nach Abschluss führt `/account/overview` zu Home im Startmonat; eine separate, veraltete Startrechnung wird nicht weitergeführt.
 
 ## Umfang und Abnahme
 

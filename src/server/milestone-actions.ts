@@ -7,7 +7,7 @@ import {
   milestoneTitleSchema,
 } from "@/domain/milestones";
 import type { FormState } from "@/features/auth/form-state";
-import { throwIfDisturbed } from "@/server/database-error";
+import { createError, throwIfDisturbed } from "@/server/database-error";
 import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function saveMilestone(
@@ -53,9 +53,11 @@ export async function saveMilestone(
       return {
         status: "error",
         message:
-          error.code === "40001"
-            ? "Dieser Meilenstein wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
-            : "Die Änderung konnte nicht gespeichert werden. Bitte öffne den aktuellen Stand und prüfe die Angaben.",
+          operation === "create"
+            ? createError(error.code)
+            : error.code === "40001"
+              ? "Dieser Meilenstein wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
+              : "Die Änderung konnte nicht gespeichert werden. Bitte öffne den aktuellen Stand und prüfe die Angaben.",
       };
   } catch {
     return {

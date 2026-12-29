@@ -93,7 +93,7 @@ Entfernt: `AccountShell`, `LinkPages`, `AreaLink` sowie doppelte Feldklassen.
 - Sichtbarer Fokus global über `:focus-visible` (2 px `--ring`, 2 px Abstand); Primitives entfernen ihn nie.
 - Links und Buttons ≥ 44 px, Formularfelder 48 px, Bottom-Navigation 56 px.
 - Fehler mit Text, Farbe, `aria-invalid` und `aria-describedby`, „Fehler:“-Präfix für Screenreader; Alerts mit `role="alert"`.
-- Nach dem Absenden (`useFirstError`, seit 29.12.2026): Der Fokus geht ins erste falsche Feld, ohne falsches Feld zurück auf den Absendeknopf. Hat jemand den Fokus inzwischen selbst versetzt, bleibt er dort. `FormAlert` erscheint nach jedem Absenden neu, damit Screenreader auch dieselbe Meldung wieder vorlesen. Erfolge ohne sichtbare Meldung (Rückblick, Meilenstein) stehen in einer `role="status"`-Zeile, die schon vorher im Dokument ist.
+- Nach dem Absenden (`useFirstError`, seit 29.12.2026): Der Fokus geht ins erste falsche Feld, ohne falsches Feld zurück auf den Absendeknopf. Hat jemand den Fokus inzwischen selbst versetzt, geht er nicht zum Knopf zurück; ein falsches Feld bekommt ihn trotzdem. `FormAlert` erscheint nach jedem Absenden neu, damit Screenreader auch dieselbe Meldung wieder vorlesen. Erfolge ohne sichtbare Meldung (Rückblick, Meilenstein) stehen in einer `role="status"`-Zeile, die schon vorher im Dokument ist.
 - Icons `aria-hidden` und nie allein bedeutungstragend; Icon-Links mit `sr-only`-Text.
 - Überschriftenfolge h1 → h2 → h3 und Regionsnamen bleiben; lange Namen mit `break-words`/`min-w-0`.
 

@@ -8,7 +8,7 @@ import {
   taskListHref,
 } from "@/domain/tasks";
 import type { FormState } from "@/features/auth/form-state";
-import { throwIfDisturbed } from "@/server/database-error";
+import { createError, throwIfDisturbed } from "@/server/database-error";
 import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function saveTask(
@@ -60,9 +60,11 @@ export async function saveTask(
       return {
         status: "error",
         message:
-          error.code === "40001"
-            ? "Diese Aufgabe wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
-            : "Die Aufgabe konnte nicht gespeichert werden und ist möglicherweise nicht mehr verfügbar. Bitte öffne den aktuellen Stand.",
+          operation === "create"
+            ? createError(error.code)
+            : error.code === "40001"
+              ? "Diese Aufgabe wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
+              : "Die Aufgabe konnte nicht gespeichert werden und ist möglicherweise nicht mehr verfügbar. Bitte öffne den aktuellen Stand.",
       };
   } catch {
     return {

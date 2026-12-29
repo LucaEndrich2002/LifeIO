@@ -55,7 +55,7 @@ pnpm exec supabase db push --linked
 pnpm exec supabase migration list --linked
 ```
 
-4. Beide Spalten der Liste müssen dieselben 21 Versionen zeigen.
+4. Beide Spalten der Liste müssen dieselben 22 Versionen zeigen.
 5. Verknüpfung lösen, damit spätere lokale Befehle nicht versehentlich die Cloud treffen: `pnpm exec supabase unlink`.
 
 Ob diese Befehle ohne laufendes Docker funktionieren, ist hier nicht erprobt. **[beim Anbieter prüfen]**

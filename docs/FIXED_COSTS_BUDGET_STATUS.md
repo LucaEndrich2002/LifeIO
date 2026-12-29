@@ -31,7 +31,7 @@ Die folgenden Arbeitsannahmen konkretisieren O02/O04 des PRD für den autorisier
 
 `read_money_month` bleibt ein Invoker-RPC mit RLS und liefert Einnahmen, variable Ausgaben, gültige Fixkosten, Budget und vollständige Summen aus einem gemeinsamen SQL-Snapshot. Aggregate reisen als Integer-Zeichenketten; die Domain prüft sichere Ganzzahlen. Prozentberechnung verwendet BigInt, keine monetäre Dezimalarithmetik.
 
-Server Actions validieren Formulare und verlangen für Beenden, Entfernen und Budgetlöschung eine sichtbare Bestätigung. Fehler behalten Eingaben und bieten den aktuellen Stand an. Kontolayout, Lade-/Fehlerzustände, Auth-Schutz und private Cache-Header gelten auch für die neuen Routen.
+Server Actions validieren Formulare und verlangen für Beenden, Entfernen und Budgetlöschung eine sichtbare Bestätigung. Fehler behalten Eingaben. Außer bei falschen Feldern und neuen Fixkosten bieten sie den aktuellen Stand an. Kontolayout, Lade-/Fehlerzustände, Auth-Schutz und private Cache-Header gelten auch für die neuen Routen.
 
 ## Prüfung
 

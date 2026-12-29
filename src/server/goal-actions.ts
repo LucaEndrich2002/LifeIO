@@ -9,7 +9,7 @@ import {
 } from "@/domain/goals";
 import { dateInZone } from "@/domain/transactions";
 import type { FormState } from "@/features/auth/form-state";
-import { throwIfDisturbed } from "@/server/database-error";
+import { createError, throwIfDisturbed } from "@/server/database-error";
 import { formIdentity, sessionUnavailable } from "@/server/identity";
 import type { Json } from "@/types/database";
 
@@ -86,13 +86,15 @@ export async function saveGoal(
       return {
         status: "error",
         message:
-          error.code === "40001"
-            ? "Dieses Ziel wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
-            : error.code === "22003"
-              ? "Startguthaben und aktive Einzahlungen dürfen zusammen höchstens 999.999.999,99 € ergeben."
-              : error.code === "22023"
-                ? "Bitte prüfe deine Angaben. Eine geänderte Sparrate muss nach dem Startmonat der laufenden Rate beginnen."
-                : "Die Änderung konnte nicht gespeichert werden. Das Ziel oder die Einzahlung ist möglicherweise nicht mehr verfügbar.",
+          operation === "create"
+            ? createError(error.code)
+            : error.code === "40001"
+              ? "Dieses Ziel wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
+              : error.code === "22003"
+                ? "Startguthaben und aktive Einzahlungen dürfen zusammen höchstens 999.999.999,99 € ergeben."
+                : error.code === "22023"
+                  ? "Bitte prüfe deine Angaben. Eine geänderte Sparrate muss nach dem Startmonat der laufenden Rate beginnen."
+                  : "Die Änderung konnte nicht gespeichert werden. Das Ziel oder die Einzahlung ist möglicherweise nicht mehr verfügbar.",
       };
   } catch {
     return {

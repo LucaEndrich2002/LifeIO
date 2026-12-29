@@ -6,7 +6,7 @@ Ergänzung 31.10.: Der gemeinsame Snapshot prüft jetzt zusätzlich Schema-/Rela
 
 ## Ablauf und Nachweis
 
-`pnpm test:restore` führt `scripts/test-restore.mjs` aus. Das Skript legt einen neuen, eindeutig bezeichneten PostgreSQL-Container an, wendet die 17 Repository-Migrationen an und erfasst deren Version, Namen und SQL in einer Migrationshistorie. Ausschließlich fiktive Kontoreferenzen und Daten werden erzeugt. Die fachlichen Datensätze entstehen mit der Rolle `authenticated` über die vorhandenen Profilrechte und Datenbankfunktionen.
+`pnpm test:restore` führt `scripts/test-restore.mjs` aus. Das Skript legt einen neuen, eindeutig bezeichneten PostgreSQL-Container an, wendet alle Repository-Migrationen an und erfasst deren Version, Namen und SQL in einer Migrationshistorie. Ausschließlich fiktive Kontoreferenzen und Daten werden erzeugt. Die fachlichen Datensätze entstehen mit der Rolle `authenticated` über die vorhandenen Profilrechte und Datenbankfunktionen.
 
 Alle 15 Anwendungstabellen enthalten Daten für zwei Eigentümer, darunter Geldbeträge in Cent, Sparraten und Einzahlungen, Aufgaben einschließlich entfernter Datensätze, Termine, Verknüpfungen, Rückblicke und Hinweise. Der KI-Anfragezähler wird nur als Datenbankfunktion angesprochen; es gibt keine Providerverbindung.
 
@@ -16,7 +16,7 @@ Anschließend erstellt `pg_dump` ein komprimiertes logisches Archiv der Schemas 
 
 Verglichen werden:
 
-- sämtliche Zeilen der Tabellen in den drei Schemas, einschließlich Zeitstempeln, Revisionen, entfernten Datensätzen und 17 Migrationseinträgen;
+- sämtliche Zeilen der Tabellen in den drei Schemas, einschließlich Zeitstempeln, Revisionen, entfernten Datensätzen und der Migrationshistorie;
 - die vorhandene gemeinsame Katalogabfrage für Rollen, RLS, Tabellen-/Spaltenrechte, Policies sowie Funktionsrechte und Ausführungsmodi;
 - Definitionen von Funktionen, Constraints, Indizes und Triggern;
 - tatsächlich ausgeführte Zugriffe: eigene Daten in allen Anwendungstabellen, kein fremder oder entfernter Aufgabenbestand, abgewiesene fremde Schreibaufrufe und anonyme Lese-/Schreibzugriffe, kein Zugriff auf Auth-Kontodaten sowie ein erfolgreicher eigener Aufgabenabschluss. Die Kontrollschreibvorgänge werden zurückgerollt, danach werden die Daten nochmals verglichen.
