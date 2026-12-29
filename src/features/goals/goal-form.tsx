@@ -88,9 +88,11 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
               ? `einen Monat nach ${monthLabel(initial.startedMonth)}`
               : "ihren ersten Monat"}
             . Frühere Monatspläne behalten ihre Rate, ab dem gewählten Monat
-            geplante Raten werden ersetzt. Für Änderungen nur an Name,
-            Zielbetrag, Startguthaben oder Zieldatum lasse Rate und Startmonat
-            unverändert.
+            geplante Raten werden ersetzt.{" "}
+            {initial.startedMonth?.slice(0, 7) !== initial.month &&
+              "Derselbe Betrag mit einem späteren Monat verschiebt den Beginn der geplanten Rate. "}
+            Für Änderungen nur an Name, Zielbetrag, Startguthaben oder Zieldatum
+            lasse Rate und Startmonat unverändert.
           </p>
         )}
         {fields.map((field) => {
@@ -174,12 +176,11 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
       </fieldset>
       <FormAlert
         message={state.message}
+        // A new entry has no saved state, and leaving the form drops the input.
         recoveryHref={
-          state.errors
+          state.errors || initial.operation === "create"
             ? undefined
-            : initial.operation === "create"
-              ? "/account/goals"
-              : `/account/goals/${initial.id}`
+            : `/account/goals/${initial.id}`
         }
       />
       <TextLink

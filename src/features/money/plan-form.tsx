@@ -197,7 +197,7 @@ export function PlanForm({
       <FormAlert
         message={state.message}
         recoveryHref={
-          state.errors
+          state.errors || (kind === "fixed" && initial.operation === "create")
             ? undefined
             : kind === "fixed"
               ? `/account/money/fixed?month=${initial.return_month}`

@@ -26,17 +26,19 @@ const submit = async () => {
 };
 
 describe("CalendarForm", () => {
-  beforeEach(() => {
-    save.mockReset();
+  const show = (operation: CalendarInitial["operation"]) =>
     render(
       <CalendarForm
-        initial={initial}
+        initial={{ ...initial, operation }}
         timeZones={["UTC", "America/New_York", "Europe/Berlin"]}
       />,
     );
+  beforeEach(() => {
+    save.mockReset();
   });
 
   it("shows the first wrong field after every failed save", async () => {
+    show("create");
     // On a small phone the title is off screen while the button is visible.
     const shown = vi.spyOn(Element.prototype, "scrollIntoView");
     save.mockImplementation(async () => ({
@@ -55,6 +57,7 @@ describe("CalendarForm", () => {
   });
 
   it("does not offer to leave a form that only has a wrong field", async () => {
+    show("update");
     save.mockResolvedValue({
       status: "error",
       message: "Bitte prüfe die Angaben. Es wurde nichts gespeichert.",
@@ -67,7 +70,19 @@ describe("CalendarForm", () => {
     ).toBeNull();
   });
 
+  // Nothing is saved yet, and leaving the form would drop the input.
+  it("offers no saved state for a new event", async () => {
+    show("create");
+    save.mockResolvedValue({ status: "error", message: "Nicht möglich." });
+    await submit();
+    expect(screen.getByRole("alert")).toHaveTextContent("Nicht möglich.");
+    expect(
+      screen.queryByRole("link", { name: "Aktuellen Stand öffnen" }),
+    ).toBeNull();
+  });
+
   it("offers the saved state after a conflict and keeps the chosen zone", async () => {
+    show("update");
     const zone = screen.getByLabelText("Zeitzone des Termins");
     fireEvent.change(zone, { target: { value: "America/New_York" } });
     save.mockResolvedValue({

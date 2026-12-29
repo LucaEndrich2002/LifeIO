@@ -213,6 +213,18 @@ describe("a visit with an expired access token", () => {
       expect(jar.size).toBe(1);
     });
 
+    // Shortly before its end the token still works, but auth-js renews it anyway.
+    it("does not wait to sign out in the last minute of the token", async () => {
+      jar.set(
+        cookie,
+        "base64-" + encode(tokens(Math.floor(Date.now() / 1000) + 60)),
+      );
+      auth.mockImplementation(() => new Response("{}", { status: 503 }));
+      const { seconds, result } = await timed(signOut);
+      expect(result.message).toContain("Abmelden ist gerade nicht möglich");
+      expect(seconds).toBeLessThan(1);
+    });
+
     it.each([
       ["after one failure", 0, 1],
       // Never cut off: Auth may already have replaced the old token.

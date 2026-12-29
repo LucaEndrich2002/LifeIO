@@ -1,6 +1,7 @@
 -- A savings rate planned for a later month can be taken back until it begins.
--- Before, one wrong month blocked every earlier change for good. Months that have
--- begun keep their rate. The function body is an unchanged copy of
+-- Before, one wrong month blocked every earlier change for good. Rates that have
+-- begun are never deleted; a new one must begin after them, and that month may
+-- already have passed. The function body is an unchanged copy of
 -- 20260927120000_personal_goals.sql plus the marked addition; signature, owner and
 -- grants stay the same.
 create or replace function public.mutate_goal(p_operation text, p_id uuid, p_entry_id uuid, p_revision integer, p_payload jsonb)
@@ -55,9 +56,11 @@ begin
     if total > 99999999999 then raise exception 'Balance exceeds supported range' using errcode = '22003'; end if;
     if latest.month is null then raise exception 'Missing savings plan' using errcode = '22023'; end if;
     if latest.amount_minor <> monthly or latest.month <> effective then
-      -- Added: planned rates from this month on that have not begun give way.
+      -- Added: planned rates from this month on that have not begun give way. The
+      -- same amount with a later month moves the latest one instead of adding to it.
       delete from public.goal_rates where user_id = owner_id and goal_id = p_id
-        and month >= effective and month > date_trunc('month',today)::date;
+        and month >= case when latest.amount_minor = monthly then least(effective,latest.month) else effective end
+        and month > date_trunc('month',today)::date;
       select * into latest from public.goal_rates where user_id = owner_id and goal_id = p_id order by month desc limit 1;
       if latest.month is null or latest.amount_minor <> monthly or latest.month <> effective then
         if effective <= latest.month then raise exception 'Rate must begin later' using errcode = '22023'; end if;

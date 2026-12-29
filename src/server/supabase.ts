@@ -19,11 +19,12 @@ export function renewUntil(until: number): typeof fetch {
 }
 
 /** Writable adapter: only for Server Actions and Route Handlers. */
-export async function createSupabaseServerClient() {
+export async function createSupabaseServerClient(until = Infinity) {
   const cookieStore = await cookies();
   const { url, publishableKey } = getSupabasePublicEnv();
 
   return createServerClient<Database>(url, publishableKey, {
+    global: { fetch: renewUntil(until) },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (items) => {

@@ -143,6 +143,9 @@ describe("saving goal management, contribution ledger and rate history", () => {
     expect(await change(20000, "2099-07")).toBeUndefined();
     expect(await change(20000, "2098-07")).toBeUndefined();
     expect(await rates()).toEqual(["2098-07 20000", "2026-09 10000"]);
+    // The same amount with a later month is a move, not a second raise.
+    expect(await change(20000, "2098-09")).toBeUndefined();
+    expect(await rates()).toEqual(["2098-09 20000", "2026-09 10000"]);
     // A pause before a planned raise replaces the raise.
     expect(await change(0, "2098-02")).toBeUndefined();
     expect(await rates()).toEqual(["2098-02 0", "2026-09 10000"]);

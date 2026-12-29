@@ -75,7 +75,12 @@ export function PersonalGoalForm({
       </fieldset>
       <FormAlert
         message={state.message}
-        recoveryHref={state.errors ? undefined : destination}
+        // A new entry has no saved state, and leaving the form drops the input.
+        recoveryHref={
+          state.errors || initial.operation === "create"
+            ? undefined
+            : destination
+        }
       />
       <TextLink href={destination}>Abbrechen und zurück</TextLink>
     </form>

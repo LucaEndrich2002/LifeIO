@@ -180,8 +180,13 @@ export function CalendarForm({
       </fieldset>
       <FormAlert
         message={state.message}
-        // A wrong field is corrected here; only a conflict needs the saved state.
-        recoveryHref={state.errors ? undefined : calendarHref(initial)}
+        // Only a conflict needs the saved state; a new event has none, and leaving
+        // the form drops the input.
+        recoveryHref={
+          state.errors || initial.operation === "create"
+            ? undefined
+            : calendarHref(initial)
+        }
       />
       <TextLink href={calendarHref(initial)}>Abbrechen und zurück</TextLink>
     </form>

@@ -230,7 +230,8 @@ export async function signOut(): Promise<FormState> {
   // The proxy could not renew the session, so Auth cannot end it now either.
   const reader = await createSupabaseReadClient();
   if ((await reader.auth.getSession()).error) return unavailable;
-  const supabase = await createSupabaseServerClient();
+  // A session that is about to end needs no renewal first.
+  const supabase = await createSupabaseServerClient(0);
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) return unavailable;
   redirect("/auth/login");

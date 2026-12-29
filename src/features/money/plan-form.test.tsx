@@ -75,4 +75,20 @@ describe("PlanForm nach einem Konflikt", () => {
       screen.getByRole("link", { name: "Aktuellen Stand öffnen" }),
     ).toHaveAttribute("href", "/account/money?month=2027-01#budget");
   });
+
+  it("bietet für neue Fixkosten keinen gespeicherten Stand an", async () => {
+    save.mockResolvedValue({ status: "error", message: "Nicht möglich." });
+    render(
+      <PlanForm kind="fixed" initial={{ ...initial, operation: "create" }} />,
+    );
+    await act(async () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "Fixkosten speichern" }),
+      ),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Nicht möglich.");
+    expect(
+      screen.queryByRole("link", { name: "Aktuellen Stand öffnen" }),
+    ).toBeNull();
+  });
 });
