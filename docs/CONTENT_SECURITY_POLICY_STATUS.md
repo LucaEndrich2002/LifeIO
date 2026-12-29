@@ -41,7 +41,7 @@ Die Zugriffsprüfungen wurden nicht gelockert. Eine separate lokale Diagnose mit
 
 ## Grenzen und verbleibende Arbeit
 
-CSP reduziert bestimmte Browserangriffe; sie ersetzt weder Autorisierung/RLS noch CSRF-Schutz, valide Fachregeln, sichere Abhängigkeiten oder die vollständige Auth-/Sitzungsprüfung. Die Laufzeitprüfung deckt Chromium auf Desktop und Mobil ab; andere Browser und das spätere Hosting benötigen eigene Abnahme. HTTPS, HSTS, Proxy-/CDN-Verhalten und produktive Header bleiben in der noch nicht eingerichteten Zielumgebung zu prüfen. Es gibt keinen CSP-Meldedienst und keine Übertragung von CSP-Berichten mit möglicherweise privaten URLs.
+CSP reduziert bestimmte Browserangriffe; sie ersetzt weder Autorisierung/RLS noch CSRF-Schutz, valide Fachregeln, sichere Abhängigkeiten oder die vollständige Auth-/Sitzungsprüfung. Die Laufzeitprüfung deckte zunächst nur Chromium ab; seit dem 25.12.2026 läuft sie auch in WebKit (iPhone) und für die öffentlichen Seiten in Firefox. HTTPS, HSTS und die ausgelieferte Richtlinie prüft `scripts/check-deployment.mjs` seit dem 26.12.2026 nach jedem Deployment der Testumgebung ([DEPLOYMENT.md](DEPLOYMENT.md#testumgebung-vom-26122026)). Für das Beta-Projekt ist das zu wiederholen. Es gibt keinen CSP-Meldedienst und keine Übertragung von CSP-Berichten mit möglicherweise privaten URLs.
 
 Produktive Anfragegrenzen, Log-/Secret-Verwaltung, Datenschutz und Löschung, Backup/Restore, Hosting, Integration der Arbeitsbranches sowie Beta bleiben offen. J05 braucht weiterhin fünf tatsächliche Testpersonen. Echte KI-Antwortqualität bleibt auf Nutzerwunsch ausgesetzt.
 

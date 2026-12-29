@@ -4,7 +4,7 @@ Stand: 21.09.2026. Branch: `codex/money-transactions`, aufgebaut auf der finanzi
 
 ## Dieses Inkrement
 
-Nach abgeschlossenem Onboarding ist `/account/money` die private Finanzübersicht. Ein Monat ist wählbar; die Voreinstellung folgt der Profilzeitzone. `/account/overview` bleibt als Einstieg erhalten und führt zum Startmonat in Money. Damit gibt es keine zweite, nach Änderungen veraltete Finanzübersicht. Die öffentliche `/money`-Seite verlinkt den privaten Bereich ohne persönliche Daten zu laden.
+Nach abgeschlossenem Onboarding ist `/account/money` die private Finanzübersicht. Ein Monat ist wählbar; die Voreinstellung folgt der Profilzeitzone. `/account/overview` bleibt als Einstieg erhalten und führt inzwischen zu Home im Startmonat der Einrichtung. Damit gibt es keine zweite, nach Änderungen veraltete Finanzübersicht. „Meine Finanzübersicht öffnen“ im Profil öffnet seit dem 29.12.2026 den aktuellen Monat; vorher blieb es beim Startmonat der Einrichtung. Die öffentliche `/money`-Seite verlinkt den privaten Bereich ohne persönliche Daten zu laden.
 
 Nutzer können mehrere Einnahmen mit Bezeichnung, positivem EUR-Betrag und Monat sowie variable Ausgaben mit Bezeichnung, Betrag, Kalendertag und fester Kategorie erfassen, bearbeiten und löschen. Auch das bereits im Onboarding gespeicherte Einkommen wird im selben Datensatz bearbeitet. Es wird kein Schatten-Datenmodell angelegt. Eine Ausgabe zählt ausschließlich in den Monat ihres Datums; eine Datumsänderung über die Monatsgrenze verschiebt sie entsprechend.
 

@@ -47,7 +47,7 @@ pnpm exec supabase db push --linked --dry-run
 ```
 
 1. `login` öffnet den Browser. Die Projekt-Ref steht in der Adresse des Dashboards. Das Datenbankpasswort nur auf Nachfrage eingeben, nicht als Option im Befehl; sonst bleibt es im Verlauf des Terminals.
-2. Der Probelauf muss genau die 21 Dateien aus `supabase/migrations` nennen, von `20260920160000_profiles.sql` bis `20261225090000_fixed_cost_removal.sql`. Er ändert nichts. Bei einer anderen Liste abbrechen: Dann ist es das falsche Projekt oder nicht mehr leer.
+2. Der Probelauf muss genau die 22 Dateien aus `supabase/migrations` nennen, von `20260920160000_profiles.sql` bis `20261229180000_planned_rate_correction.sql`. Er ändert nichts. Bei einer anderen Liste abbrechen: Dann ist es das falsche Projekt oder nicht mehr leer.
 3. Erst dann anwenden und vergleichen:
 
 ```sh
@@ -231,11 +231,11 @@ Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails a
 - Refresh-Tokens wechseln bei jeder Erneuerung. Ein abgelöstes Token wird sofort noch angenommen, nach 11,5 Sekunden mit `refresh_token_already_used` abgelehnt und beendet die Sitzung (Version 1, wie lokal).
 - Nur vom Eigentümer gesetzt, nicht gemessen: „Secure email change“ und Codelänge 6. Nicht nachgesehen: Gültigkeit des Codes, weitere Redirect URLs, Web3.
 
-**Hinweise der Supabase-Berater:** 16-mal „Signed-In Users Can Execute SECURITY DEFINER Function“. Das sind genau die 16 geprüften Funktionen, über die LifeOS schreibt; sie sind gewollt. Dazu ein fehlender Index für `expenses_successor_owner` und unbenutzte Indizes; bei leerer Datenbank ohne Aussage.
+**Hinweise der Supabase-Berater:** 16-mal „Signed-In Users Can Execute SECURITY DEFINER Function“. Das sind genau die 16 geprüften Funktionen, über die LifeOS schreibt; sie sind gewollt. Dazu ein fehlender Index für `expenses_successor_owner` und unbenutzte Indizes; bei leerer Datenbank ohne Aussage. Der gemeldete Index ist unnötig: `superseded_by` ist eindeutig und hat dadurch bereits einen.
 
 **Anders als in der Anleitung:**
 
-- Migrationen über den Konnektor statt `supabase db push`. Supabase vergibt dabei eigene Versionsnummern nach der Uhrzeit. `supabase db push` erkennt die 21 Dateien an diesem Projekt deshalb voraussichtlich nicht als angewendet: **dort nicht verwenden**, weitere Migrationen ebenfalls über den Konnektor einspielen. Das Projekt für die Beta neu und nach Schritt 3 anlegen.
+- Migrationen über den Konnektor statt `supabase db push`. Supabase vergibt dabei eigene Versionsnummern nach der Uhrzeit. `supabase db push` erkennt die Dateien an diesem Projekt deshalb voraussichtlich nicht als angewendet: **dort nicht verwenden**, weitere Migrationen ebenfalls über den Konnektor einspielen. Das Projekt für die Beta neu und nach Schritt 3 anlegen.
 - Vercel ist nicht mit GitHub verbunden. Der Build lädt den genannten Commit selbst; ein Push auf `main` ändert die Testumgebung nicht.
 
 **Offen:** Schritt 5, eigene Domain und aus Schritt 9 die Punkte 1, 2 und 6 sowie 9 und auf einem echten Smartphone alles außer der Anmeldung. Mit dem eingebauten Mailversand enthält die Bestätigungsmail einen Link statt eines Codes und erreicht nur Mitglieder der Supabase-Organisation. „Passwort vergessen?“ verlangt den Code und funktioniert deshalb erst nach Schritt 5. Keine anderen Personen einladen.
