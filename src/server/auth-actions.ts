@@ -121,7 +121,9 @@ async function setPasswordAfterCode(
   // If that fails, keep the fresh session and have the owner set a password
   // now; signing out would leave the earlier password in place.
   if (update.error && update.error.code !== "same_password")
-    redirect("/account/password?notice=password-not-set");
+    redirect(
+      `/account/password?notice=${update.error.code === "weak_password" ? "password-unsafe" : "password-not-set"}`,
+    );
 }
 
 export async function requestRecovery(

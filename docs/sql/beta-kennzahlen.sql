@@ -52,15 +52,21 @@ select kennzahl, anzahl, von, erklaerung from (
     count(aktiviert.user_id), count(*),
     'binnen sieben Tagen, von Personen ab Tag 7' from person left join aktiviert using (user_id)
     where person.beginn <= now() - interval '7 days'
-  union all select 4, 'Wieder genutzt (Tag 7 bis 13)',
+  -- Je Sitzung bleibt nur die letzte Erneuerung stehen. Wer nur liest und nach Tag 13 wiederkommt,
+  -- fehlt deshalb in der ersten Zeile; die zweite zählt auch, wer erst nach Tag 13 wiederkam.
+  union all select 4, 'Wieder genutzt an Tag 7 bis 13, belegt',
     count(*) filter (where exists (select 1 from nutzung where nutzung.user_id = aktiviert.user_id
       and am >= seit + interval '7 days' and am < seit + interval '14 days')), count(*),
-    'von Aktivierten ab Tag 14; wöchentlich notieren' from aktiviert where seit <= now() - interval '14 days'
-  union all select 5, 'Sparziele', count(*), (select count(*) from aktiviert),
+    'Untergrenze, von Aktivierten ab Tag 14' from aktiviert where seit <= now() - interval '14 days'
+  union all select 5, 'Wieder genutzt ab Tag 7',
+    count(*) filter (where exists (select 1 from nutzung where nutzung.user_id = aktiviert.user_id
+      and am >= seit + interval '7 days')), count(*),
+    'Näherung nach oben, von Aktivierten ab Tag 14' from aktiviert where seit <= now() - interval '14 days'
+  union all select 6, 'Sparziele', count(*), (select count(*) from aktiviert),
     'Ziele, daneben die Zahl der Aktivierten' from public.goals join aktiviert using (user_id) where kind = 'financial'
-  union all select 6, 'Persönliche Ziele', count(*), (select count(*) from aktiviert),
+  union all select 7, 'Persönliche Ziele', count(*), (select count(*) from aktiviert),
     'Ziele, daneben die Zahl der Aktivierten' from public.goals join aktiviert using (user_id) where kind = 'personal'
-  union all select 7, 'Mit Wochenrückblick',
+  union all select 8, 'Mit Wochenrückblick',
     count(*) filter (where exists (select 1 from public.weekly_reviews w where w.user_id = aktiviert.user_id)), count(*),
     'mindestens einer erstellt, von Aktivierten' from aktiviert
 ) zahlen

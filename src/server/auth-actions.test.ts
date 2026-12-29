@@ -228,12 +228,13 @@ describe("verifyRecovery", () => {
     expect(client.auth.verifyOtp).not.toHaveBeenCalled();
   });
 
-  it("keeps the session and asks for a new password when it cannot be set", async () => {
-    client.auth.updateUser.mockResolvedValue({
-      error: { code: "weak_password" },
-    });
+  it.each([
+    ["password-not-set", "unexpected_failure"],
+    ["password-unsafe", "weak_password"],
+  ])("keeps the session and shows %s after %s", async (notice, code) => {
+    client.auth.updateUser.mockResolvedValue({ error: { code } });
     await expect(verifyRecovery({ status: "idle" }, form())).rejects.toThrow(
-      "redirect:/account/password?notice=password-not-set",
+      `redirect:/account/password?notice=${notice}`,
     );
     expect(client.auth.updateUser).toHaveBeenCalled();
     expect(client.auth.signOut).not.toHaveBeenCalled();

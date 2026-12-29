@@ -70,7 +70,11 @@ export function AuthScreen({
   requireCurrentPassword,
 }: {
   mode: AuthMode;
-  notice?: "account-deleted" | "devices-not-signed-out" | "password-not-set";
+  notice?:
+    | "account-deleted"
+    | "devices-not-signed-out"
+    | "password-not-set"
+    | "password-unsafe";
   requireCurrentPassword?: boolean;
 }) {
   const screen = screens[mode];
@@ -95,6 +99,13 @@ export function AuthScreen({
           role="status"
           tone="info"
           message="Dein Passwort wurde noch nicht gespeichert. Lege es hier fest."
+        />
+      )}
+      {notice === "password-unsafe" && (
+        <FormAlert
+          role="status"
+          tone="info"
+          message="Dein Passwort wurde noch nicht gespeichert, weil es zu unsicher ist, zum Beispiel weil es aus einem Datenleck bekannt ist. Lege hier ein anderes fest."
         />
       )}
       <PageHeader

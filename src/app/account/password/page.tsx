@@ -7,11 +7,15 @@ export default async function PasswordPage({
   searchParams: Promise<{ notice?: string }>;
 }) {
   const { supabase } = await requireIdentity();
-  const notSet = (await searchParams).notice === "password-not-set";
+  const { notice } = await searchParams;
   return (
     <AuthScreen
       mode="password"
-      notice={notSet ? "password-not-set" : undefined}
+      notice={
+        notice === "password-not-set" || notice === "password-unsafe"
+          ? notice
+          : undefined
+      }
       requireCurrentPassword={await passwordChangeNeedsCurrent(supabase)}
     />
   );

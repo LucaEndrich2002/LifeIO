@@ -66,6 +66,26 @@ describe("PlanForm beim Ändern", () => {
     );
     expect(screen.getByText(/lege ihn neu an/)).toBeVisible();
   });
+
+  // Removing a later version brings the previous one back; a new entry beside
+  // it would count the cost twice.
+  it("lässt bei einer späteren Fassung die vorherige neu ändern", () => {
+    render(
+      <PlanForm
+        kind="fixed"
+        initial={{
+          ...initial,
+          operation: "change",
+          removable: true,
+          previous_amount: 90000,
+        }}
+      />,
+    );
+    expect(screen.queryByText(/lege ihn neu an/)).toBeNull();
+    expect(screen.getByText(/entferne diese Fassung/)).toHaveTextContent(
+      "Dann gilt wieder die vorherige mit 900,00 €, und du kannst sie ab dem richtigen Monat ändern.",
+    );
+  });
 });
 
 describe("PlanForm nach einem Konflikt", () => {

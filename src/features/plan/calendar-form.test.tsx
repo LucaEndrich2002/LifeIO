@@ -122,4 +122,59 @@ describe("CalendarForm", () => {
     expect(sent.get("end_occurrence")).toBe("auto");
     expect(screen.getByLabelText(choice)).toHaveValue("later");
   });
+
+  it("keeps the open question while it is being answered", () => {
+    render(
+      <CalendarForm
+        initial={{
+          ...initial,
+          operation: "update",
+          start_local: "2026-10-25T02:30",
+          start_occurrence: "later",
+        }}
+        timeZones={["UTC", "Europe/Berlin"]}
+      />,
+    );
+    const choice = screen.getByLabelText("Beginn: bei doppelter Uhrzeit");
+    fireEvent.change(choice, { target: { value: "auto" } });
+    expect(choice).toBeInTheDocument();
+  });
+
+  it.each([
+    ["Beginn", "2026-11-10T10:00"],
+    ["Zeitzone des Termins", "UTC"],
+  ])("drops the answer when %s changes", async (label, value) => {
+    render(
+      <CalendarForm
+        initial={{
+          ...initial,
+          operation: "update",
+          start_local: "2026-10-25T02:30",
+          start_occurrence: "later",
+        }}
+        timeZones={["UTC", "Europe/Berlin"]}
+      />,
+    );
+    const choice = "Beginn: bei doppelter Uhrzeit";
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    expect(screen.queryByLabelText(choice)).toBeNull();
+    // The server asks again, also a second time for a later change.
+    const repeated = {
+      status: "error",
+      message: "Bitte prüfe die Angaben.",
+      errors: { start_local: repeatedTimeMessage },
+    };
+    for (const next of ["2026-10-25T02:10", "2026-10-25T02:20"]) {
+      save.mockResolvedValueOnce({ ...repeated });
+      await submit();
+      const sent = save.mock.lastCall![1] as FormData;
+      expect(sent.get("start_occurrence")).toBe("auto");
+      expect(screen.getByLabelText(choice)).toHaveValue("auto");
+      fireEvent.change(screen.getByLabelText("Beginn"), {
+        target: { value: next },
+      });
+      expect(screen.queryByLabelText(choice)).toBeNull();
+      expect(screen.queryByText(repeatedTimeMessage)).toBeNull();
+    }
+  });
 });

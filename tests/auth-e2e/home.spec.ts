@@ -178,7 +178,9 @@ test("empty and private home states never invent values or expose another accoun
     await expect(
       page.getByRole("main").getByTestId("home-available"),
     ).toHaveText("Noch unvollständig");
-    await expect(page.getByRole("main")).toContainText("0 Ziele");
+    await expect(
+      page.getByRole("region", { name: "Deine Ziele" }),
+    ).toContainText("Lege dein erstes Ziel an");
     await expect(page.getByRole("main")).not.toContainText("Geheimes Ziel");
     await expect(page.getByRole("main")).not.toContainText("Geheime Aufgabe");
     await expect(

@@ -53,4 +53,11 @@ describe("AuthScreen", () => {
       "Dein Passwort wurde noch nicht gespeichert. Lege es hier fest.",
     );
   });
+
+  it("says why an unsafe password after an e-mail code was not saved", () => {
+    render(<AuthScreen mode="password" notice="password-unsafe" />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Dein Passwort wurde noch nicht gespeichert, weil es zu unsicher ist",
+    );
+  });
 });

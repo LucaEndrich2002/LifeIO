@@ -2,7 +2,7 @@
 
 Stand: 16.10.2026. **Vorbereitet, noch nicht mit Menschen durchgeführt.** Ein erfolgreicher Vorbereitungslauf ist keine bestandene Produktabnahme.
 
-Hinweis vom 27.11.2026: Die Oberfläche wurde im Redesign „Klarer Kompass“ umgebaut. Vorhandene Aufnahmen unter `.cache/home-study/` zeigen das alte Design. Vor einer Durchführung `pnpm test:home:prepare` nach einem aktuellen Build erneut ausführen. Nachtrag 28.11.2026: Das CI-Artefakt `home-study-kit` des Redesign-Branches (Lauf [46114974648](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974648)) zeigt bereits das neue Design. CI bewahrt Artefakte sieben Tage auf (`retention-days: 7` beim Upload von `home-study-kit` in `.github/workflows/ci.yml`), dieses also voraussichtlich bis 05.12.2026. Der Download braucht eine GitHub-Anmeldung; vor Verwendung `manifest.json` prüfen.
+Hinweis vom 30.12.2026: Aufnahmen von vor dem 27.11.2026 zeigen das alte Design und sind nicht mehr zu verwenden. Ein aktuelles Paket entsteht auf zwei Wegen: mit `pnpm test:home:prepare` (Abschnitt unten) oder als CI-Artefakt `home-study-kit`, das sieben Tage aufbewahrt wird und eine GitHub-Anmeldung braucht. Ohne lokale Datenbank lässt sich dieselbe Aufnahme auch mit einem erfundenen Konto in der Online-Testumgebung machen; `manifest.json` nennt dann unter `source` diese Herkunft und den Commit.
 
 ## Material erstellen und öffnen
 

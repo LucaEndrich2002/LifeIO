@@ -35,6 +35,27 @@ export function CalendarForm({
     start_occurrence: initial.start_occurrence,
     end_occurrence: initial.end_occurrence,
   });
+  // Whether to ask which of two equal clock times is meant: for a stored or a
+  // given answer, and when the server asks. A new time or zone reopens that;
+  // `moved` holds the reply that was about the time before.
+  const [answered, setAnswered] = useState<Record<string, boolean>>({
+    start: initial.start_occurrence !== "auto",
+    end: initial.end_occurrence !== "auto",
+  });
+  const [moved, setMoved] = useState<Record<string, FormState>>({});
+  function changeTime(field: string, value: string, parts: string[]) {
+    const all = <T,>(entry: T) =>
+      Object.fromEntries(parts.map((part) => [part, entry]));
+    setValues((current) => ({
+      ...current,
+      [field]: value,
+      ...Object.fromEntries(
+        parts.map((part) => [`${part}_occurrence`, "auto"]),
+      ),
+    }));
+    setAnswered((current) => ({ ...current, ...all(false) }));
+    setMoved((current) => ({ ...current, ...all(state) }));
+  }
   const [confirmed, setConfirmed] = useState(false);
   const removing = initial.operation === "remove";
   return (
@@ -101,7 +122,7 @@ export function CalendarForm({
                   name="time_zone"
                   value={values.time_zone}
                   onChange={({ target: { value } }) =>
-                    setValues((current) => ({ ...current, time_zone: value }))
+                    changeTime("time_zone", value, ["start", "end"])
                   }
                 >
                   {timeZones.map((zone) => (
@@ -116,12 +137,16 @@ export function CalendarForm({
               const name = `${part}_local`;
               const occurrence = `${part}_occurrence`;
               const label = part === "start" ? "Beginn" : "Ende";
-              const asks =
-                values[occurrence] !== "auto" ||
-                state.errors?.[name] === repeatedTimeMessage;
+              const repeated = state.errors?.[name] === repeatedTimeMessage;
+              const outdated = repeated && moved[part] === state;
+              const asks = answered[part] || (repeated && !outdated);
               return (
                 <div key={part} className="space-y-4">
-                  <Field id={name} label={label} error={state.errors?.[name]}>
+                  <Field
+                    id={name}
+                    label={label}
+                    error={outdated ? undefined : state.errors?.[name]}
+                  >
                     {(control) => (
                       <Input
                         {...control}
@@ -132,10 +157,7 @@ export function CalendarForm({
                         step="60"
                         value={values[name]}
                         onChange={({ target: { value } }) =>
-                          setValues((current) => ({
-                            ...current,
-                            [name]: value,
-                          }))
+                          changeTime(name, value, [part])
                         }
                       />
                     )}
@@ -151,12 +173,16 @@ export function CalendarForm({
                           {...control}
                           name={occurrence}
                           value={values[occurrence]}
-                          onChange={({ target: { value } }) =>
+                          onChange={({ target: { value } }) => {
                             setValues((current) => ({
                               ...current,
                               [occurrence]: value,
-                            }))
-                          }
+                            }));
+                            setAnswered((current) => ({
+                              ...current,
+                              [part]: true,
+                            }));
+                          }}
                         >
                           <option value="auto">Nur eindeutige Uhrzeit</option>
                           <option value="earlier">Erstes Vorkommen</option>

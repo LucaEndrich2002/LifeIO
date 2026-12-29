@@ -30,7 +30,7 @@ Browser ──► Next.js-Server (Proxy, Server Components, Server Actions)
 - Die Registrierung nimmt nur E-Mail-Adresse und Passwort an (`signupSchema` in `src/domain/auth.ts`). An `signUp` gehen keine weiteren Metadaten (`signUp` in `src/server/auth-actions.ts`).
 - Supabase Auth hält Konto (E-Mail, Passwort als Hash, Bestätigungs- und Anmeldezeitpunkte), Sitzungen, Refresh-Tokens und einmalige Codes in eigenen Tabellen. Die App liest diese Tabellen nicht direkt. Einziger direkter Schreibzugriff ist `delete_own_account()`: Die Funktion löscht den eigenen Eintrag in `auth.users` (`supabase/migrations/20261128090000_account_deletion.sql:18`, siehe Kontolöschung).
 - Bestätigungs- und Wiederherstellungscodes: sechs Stellen, 3600 Sekunden gültig (lokal, `supabase/config.toml:53-54`).
-- Welche technischen Metadaten Supabase zusätzlich ablegt (etwa IP-Adresse, User-Agent, Audit-Einträge), wurde nicht an einer laufenden Instanz geprüft. Alle Auth-Aufrufe gehen vom Next.js-Server aus und geben keine Client-IP weiter (`src/server/supabase.ts`, `src/proxy.ts`). Supabase sieht daher voraussichtlich die Adresse des Servers, nicht die des Nutzers.
+- Technische Metadaten: Supabase speichert zu jeder Sitzung IP-Adresse und Browserkennung (`auth.sessions`). Alle Auth-Aufrufe gehen vom Next.js-Server aus und geben keine Client-IP weiter (`src/server/supabase.ts`, `src/proxy.ts`). In der Testumgebung standen deshalb am 30.12.2026 bei Anmeldungen über die App Serveradressen und die Kennung `node`, nicht Adresse und Browser der Person. `auth.audit_log_entries` ist dort leer (siehe „Protokolle“).
 
 ### Anwendungstabellen (Schema `public`)
 

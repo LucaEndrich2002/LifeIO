@@ -45,17 +45,19 @@ function operatorRows(sql: string) {
 
 let active: Awaited<ReturnType<typeof createPlanFixture>>;
 let partial: Awaited<ReturnType<typeof createPlanFixture>>;
+let reader: Awaited<ReturnType<typeof createPlanFixture>>;
 let bare: Awaited<ReturnType<typeof createFixture>>;
 
 beforeAll(async () => {
   active = await createPlanFixture();
   partial = await createPlanFixture({ skipIncome: true });
+  reader = await createPlanFixture();
   bare = await createFixture();
   await createTask(active, "Nur im eigenen Konto", "2026-09-15");
   await createTask(partial, "Fremde Aufgabe", "2026-09-15");
 });
 afterAll(async () => {
-  for (const fixture of [active, partial, bare])
+  for (const fixture of [active, partial, reader, bare])
     if (fixture) await removeFixture(fixture.id);
 });
 
@@ -65,10 +67,14 @@ describe("datenkopie.sql", () => {
       file("datenkopie", "00000000-0000-0000-0000-000000000000", active.id),
     );
     const copy = JSON.parse(text) as {
-      konto: { e_mail: string };
+      konto: Record<string, string>;
+      sitzungen: Record<string, string>[];
       tabellen: Record<string, { user_id: string }[]>;
     };
     expect(copy.konto.e_mail).toBe(active.email);
+    expect(copy.konto.zuletzt_angemeldet_am).toBeTruthy();
+    expect(copy.sitzungen.length).toBeGreaterThan(0);
+    expect(copy.sitzungen[0]!.begonnen_am).toBeTruthy();
     const { counts } = await ownedRows(active.id);
     expect(
       Object.fromEntries(
@@ -96,7 +102,9 @@ describe("beta-kennzahlen.sql", () => {
   it("counts people per step inside the time windows", () => {
     // Fixtures move to the year 2100, so other local accounts stay out. The
     // transaction is rolled back.
-    const ids = [active, partial, bare].map(({ id }) => `'${id}'`).join(",");
+    const ids = [active, partial, reader, bare]
+      .map(({ id }) => `'${id}'`)
+      .join(",");
     const query = file(
       "beta-kennzahlen",
       "2000-01-01 00:00 Europe/Berlin",
@@ -106,19 +114,22 @@ describe("beta-kennzahlen.sql", () => {
       update auth.users set created_at = '2100-01-02 12:00Z' where id in (${ids});
       update public.profiles set created_at = '2100-01-02 12:00Z' where user_id in (${ids});
       update public.onboarding set completed_at = '2100-01-03 12:00Z' where user_id in (${ids});
-      update public.tasks set created_at = '2100-01-11 12:00Z' where user_id in (${ids});
+      update public.tasks set created_at = '2100-01-11 12:00Z' where user_id = '${active.id}';
+      -- Only reads. A visit on day 15 has overwritten the one on day 10.
+      update auth.sessions set created_at = '2100-01-02 12:00Z', refreshed_at = '2100-01-18 12:00' where user_id = '${reader.id}';
       ${query}
       rollback;`);
     expect(
       rows.split(/\r?\n/).map((row) => row.split("|").slice(0, 3)),
     ).toEqual([
-      ["Konten ohne Profil", "1", "3"],
-      ["Einrichtung abgeschlossen", "2", "2"],
-      ["Aktiviert", "1", "2"],
-      ["Wieder genutzt (Tag 7 bis 13)", "1", "1"],
-      ["Sparziele", "1", "1"],
-      ["Persönliche Ziele", "0", "1"],
-      ["Mit Wochenrückblick", "0", "1"],
+      ["Konten ohne Profil", "1", "4"],
+      ["Einrichtung abgeschlossen", "3", "3"],
+      ["Aktiviert", "2", "3"],
+      ["Wieder genutzt an Tag 7 bis 13, belegt", "1", "2"],
+      ["Wieder genutzt ab Tag 7", "2", "2"],
+      ["Sparziele", "2", "2"],
+      ["Persönliche Ziele", "0", "2"],
+      ["Mit Wochenrückblick", "0", "2"],
     ]);
   });
 });

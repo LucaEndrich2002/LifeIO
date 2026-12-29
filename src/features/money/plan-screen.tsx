@@ -109,7 +109,8 @@ export async function PlanScreen({
             </TextLink>
           </div>
         );
-      const previous = removing
+      const removable = start >= current;
+      const previous = removable
         ? await supabase
             .from("expenses")
             .select("amount_minor")
@@ -136,7 +137,7 @@ export async function PlanScreen({
             : candidate,
         operation: removing ? "remove" : ending ? "end" : "change",
         previous_amount: previous?.data?.amount_minor,
-        removable: start >= current,
+        removable,
       };
     } else {
       const { data, error } = await supabase
