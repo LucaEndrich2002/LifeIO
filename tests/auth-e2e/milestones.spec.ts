@@ -73,9 +73,9 @@ test("milestones can be edited, completed, reopened and removed without changing
     });
     await complete.focus();
     await page.keyboard.press("Enter");
-    await expect(
-      page.getByRole("main").getByTestId("milestone-count"),
-    ).toHaveText("1 von 2 Meilensteinen erledigt");
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(
+      "1 von 2 Meilensteinen erledigt",
+    );
     await page.reload();
     await expect(section.getByRole("progressbar")).toHaveAttribute(
       "value",

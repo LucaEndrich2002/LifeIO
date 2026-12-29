@@ -84,6 +84,9 @@ test("review is explicitly created, persists on reopen and refreshes the same we
     await expect(
       page.getByRole("region", { name: "Datenstand", exact: true }),
     ).toContainText("Gespeicherte Fassung 2");
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(
+      "Fassung 2 ist gespeichert.",
+    );
     await expect(
       page.getByRole("main").getByTestId("review-week-spent"),
     ).toHaveText("130,00 €");

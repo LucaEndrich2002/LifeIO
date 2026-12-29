@@ -13,6 +13,7 @@ import type { OnboardingStep } from "@/domain/onboarding";
 import type { FormState } from "@/features/auth/form-state";
 import { saveOnboarding } from "@/server/onboarding-actions";
 import { OnboardingTasksFields } from "@/features/onboarding/onboarding-tasks-fields";
+import { useRowErrors } from "@/features/onboarding/use-row-errors";
 
 export type InitialOnboardingForm = {
   revision: number;
@@ -66,6 +67,7 @@ export function OnboardingForm({
       : [{ key: 0, name: "", amount: "" }],
   );
   const errors = state.errors ?? {};
+  const rowError = useRowErrors(state.errors, items);
   const labels = {
     income: ["Einkommen erfassen", "Kein Einkommen angeben"],
     expenses: ["Fixkosten erfassen", "Keine Fixkosten angeben"],
@@ -186,7 +188,7 @@ export function OnboardingForm({
                         ),
                       )
                     }
-                    error={errors[`items.${index}.name`]}
+                    error={rowError(item.key, "name")}
                   />
                   <OnboardingField
                     id={`expense-${item.key}-amount`}
@@ -203,7 +205,7 @@ export function OnboardingForm({
                         ),
                       )
                     }
-                    error={errors[`items.${index}.amount`]}
+                    error={rowError(item.key, "amount")}
                   />
                   <Button
                     type="button"
@@ -276,7 +278,7 @@ export function OnboardingForm({
         {step === "tasks" && (
           <OnboardingTasksFields
             initial={initial.tasks}
-            errors={errors}
+            errors={state.errors}
             hidden={decision !== "saved"}
           />
         )}

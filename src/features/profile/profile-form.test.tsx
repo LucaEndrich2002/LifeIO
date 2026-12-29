@@ -42,4 +42,37 @@ describe("ProfileForm", () => {
     await screen.findByRole("status");
     expect(replace).not.toHaveBeenCalled();
   });
+
+  // Screen readers announce changes inside a region that is already there.
+  it("announces every saved profile", async () => {
+    const { container } = show(false);
+    const region = container.querySelector('[aria-live="polite"]');
+    expect(region).toBeEmptyDOMElement();
+    const submit = async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Profil speichern" }));
+      await waitFor(() => expect(screen.getByRole("status")).toBeVisible());
+      return screen.getByRole("status");
+    };
+    const first = await submit();
+    expect(region).toContainElement(first);
+    save.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Profil speichern" }));
+    await waitFor(() => {
+      expect(save).toHaveBeenCalled();
+      expect(screen.getByRole("status")).not.toBe(first);
+    });
+  });
+
+  it("puts the cursor into the wrong field", async () => {
+    save.mockResolvedValue({
+      status: "error",
+      message: "Bitte prüfe deine Profilangaben.",
+      errors: { display_name: "Bitte gib einen Namen ein." },
+    });
+    show(false);
+    fireEvent.click(screen.getByRole("button", { name: "Profil speichern" }));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Anzeigename")).toHaveFocus(),
+    );
+  });
 });

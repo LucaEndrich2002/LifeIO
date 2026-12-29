@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import {
   goalPlanReturn,
   goalPlanHref,
@@ -21,6 +22,7 @@ export function GoalPlanLinkForm({
   const [state, action, pending] = useActionState(saveGoalPlanLink, {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   const [confirmed, setConfirmed] = useState(false);
   const removing = initial.operation === "remove";
   const destination = removing
@@ -32,7 +34,12 @@ export function GoalPlanLinkForm({
         "choose",
       );
   return (
-    <form action={action} autoComplete="off" className="space-y-4">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      className="space-y-4"
+    >
       {(
         [
           "id",

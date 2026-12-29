@@ -90,6 +90,10 @@ export async function ReviewScreen({ week }: { week?: string }) {
           </p>
         </details>
       )}
+      {/* Always mounted, so that a screen reader reads a saved review out. */}
+      <p role="status" className="sr-only">
+        {review && `Fassung ${review.revision + 1} ist gespeichert.`}
+      </p>
       {review ? (
         <>
           <section aria-label="Datenstand">

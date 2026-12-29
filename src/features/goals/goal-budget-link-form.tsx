@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import type { goalBudgetMutationSchema } from "@/domain/goal-budget-links";
 import type { FormState } from "@/features/auth/form-state";
 import { saveGoalBudgetLink } from "@/server/goal-budget-link-actions";
@@ -16,11 +17,17 @@ export function GoalBudgetLinkForm({
   const [state, action, pending] = useActionState(saveGoalBudgetLink, {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   const [confirmed, setConfirmed] = useState(false);
   const removing = initial.operation === "remove";
   const destination = `/account/goals/${initial.goal_id}${initial.return_page ? `?budget_page=${initial.return_page}` : ""}#budgets`;
   return (
-    <form action={action} autoComplete="off" className="space-y-4">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      className="space-y-4"
+    >
       {(
         ["id", "goal_id", "budget_id", "operation", "return_page"] as const
       ).map((key) => (

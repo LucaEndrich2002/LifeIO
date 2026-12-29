@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { useFirstError } from "@/components/ui/use-first-error";
 import { saveProfile } from "@/server/profile-actions";
 
 export function ProfileForm({
@@ -20,6 +21,7 @@ export function ProfileForm({
   const [state, action, pending] = useActionState(saveProfile, {
     status: "idle",
   });
+  const formRef = useFirstError(state);
   const router = useRouter();
   useEffect(() => {
     // One status line per page: the saved profile replaces the password notice.
@@ -29,7 +31,12 @@ export function ProfileForm({
   const [name, setName] = useState(initial.display_name);
   const [timeZone, setTimeZone] = useState(initial.time_zone);
   return (
-    <form action={action} autoComplete="off" className="space-y-5">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      className="space-y-5"
+    >
       <Field
         id="display_name"
         label="Anzeigename"
@@ -75,11 +82,13 @@ export function ProfileForm({
         </p>
         <input type="hidden" name="currency" value="EUR" />
       </Callout>
-      <FormAlert
-        message={state.message}
-        role={state.status === "error" ? "alert" : "status"}
-        tone={state.status === "error" ? "destructive" : "success"}
-      />
+      {state.status === "error" && <FormAlert message={state.message} />}
+      {/* Always mounted: screen readers announce changes in an existing region. */}
+      <div aria-live="polite" className="empty:mb-0">
+        {state.status === "success" && (
+          <FormAlert message={state.message} role="status" tone="success" />
+        )}
+      </div>
       <Button size="lg" disabled={pending} className="w-full sm:w-auto">
         {pending ? "Speichern …" : "Profil speichern"}
       </Button>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import type { milestoneMutationSchema } from "@/domain/milestones";
 import type { FormState } from "@/features/auth/form-state";
 import { saveMilestone } from "@/server/milestone-actions";
@@ -16,6 +17,7 @@ export function MilestoneForm({ initial }: { initial: MilestoneInitial }) {
   const [state, action, pending] = useActionState(saveMilestone, {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   const [title, setTitle] = useState(initial.title);
   const [confirmed, setConfirmed] = useState(false);
   const editing =
@@ -31,7 +33,13 @@ export function MilestoneForm({ initial }: { initial: MilestoneInitial }) {
         ? "Als erledigt markieren"
         : "Wieder öffnen";
   return (
-    <form action={action} autoComplete="off" noValidate className="space-y-3">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="space-y-3"
+    >
       {(["goal_id", "id", "revision", "operation", "return_page"] as const).map(
         (key) => (
           <input key={key} type="hidden" name={key} value={initial[key]} />

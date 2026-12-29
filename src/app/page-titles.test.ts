@@ -5,6 +5,8 @@ vi.mock("@/features/auth/auth-screen", () => ({ AuthScreen: vi.fn() }));
 vi.mock("@/features/onboarding/onboarding-screen", () => ({
   OnboardingScreen: vi.fn(),
 }));
+vi.mock("@/features/goals/goal-screen", () => ({ GoalScreen: vi.fn() }));
+import * as goal from "./account/goals/[id]/page";
 import * as onboarding from "./account/onboarding/[step]/page";
 import * as auth from "./auth/[mode]/page";
 
@@ -21,6 +23,27 @@ describe("page titles", () => {
     ]);
     expect(titles.every(({ title }) => title)).toBe(true);
     expect(new Set(titles.map(({ title }) => title)).size).toBe(titles.length);
+  });
+
+  // Saving a deposit leads from the form back to the goal, on the same path.
+  it("differ between a goal and its forms", async () => {
+    const title = async (id: string, query: object) =>
+      (
+        await goal.generateMetadata({
+          params: Promise.resolve({ id }),
+          searchParams: Promise.resolve(query),
+        })
+      ).title;
+    const titles = await Promise.all([
+      title("1", {}),
+      title("new", {}),
+      title("1", { edit: "1" }),
+      title("1", { deposit: "1" }),
+      title("1", { cancel: "2" }),
+    ]);
+    expect(titles[0]).toBe("Ziel");
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(await title("1", { page: "1", edit: ["1", "1"] })).toBe("Ziel");
   });
 
   it.each(["xyz", "constructor"])(

@@ -8,6 +8,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { onboardingTaskLimit } from "@/domain/onboarding";
 import { taskPriorities } from "@/domain/tasks";
 import { OnboardingField } from "@/features/onboarding/onboarding-field";
+import { useRowErrors } from "@/features/onboarding/use-row-errors";
 
 type TaskInput = { title: string; priority: string; due_on: string };
 export function OnboardingTasksFields({
@@ -16,7 +17,7 @@ export function OnboardingTasksFields({
   hidden,
 }: {
   initial: TaskInput[];
-  errors: Record<string, string>;
+  errors?: Record<string, string>;
   hidden: boolean;
 }) {
   const [items, setItems] = useState(() =>
@@ -25,6 +26,7 @@ export function OnboardingTasksFields({
       : [{ title: "", priority: "normal", due_on: "" }]
     ).map((item, key) => ({ ...item, key })),
   );
+  const rowError = useRowErrors(errors, items);
   function change(key: number, field: keyof TaskInput, value: string) {
     setItems((current) =>
       current.map((item) =>
@@ -51,12 +53,12 @@ export function OnboardingTasksFields({
               onChange={(event) =>
                 change(item.key, "title", event.target.value)
               }
-              error={errors[`items.${index}.title`]}
+              error={rowError(item.key, "title")}
             />
             <Field
               id={`task-${item.key}-priority`}
               label={`Priorität ${index + 1}`}
-              error={errors[`items.${index}.priority`]}
+              error={rowError(item.key, "priority")}
             >
               {(control) => (
                 <Select
@@ -86,7 +88,7 @@ export function OnboardingTasksFields({
               onChange={(event) =>
                 change(item.key, "due_on", event.target.value)
               }
-              error={errors[`items.${index}.due_on`]}
+              error={rowError(item.key, "due_on")}
             />
             <Button
               type="button"
@@ -100,7 +102,7 @@ export function OnboardingTasksFields({
           </fieldset>
         </Card>
       ))}
-      <FormAlert message={errors.items} />
+      <FormAlert message={errors?.items} />
       <Button
         type="button"
         variant="secondary"

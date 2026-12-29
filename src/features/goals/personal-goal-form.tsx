@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
+import { useFirstError } from "@/components/ui/use-first-error";
 import type { personalGoalMutationSchema } from "@/domain/personal-goals";
 import type { FormState } from "@/features/auth/form-state";
 import { savePersonalGoal } from "@/server/personal-goal-actions";
@@ -20,6 +21,7 @@ export function PersonalGoalForm({
   const [state, action, pending] = useActionState(savePersonalGoal, {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   const [values, setValues] = useState({
     name: initial.name,
     deadline: initial.deadline,
@@ -29,7 +31,13 @@ export function PersonalGoalForm({
       ? "/account/goals?kind=personal"
       : `/account/goals/${initial.id}`;
   return (
-    <form action={action} autoComplete="off" noValidate className="space-y-4">
+    <form
+      ref={formRef}
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="space-y-4"
+    >
       {(["id", "revision", "operation"] as const).map((key) => (
         <input key={key} type="hidden" name={key} value={initial[key]} />
       ))}

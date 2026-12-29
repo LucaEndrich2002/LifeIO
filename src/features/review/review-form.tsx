@@ -4,6 +4,7 @@ import type { FormState } from "@/features/auth/form-state";
 import { saveWeeklyReview } from "@/server/weekly-review-actions";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
+import { useFirstError } from "@/components/ui/use-first-error";
 
 export function ReviewForm({
   week,
@@ -15,8 +16,9 @@ export function ReviewForm({
   const [state, action, pending] = useActionState(saveWeeklyReview, {
     status: "idle",
   } as FormState);
+  const formRef = useFirstError(state);
   return (
-    <form action={action} className="space-y-3">
+    <form ref={formRef} action={action} className="space-y-3">
       <input type="hidden" name="week" value={week} />
       <input type="hidden" name="revision" value={revision} />
       <Button size="lg" disabled={pending} className="w-full sm:w-auto">

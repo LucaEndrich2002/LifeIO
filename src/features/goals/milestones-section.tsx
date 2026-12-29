@@ -33,7 +33,7 @@ export function MilestonesSection({
         </p>
         {progress !== null ? (
           <div className="space-y-3">
-            <p data-testid="milestone-count" className="text-sm">
+            <p role="status" data-testid="milestone-count" className="text-sm">
               {data.completed} von {data.total} Meilensteinen erledigt
             </p>
             <Progress
