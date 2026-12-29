@@ -21,6 +21,16 @@ import {
 const later =
   "Das ist gerade nicht möglich. Bitte versuche es in ein paar Minuten erneut.";
 
+// Supabase can refuse passwords known from data leaks, if that is switched on.
+const unsafePassword: FormState = {
+  status: "error",
+  message: "Bitte prüfe deine Eingaben.",
+  errors: {
+    password:
+      "Dieses Passwort ist zu unsicher, zum Beispiel weil es aus einem Datenleck bekannt ist. Wähle ein anderes.",
+  },
+};
+
 function invalid(error: z.ZodError, form: FormData): FormState {
   const email = form.get("email");
   return {
@@ -41,6 +51,8 @@ export async function signUp(
   if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signUp(input.data);
+  if (error?.code === "weak_password")
+    return { ...unsafePassword, email: input.data.email };
   if (error)
     return {
       status: "error",
@@ -218,6 +230,7 @@ export async function changePassword(
       message: "Bitte prüfe deine Eingaben.",
       errors: { password: "Wähle ein anderes Passwort als dein aktuelles." },
     };
+  if (error?.code === "weak_password") return unsafePassword;
   if (error) return failed;
   redirect("/account?notice=password-updated");
 }

@@ -1,4 +1,8 @@
-import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
+import {
+  AuthApiError,
+  AuthRetryableFetchError,
+  AuthWeakPasswordError,
+} from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const client = vi.hoisted(() => ({
@@ -50,6 +54,9 @@ const outages = [
 ] as const;
 const later =
   "Das ist gerade nicht möglich. Bitte versuche es in ein paar Minuten erneut.";
+
+const unsafe =
+  "Dieses Passwort ist zu unsicher, zum Beispiel weil es aus einem Datenleck bekannt ist. Wähle ein anderes.";
 
 describe("signIn", () => {
   it("opens Home after a successful sign-in", async () => {
@@ -106,6 +113,18 @@ describe("signUp", () => {
       status: "error",
       message:
         "Gerade kann keine weitere Bestätigungsmail verschickt werden. Sieh in deinem Postfach nach oder versuche es später erneut.",
+      email: "person@example.test",
+    });
+  });
+
+  it("names the field when Auth refuses an unsafe password", async () => {
+    client.auth.signUp.mockResolvedValue({
+      error: new AuthWeakPasswordError("weak", 422, ["pwned"]),
+    });
+    expect(await signUp({ status: "idle" }, form())).toEqual({
+      status: "error",
+      message: "Bitte prüfe deine Eingaben.",
+      errors: { password: unsafe },
       email: "person@example.test",
     });
   });
@@ -512,6 +531,19 @@ describe("changePassword", () => {
     );
     expect(state.errors).toEqual({
       password: "Wähle ein anderes Passwort als dein aktuelles.",
+    });
+  });
+
+  it("names the field when Auth refuses an unsafe password", async () => {
+    client.auth.updateUser.mockResolvedValue({
+      error: new AuthWeakPasswordError("weak", 422, ["pwned"]),
+    });
+    expect(
+      await changePassword({ status: "idle" }, change("current password")),
+    ).toEqual({
+      status: "error",
+      message: "Bitte prüfe deine Eingaben.",
+      errors: { password: unsafe },
     });
   });
 
