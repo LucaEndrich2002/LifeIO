@@ -8,13 +8,13 @@ import { aiPlanPeriod } from "../../src/domain/ai-plan";
 async function login(
   page: Page,
   user: Awaited<ReturnType<typeof createPlanFixture>>,
+  destination = "/account/home",
 ) {
   await page.goto("/auth/login");
   await page.getByLabel("E-Mail-Adresse").fill(user.email);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  // Home, or the next step of an unfinished setup.
-  await expect(page).toHaveURL(/\/account\/(home|onboarding\/income)$/);
+  await expect(page).toHaveURL(destination);
 }
 test("weekly explanation shows own actual data, consent and sources without a provider", async ({
   page,
@@ -102,7 +102,7 @@ test("weekly explanation protects sign-in and setup and explains an empty week",
   try {
     await page.goto("/account/ai/plan");
     await expect(page).toHaveURL(/\/auth\/login/);
-    await login(page, unfinished);
+    await login(page, unfinished, "/account/onboarding/income");
     await page.goto("/account/ai/plan");
     await expect(page).toHaveURL(/\/account\/onboarding/);
     await page.context().clearCookies();

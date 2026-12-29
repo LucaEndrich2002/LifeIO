@@ -24,7 +24,7 @@ const screens = {
   },
   login: {
     title: "Willkommen zurück.",
-    description: "Melde dich an, um dein persönliches Profil zu öffnen.",
+    description: "Melde dich an, um deinen persönlichen Überblick zu öffnen.",
     submitLabel: "Anmelden",
     action: signIn,
   },
@@ -87,7 +87,7 @@ export function AuthScreen({
         <FormAlert
           role="status"
           tone="info"
-          message="Du warst hier bereits abgemeldet. Andere Geräte wurden deshalb nicht abgemeldet. Melde dich an und versuche es erneut."
+          message="Du warst hier bereits abgemeldet. Andere Geräte wurden deshalb nicht abgemeldet. Melde dich an und versuche es im Profil erneut."
         />
       )}
       {notice === "password-not-set" && (

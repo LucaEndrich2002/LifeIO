@@ -15,6 +15,10 @@ test("AI shows actual month data, consent, unavailable provider and no overflow"
       .getByRole("navigation", { name: "Persönliche Bereiche" })
       .getByRole("link", { name: "AI", exact: true })
       .click();
+    // Home has a field with the same label.
+    await expect(
+      page.getByRole("heading", { name: "Dein Monat mit Life AI" }),
+    ).toBeVisible();
     await page.getByLabel("Monat auswählen").fill("2026-09");
     await page.getByRole("button", { name: "Daten anzeigen" }).focus();
     await page.keyboard.press("Enter");

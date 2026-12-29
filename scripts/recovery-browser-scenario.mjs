@@ -408,7 +408,12 @@ export async function rehearseRecoveryBrowser({
               target.setPhase(
                 `${name} restored account ${index + 1} profile read`,
               );
-              await expect(page).toHaveURL(`${origin}/account`);
+              // Prepared accounts have finished the setup, the others only its
+              // first step.
+              await expect(page).toHaveURL(
+                `${origin}/account/${prepareSource ? "home" : "onboarding/expenses"}`,
+              );
+              await page.goto("/account");
               await expect(page.getByLabel("Anzeigename")).toHaveValue(
                 target.sql(
                   database,

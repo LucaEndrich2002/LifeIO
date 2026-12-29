@@ -6,13 +6,13 @@ import { removeFixture } from "../supabase/fixtures";
 async function login(
   page: Page,
   user: Awaited<ReturnType<typeof createPlanFixture>>,
+  destination = "/account/home",
 ) {
   await page.goto("/auth/login");
   await page.getByLabel("E-Mail-Adresse").fill(user.email);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  // Home, or the next step of an unfinished setup.
-  await expect(page).toHaveURL(/\/account\/(home|onboarding\/income)$/);
+  await expect(page).toHaveURL(destination);
 }
 test("goal explanation has actual projection, explicit consent and source navigation without a provider", async ({
   page,
@@ -96,7 +96,7 @@ test("goal explanation isolates foreign, missing and personal goals and protects
       page.getByRole("heading", { name: "Diese Seite gibt es nicht." }),
     ).toBeVisible();
     await page.context().clearCookies();
-    await login(page, unfinished);
+    await login(page, unfinished, "/account/onboarding/income");
     await page.goto(`/account/ai/goals/${await financialLinkGoal(user)}`);
     await expect(page).toHaveURL(/\/account\/onboarding/);
   } finally {
