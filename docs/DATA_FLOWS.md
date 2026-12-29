@@ -112,7 +112,8 @@ Eine Anfrage verlässt den Server nur, wenn alle Bedingungen in dieser Reihenfol
 ## Protokolle
 
 - Anwendung: keine `console`-Aufrufe in `src` außerhalb von Tests (Suche am 28.11.2026). Fehleransichten zeigen feste Texte. KI-Fehler werden in feste Meldungen umgewandelt; Fragen und Antworten werden nicht protokolliert (`src/server/ai/answer.ts:82-88`, [LOGS_SECRETS_LIMITS_STATUS.md](LOGS_SECRETS_LIMITS_STATUS.md)).
-- Framework, Supabase und Hosting: eigene Protokolle nicht untersucht. Supabase-Analytics ist lokal aus. Ausgabe und Aufbewahrung in der Zielumgebung sind **offen** (LOGS_SECRETS_LIMITS_STATUS.md, Abschnitt „Vor dem Onlinebetrieb offen“).
+- Supabase, in der Testumgebung am 30.12.2026 untersucht (Tarif Free, älteste Zeile rund einen Tag alt): Zugriffs- und Auth-Protokolle enthalten Konto-ID, Sitzungs-ID, Zeitpunkt, Pfad samt Abfrageteil, bei Anmeldungen die E-Mail-Adresse. Als Absender erscheinen bei Zugriffen über die App deren Server in Deutschland, nicht das Gerät der Person. Gesucht und nicht gefunden: Passwörter der Prüfkonten, vollständige Zugriffstokens und drei Namen von Einträgen, die gespeichert und in der App angezeigt worden waren. Werte, nach denen eine Abfrage filtert, stehen dagegen im Protokoll (belegt mit einem eigenen Prüfskript); Freitext deshalb nie als Filter in einer Adresse verwenden. `auth.audit_log_entries` ist leer.
+- Framework und Hosting: eigene Protokolle nicht untersucht. Supabase-Analytics ist lokal aus. Ausgabe und Aufbewahrung in der Zielumgebung sind **offen** (LOGS_SECRETS_LIMITS_STATUS.md, Abschnitt „Vor dem Onlinebetrieb offen“).
 - CI: Berichte und Screenshots mit fiktiven Daten, sieben Tage; Auth-Traces deaktiviert.
 
 ## Löschung und Aufbewahrung
@@ -165,7 +166,7 @@ Die Grundsätze sind entschieden ([OPEN_DECISIONS.md](OPEN_DECISIONS.md)); offen
 4. OpenAI: in der Beta aus. Vertrag, Region und Aufbewahrung erst vor einem Einschalten klären.
 5. Automatische Löschfristen: nicht in der Beta, aber vor einem breiteren Start.
 6. Ausgabenwarnungen und Protokollzugriff bei den Anbietern einrichten.
-7. Datenkopie von Hand einmal erproben; Weg zur Änderung der E-Mail-Adresse festlegen.
+7. Weg zur Änderung der E-Mail-Adresse festlegen. Die [Datenkopie](BETA_OPERATIONS_DRAFT.md#datenkopie-und-löschung-auf-anfrage) ist seit dem 30.12.2026 in der Testumgebung erprobt.
 8. Datenschutzhinweise für die App aus den Punkten 1–7 ableiten.
 9. Cookie-Attribute im Beta-Projekt prüfen; in der Testumgebung am 26.12.2026 bestanden.
 
