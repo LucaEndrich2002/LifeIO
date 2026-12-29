@@ -25,6 +25,7 @@ vi.mock("@/lib/env/public", () => ({
 }));
 import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
+import { signOut } from "./auth-actions";
 import { requireIdentity } from "./identity";
 
 const cookie = "sb-127-auth-token";
@@ -39,7 +40,7 @@ const tokens = (expires_at: number, refresh_token = "test-refresh") => ({
   user: { id: "test-user" },
 });
 const soon = () => Math.floor(Date.now() / 1000) + 3600;
-const auth = vi.fn<(path: string) => Response>();
+const auth = vi.fn<(path: string) => Response | Promise<Response>>();
 beforeEach(() => {
   jar.clear();
   jar.set(cookie, "base64-" + encode(tokens(soon())));
@@ -71,12 +72,14 @@ describe("requireIdentity", () => {
     expect(auth).not.toHaveBeenCalled();
   });
 
-  it("asks for a sign-in when Auth refuses to renew the session", async () => {
+  // The page and the action cannot hand a renewed cookie to the browser.
+  it("leaves the renewal to the proxy", async () => {
     jar.set(cookie, "base64-" + encode(tokens(1)));
-    auth.mockImplementation(() =>
-      Response.json({ error_code: "refresh_token_not_found" }, { status: 400 }),
+    await expect(requireIdentity(true)).rejects.toThrow(
+      "Session could not be checked.",
     );
-    await expect(requireIdentity(true)).rejects.toThrow("redirect:/auth/login");
+    expect(auth).not.toHaveBeenCalled();
+    expect(jar.size).toBe(1);
   });
 
   // The error page offers a retry; the login page would look like a lost account.
@@ -168,5 +171,69 @@ describe("a visit with an expired access token", () => {
     expect(Buffer.from(sent!.value.slice(7), "base64url").toString()).toContain(
       '"refresh_token":"renewed"',
     );
+  });
+
+  // auth-js alone repeats a failed renewal for 25 seconds, in every client.
+  describe("during an outage", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+    const wait = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms));
+    /** Result and the seconds until it was there. */
+    async function timed<T>(work: () => Promise<T>) {
+      const start = Date.now();
+      let seconds: number | undefined;
+      const result = work().finally(() => {
+        seconds = (Date.now() - start) / 1000;
+      });
+      while (seconds === undefined) await vi.advanceTimersByTimeAsync(50);
+      return { seconds, result: await result };
+    }
+
+    it.each([
+      ["503", () => new Response("{}", { status: 503 })],
+      [
+        "no connection",
+        () => {
+          throw new TypeError("fetch failed");
+        },
+      ],
+    ])("answers soon and keeps the session (%s)", async (_name, answer) => {
+      auth.mockImplementation(answer);
+      const { seconds, result } = await timed(visit);
+      expect(result).toEqual({
+        page: "Session could not be checked.",
+        sent: undefined,
+        kept: 1,
+      });
+      expect(seconds).toBeLessThan(4);
+      const out = await timed(signOut);
+      expect(out.result.message).toContain("Abmelden ist gerade nicht möglich");
+      expect(out.seconds).toBeLessThan(1);
+      expect(jar.size).toBe(1);
+    });
+
+    it.each([
+      ["after one failure", 0, 1],
+      // Never cut off: Auth may already have replaced the old token.
+      ["when Auth is slow", 12_000, 0],
+      ["when Auth is slow after a failure", 3_000, 1],
+    ])("still delivers a renewal %s", async (_name, delay, failures) => {
+      let asked = 0;
+      auth.mockImplementation(async (path) => {
+        if (!path.endsWith("/token")) return Response.json({ id: "test-user" });
+        if (asked++ < failures) {
+          await wait(1_700);
+          return new Response("{}", { status: 503 });
+        }
+        await wait(delay);
+        return Response.json(tokens(soon(), "renewed"));
+      });
+      const { page, sent } = (await timed(visit)).result;
+      expect(page).toBe("test-user");
+      expect(
+        Buffer.from(sent!.value.slice(7), "base64url").toString(),
+      ).toContain('"refresh_token":"renewed"');
+    });
   });
 });

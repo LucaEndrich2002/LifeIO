@@ -8,7 +8,8 @@ import {
   planMutationSchema,
 } from "@/domain/plans";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 import type { Json } from "@/types/database";
 
 export async function savePlan(
@@ -16,7 +17,9 @@ export async function savePlan(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase, user } = identity;
   const raw = Object.fromEntries(form);
   const mutation = planMutationSchema.safeParse(raw);
   if (!mutation.success || !["fixed", "budget"].includes(kind))
@@ -73,6 +76,7 @@ export async function savePlan(
           .eq("id", id)
           .eq("recurrence", "monthly")
           .maybeSingle();
+        throwIfDisturbed(error);
         if (error || !data)
           return {
             status: "error",
@@ -115,6 +119,7 @@ export async function savePlan(
             p_revision: revision,
             p_payload: payload,
           });
+    throwIfDisturbed(result.error);
     if (result.error)
       return {
         status: "error",

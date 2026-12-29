@@ -12,7 +12,7 @@ vi.mock("@/server/identity", () => {
     maybeSingle: mocks.row,
   };
   return {
-    requireIdentity: async () => ({
+    formIdentity: async () => ({
       supabase: { from: () => query, rpc: mocks.rpc },
       user: { id: "test-user" },
     }),

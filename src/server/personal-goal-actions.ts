@@ -7,13 +7,16 @@ import {
   personalGoalMutationSchema,
 } from "@/domain/personal-goals";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function savePersonalGoal(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const raw = Object.fromEntries(form);
   const mutation = personalGoalMutationSchema.safeParse(raw);
   if (!mutation.success)
@@ -42,6 +45,7 @@ export async function savePersonalGoal(
       p_name: input.data.name,
       p_deadline: input.data.deadline,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",

@@ -4,13 +4,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { goalBudgetMutationSchema } from "@/domain/goal-budget-links";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function saveGoalBudgetLink(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const parsed = goalBudgetMutationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success)
     return {
@@ -30,6 +33,7 @@ export async function saveGoalBudgetLink(
       p_goal_id: goal_id,
       p_budget_id: budget_id,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",

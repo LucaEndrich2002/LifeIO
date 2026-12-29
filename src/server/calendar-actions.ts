@@ -13,12 +13,15 @@ import {
   CalendarTimeError,
 } from "@/domain/calendar-time";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 export async function saveCalendarEvent(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase, user } = identity;
   const mutation = calendarMutationSchema.safeParse(Object.fromEntries(form));
   if (!mutation.success)
     return {
@@ -76,6 +79,7 @@ export async function saveCalendarEvent(
       p_starts_at: input.starts_at,
       p_ends_at: input.ends_at,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",

@@ -3,12 +3,14 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { notificationMutationSchema } from "@/domain/notifications";
 import type { FormState } from "@/features/auth/form-state";
+import { throwIfDisturbed } from "@/server/database-error";
 import { requireIdentity } from "@/server/identity";
 
 export async function checkNotifications(): Promise<FormState> {
   const { supabase } = await requireIdentity(true);
   try {
     const { data, error } = await supabase.rpc("synchronize_notifications");
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",
@@ -46,6 +48,7 @@ export async function changeNotificationRead(
       p_revision: input.data.revision,
       p_read: input.data.read,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",

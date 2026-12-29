@@ -4,13 +4,15 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { profileSchema } from "@/domain/profile";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function saveProfile(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase, user } = identity;
   const input = profileSchema.safeParse(Object.fromEntries(form));
   if (!input.success)
     return {

@@ -9,14 +9,17 @@ import {
 } from "@/domain/goals";
 import { dateInZone } from "@/domain/transactions";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 import type { Json } from "@/types/database";
 
 export async function saveGoal(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase, user } = identity;
   const raw = Object.fromEntries(form);
   const mutation = goalMutationSchema.safeParse(raw);
   if (!mutation.success)
@@ -78,6 +81,7 @@ export async function saveGoal(
       p_revision: revision,
       p_payload: payload,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",
@@ -87,7 +91,7 @@ export async function saveGoal(
             : error.code === "22003"
               ? "Startguthaben und aktive Einzahlungen dürfen zusammen höchstens 999.999.999,99 € ergeben."
               : error.code === "22023"
-                ? "Bitte prüfe deine Angaben. Eine geänderte Sparrate muss nach dem letzten geplanten Startmonat beginnen."
+                ? "Bitte prüfe deine Angaben. Eine geänderte Sparrate muss nach dem Startmonat der laufenden Rate beginnen."
                 : "Die Änderung konnte nicht gespeichert werden. Das Ziel oder die Einzahlung ist möglicherweise nicht mehr verfügbar.",
       };
   } catch {

@@ -6,6 +6,18 @@ import { getSupabasePublicEnv } from "@/lib/env/public";
 import { sessionCookieOptions } from "@/server/session-cookies";
 import type { Database } from "@/types/database";
 
+/**
+ * auth-js repeats a failed renewal of the session for 25 seconds. From `until`
+ * on, this fetch answers further attempts itself with 429, which ends them. An
+ * attempt under way is never cut off: Auth may already have replaced the token.
+ */
+export function renewUntil(until: number): typeof fetch {
+  return async (input, init) =>
+    Date.now() >= until && String(input).includes("grant_type=refresh_token")
+      ? Response.json({}, { status: 429 })
+      : fetch(input, init);
+}
+
 /** Writable adapter: only for Server Actions and Route Handlers. */
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
@@ -28,6 +40,8 @@ export async function createSupabaseReadClient() {
   const cookieStore = await cookies();
   const { url, publishableKey } = getSupabasePublicEnv();
   return createServerClient<Database>(url, publishableKey, {
+    // Never renews: only the proxy can hand the new cookie to the browser.
+    global: { fetch: renewUntil(0) },
     cookies: { getAll: () => cookieStore.getAll() },
   });
 }

@@ -7,12 +7,15 @@ import {
   goalPlanReturn,
 } from "@/domain/goal-plan-links";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 export async function saveGoalPlanLink(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const parsed = goalPlanMutationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success)
     return {
@@ -33,6 +36,7 @@ export async function saveGoalPlanLink(
       p_target_id: target_id,
       p_operation: operation,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",

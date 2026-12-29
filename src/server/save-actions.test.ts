@@ -1,0 +1,295 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Real Supabase clients on purpose, as in identity.test.ts: they return a
+// broken connection as an error and do not throw it.
+const jar = vi.hoisted(() => new Map<string, string>());
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+    set: (name: string, value: string) =>
+      value ? jar.set(name, value) : jar.delete(name),
+  }),
+}));
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`redirect:${to}`);
+  },
+}));
+vi.mock("@/lib/env/public", () => ({
+  getSupabasePublicEnv: () => ({
+    url: "http://127.0.0.1:54321",
+    publishableKey: "test",
+  }),
+}));
+import type { FormState } from "@/features/auth/form-state";
+import { saveCalendarEvent } from "./calendar-actions";
+import { saveGoal } from "./goal-actions";
+import { saveGoalBudgetLink } from "./goal-budget-link-actions";
+import { saveGoalPlanLink } from "./goal-plan-link-actions";
+import { saveMilestone } from "./milestone-actions";
+import { saveTransaction } from "./money-actions";
+import {
+  changeNotificationRead,
+  checkNotifications,
+} from "./notification-actions";
+import { saveOnboarding } from "./onboarding-actions";
+import { savePersonalGoal } from "./personal-goal-actions";
+import { savePlan } from "./plan-actions";
+import { saveProfile } from "./profile-actions";
+import { saveTask } from "./task-actions";
+import { saveWeeklyReview } from "./weekly-review-actions";
+
+const id = "11111111-1111-4111-8111-111111111111";
+const idle: FormState = { status: "idle" };
+const encode = (value: object) =>
+  Buffer.from(JSON.stringify(value)).toString("base64url");
+const form = (values: Record<string, string>) => {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(values)) data.set(name, value);
+  return data;
+};
+const created = { id, revision: "0", operation: "create" };
+
+const typed: [string, () => Promise<FormState>][] = [
+  [
+    "task",
+    () =>
+      saveTask(
+        idle,
+        form({
+          ...created,
+          title: "Arzt",
+          priority: "normal",
+          due_on: "",
+          day: "2026-12-29",
+        }),
+      ),
+  ],
+  [
+    "income",
+    () =>
+      saveTransaction(
+        "income",
+        idle,
+        form({
+          ...created,
+          return_month: "2026-12",
+          name: "Gehalt",
+          amount: "100",
+          month: "2026-12",
+        }),
+      ),
+  ],
+  [
+    "budget",
+    () =>
+      savePlan(
+        "budget",
+        idle,
+        form({
+          ...created,
+          new_id: id,
+          return_month: "2026-12",
+          name: "Alltag",
+          amount: "100",
+          month: "2026-12",
+        }),
+      ),
+  ],
+  [
+    "savings goal",
+    () =>
+      saveGoal(
+        idle,
+        form({
+          ...created,
+          entry_id: id,
+          name: "Rad",
+          target: "100",
+          opening: "0",
+          monthly: "10",
+          month: "2026-12",
+          deadline: "",
+        }),
+      ),
+  ],
+  [
+    "personal goal",
+    () =>
+      savePersonalGoal(
+        idle,
+        form({ ...created, name: "Laufen", deadline: "" }),
+      ),
+  ],
+  [
+    "milestone",
+    () =>
+      saveMilestone(idle, form({ ...created, goal_id: id, title: "Start" })),
+  ],
+  [
+    "event",
+    () =>
+      saveCalendarEvent(
+        idle,
+        form({
+          ...created,
+          operation: "update",
+          day: "2026-12-29",
+          title: "Arzt",
+          time_zone: "Europe/Berlin",
+          start_local: "2026-12-30T10:00",
+          end_local: "2026-12-30T11:00",
+          start_occurrence: "auto",
+          end_occurrence: "auto",
+        }),
+      ),
+  ],
+  [
+    "goal and budget",
+    () =>
+      saveGoalBudgetLink(
+        idle,
+        form({ id, goal_id: id, budget_id: id, operation: "create" }),
+      ),
+  ],
+  [
+    "goal and task",
+    () =>
+      saveGoalPlanLink(
+        idle,
+        form({
+          id,
+          goal_id: id,
+          target_id: id,
+          kind: "task",
+          operation: "create",
+        }),
+      ),
+  ],
+  [
+    "setup",
+    () =>
+      saveOnboarding(
+        "goal",
+        idle,
+        form({ decision: "skipped", revision: "0" }),
+      ),
+  ],
+  [
+    "profile",
+    () =>
+      saveProfile(
+        idle,
+        form({
+          display_name: "Mia",
+          time_zone: "Europe/Berlin",
+          currency: "EUR",
+        }),
+      ),
+  ],
+];
+const untyped: typeof typed = [
+  [
+    "review",
+    () => saveWeeklyReview(idle, form({ week: "2026-12-21", revision: "0" })),
+  ],
+  [
+    "notification",
+    () =>
+      changeNotificationRead(idle, form({ id, revision: "0", read: "yes" })),
+  ],
+];
+
+const user = vi.fn<() => Response>();
+const database = vi.fn<() => Response>();
+beforeEach(() => {
+  const expires_at = Math.floor(Date.now() / 1000) + 3600;
+  jar.clear();
+  jar.set(
+    "sb-127-auth-token",
+    "base64-" +
+      encode({
+        access_token: `${encode({ alg: "HS256" })}.${encode({ sub: "test-user", exp: expires_at })}.c2ln`,
+        refresh_token: "test-refresh",
+        token_type: "bearer",
+        expires_in: 3600,
+        expires_at,
+        user: { id: "test-user" },
+      }),
+  );
+  user.mockImplementation(() => Response.json({ id: "test-user" }));
+  vi.stubGlobal("fetch", async (url: string) =>
+    new URL(url).pathname === "/auth/v1/user" ? user() : database(),
+  );
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe("a save while Auth is disturbed", () => {
+  // Thrown, it would replace the form with the error page and lose the input.
+  it.each(typed)("keeps the form (%s)", async (_name, save) => {
+    user.mockImplementation(() => new Response("{}", { status: 503 }));
+    expect(await save()).toEqual({
+      status: "error",
+      message: expect.stringContaining("Deine Eingaben bleiben erhalten."),
+    });
+    expect(database).not.toHaveBeenCalled();
+  });
+
+  it("still asks for a sign-in when the session has ended", async () => {
+    user.mockImplementation(() =>
+      Response.json({ error_code: "session_not_found" }, { status: 403 }),
+    );
+    await expect(typed[0]![1]()).rejects.toThrow("redirect:/auth/login");
+  });
+});
+
+describe("a save while the database is disturbed", () => {
+  const disturbed: [string, () => Response][] = [
+    [
+      "no connection",
+      () => {
+        throw new TypeError("fetch failed");
+      },
+    ],
+    [
+      "timeout",
+      () => Response.json({ code: "57014", message: "" }, { status: 500 }),
+    ],
+    ["gateway page", () => new Response("<html></html>", { status: 504 })],
+  ];
+  const connection =
+    /Verbindung wurde unterbrochen|Speichern fehlgeschlagen|bitte versuche es erneut/i;
+  const entry = /nicht mehr verfügbar|abgeschlossene Woche|prüfe d/;
+
+  it.each([...typed, ...untyped])(
+    "names the connection, not the entry (%s)",
+    async (_name, save) => {
+      for (const [, answer] of disturbed) {
+        database.mockImplementation(answer);
+        const { message } = await save();
+        expect(message).toMatch(connection);
+        expect(message).not.toMatch(entry);
+      }
+    },
+  );
+
+  it("still names the entry when the database refuses it", async () => {
+    database.mockImplementation(() =>
+      Response.json({ code: "42501", message: "" }, { status: 403 }),
+    );
+    expect((await typed[0]![1]()).message).toContain("nicht mehr verfügbar");
+    database.mockImplementation(() =>
+      Response.json({ code: "40001", message: "" }, { status: 500 }),
+    );
+    expect((await typed[0]![1]()).message).toContain("inzwischen geändert");
+  });
+
+  it("does not report checked notifications", async () => {
+    database.mockImplementation(disturbed[0]![1]);
+    expect((await checkNotifications()).status).toBe("error");
+  });
+});

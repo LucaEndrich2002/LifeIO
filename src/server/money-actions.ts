@@ -10,7 +10,8 @@ import {
   transactionKindSchema,
 } from "@/domain/transactions";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 import type { Json } from "@/types/database";
 
 export async function saveTransaction(
@@ -18,7 +19,9 @@ export async function saveTransaction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const parsedKind = transactionKindSchema.safeParse(kind);
   const raw = Object.fromEntries(form);
   const mutation = mutationSchema.safeParse(raw);
@@ -67,6 +70,7 @@ export async function saveTransaction(
       p_revision: mutation.data.revision,
       p_payload: payload,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",

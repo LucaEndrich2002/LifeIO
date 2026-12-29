@@ -155,7 +155,12 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
       </fieldset>
       <FormAlert
         message={state.message}
-        recoveryHref={state.errors ? undefined : destination}
+        // A new task has no saved state, and leaving the form drops the input.
+        recoveryHref={
+          state.errors || initial.operation === "create"
+            ? undefined
+            : destination
+        }
       />
       {!compact && <TextLink href={destination}>Abbrechen und zurück</TextLink>}
     </form>

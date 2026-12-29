@@ -12,7 +12,7 @@ import {
   stepSchema,
 } from "@/domain/onboarding";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 import type { Json } from "@/types/database";
 
 export async function saveOnboarding(
@@ -20,7 +20,9 @@ export async function saveOnboarding(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const parsedStep = stepSchema.safeParse(step);
   const revision = revisionSchema.safeParse(form.get("revision"));
   if (!parsedStep.success || !revision.success || form.get("revision") === null)

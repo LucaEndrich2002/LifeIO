@@ -7,13 +7,16 @@ import {
   milestoneTitleSchema,
 } from "@/domain/milestones";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function saveMilestone(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const mutation = milestoneMutationSchema.safeParse(Object.fromEntries(form));
   if (!mutation.success)
     return {
@@ -45,6 +48,7 @@ export async function saveMilestone(
       p_revision: revision,
       p_title: title,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",

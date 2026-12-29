@@ -223,13 +223,16 @@ export async function changePassword(
 }
 
 export async function signOut(): Promise<FormState> {
+  const unavailable: FormState = {
+    status: "error",
+    message: "Abmelden ist gerade nicht möglich. Bitte versuche es erneut.",
+  };
+  // The proxy could not renew the session, so Auth cannot end it now either.
+  const reader = await createSupabaseReadClient();
+  if ((await reader.auth.getSession()).error) return unavailable;
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signOut({ scope: "local" });
-  if (error)
-    return {
-      status: "error",
-      message: "Abmelden ist gerade nicht möglich. Bitte versuche es erneut.",
-    };
+  if (error) return unavailable;
   redirect("/auth/login");
 }
 

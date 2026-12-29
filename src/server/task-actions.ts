@@ -8,13 +8,16 @@ import {
   taskListHref,
 } from "@/domain/tasks";
 import type { FormState } from "@/features/auth/form-state";
-import { requireIdentity } from "@/server/identity";
+import { throwIfDisturbed } from "@/server/database-error";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function saveTask(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const mutation = taskMutationSchema.safeParse(Object.fromEntries(form));
   if (!mutation.success)
     return {
@@ -52,6 +55,7 @@ export async function saveTask(
       p_priority: input.priority,
       p_due_on: input.due_on,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",

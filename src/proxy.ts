@@ -4,6 +4,7 @@ import { getSupabasePublicEnv } from "@/lib/env/public";
 import { createContentSecurityPolicy } from "@/server/content-security-policy";
 import { authRefused } from "@/server/identity";
 import { sessionCookieOptions } from "@/server/session-cookies";
+import { renewUntil } from "@/server/supabase";
 
 // Other sites learn nothing. "no-referrer" would also send "Origin: null" with
 // our own forms before hydration, and Next.js refuses such Server Actions.
@@ -30,6 +31,7 @@ export async function proxy(request: NextRequest) {
   const { url, publishableKey } = getSupabasePublicEnv();
   let endSession: (() => void) | undefined;
   const supabase = createServerClient(url, publishableKey, {
+    global: { fetch: renewUntil(Date.now() + 2_000) },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (items, headers) => {

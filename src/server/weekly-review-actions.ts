@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { reviewMutationSchema } from "@/domain/weekly-review";
 import type { FormState } from "@/features/auth/form-state";
+import { throwIfDisturbed } from "@/server/database-error";
 import { requireIdentity } from "@/server/identity";
 
 export async function saveWeeklyReview(
@@ -23,6 +24,7 @@ export async function saveWeeklyReview(
       p_week: input.data.week,
       p_revision: input.data.revision,
     });
+    throwIfDisturbed(error);
     if (error)
       return {
         status: "error",
