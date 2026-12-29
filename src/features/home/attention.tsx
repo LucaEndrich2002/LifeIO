@@ -2,6 +2,7 @@ import { Callout } from "@/components/ui/callout";
 import { TextLink } from "@/components/ui/text-link";
 import { budgetAttention, homeGoalStatus } from "@/domain/home";
 import { formatEuro, monthLabel } from "@/domain/money";
+import { countLabel } from "@/domain/count-label";
 import { taskDateLabel } from "@/domain/tasks";
 import type { loadHome } from "@/server/home";
 export function HomeAttention({
@@ -14,6 +15,12 @@ export function HomeAttention({
     (goal) =>
       homeGoalStatus(goal, data.day).forecast?.deadlineStatus === "late",
   );
+  const overdueGoals = data.goals.items.filter(
+    (goal) =>
+      goal.deadline &&
+      goal.deadline < data.day &&
+      !homeGoalStatus(goal, data.day).reached,
+  );
   const hasHints =
     budget || data.overdue.total || data.goals.overdue || late.length;
   return (
@@ -24,13 +31,13 @@ export function HomeAttention({
             id="home-attention-title"
             className="text-lg font-semibold tracking-tight"
           >
-            Ein Blick lohnt sich
+            {hasHints ? "Ein Blick lohnt sich" : "Gerade keine Hinweise"}
           </h2>
           {!hasHints && (
             <p className="text-muted-foreground">
-              Aktuell keine Hinweise zu deinem Monatsbudget, überfälligen
-              Aufgaben oder den angezeigten Zielen. Hinweise beruhen nur auf
-              deinen gespeicherten Angaben.
+              Zu deinem Monatsbudget, überfälligen Aufgaben und den angezeigten
+              Zielen gibt es nichts zu melden. Grundlage sind nur deine
+              gespeicherten Angaben.
             </p>
           )}
           <ul className="space-y-4">
@@ -80,19 +87,35 @@ export function HomeAttention({
             )}
             {data.goals.overdue > 0 && (
               <li>
-                <TextLink
-                  href={`/account/home?month=${data.month}#home-goals`}
-                  className="font-medium"
-                >
-                  {data.goals.overdue}{" "}
-                  {data.goals.overdue === 1
-                    ? "offenes Ziel hat sein Zieldatum überschritten"
-                    : "offene Ziele haben ihr Zieldatum überschritten"}
-                </TextLink>
-                <p>
-                  Die frühesten offenen Zieldaten stehen auf der ersten
-                  Zielseite.
+                <p className="font-medium">
+                  {countLabel(
+                    data.goals.overdue,
+                    "offenes Ziel hat sein Zieldatum überschritten",
+                    "offene Ziele haben ihr Zieldatum überschritten",
+                  )}
                 </p>
+                {overdueGoals.length > 0 && (
+                  <ul className="mt-2 space-y-1">
+                    {overdueGoals.map((goal) => (
+                      <li key={goal.id}>
+                        <TextLink
+                          href={`/account/goals/${goal.id}`}
+                          className="break-words"
+                        >
+                          {goal.name} · Zieldatum{" "}
+                          {taskDateLabel(goal.deadline!)}
+                        </TextLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {data.goals.overdue > overdueGoals.length && (
+                  <TextLink
+                    href={`/account/home?month=${data.month}#home-goals`}
+                  >
+                    Alle Ziele ansehen
+                  </TextLink>
+                )}
               </li>
             )}
             {late.map((goal) => (
@@ -111,8 +134,9 @@ export function HomeAttention({
             ))}
           </ul>
           <p className={hasHints ? "text-xs" : "text-xs text-muted-foreground"}>
-            Budget: gewählter Monat. Fristen: heute. Sparprognose-Hinweise:
-            Ziele auf dieser Seite.
+            Budget: gewählter Monat. Fristen: heute.
+            {data.goals.total > data.goals.items.length &&
+              " Sparprognosen: nur die unten angezeigten Ziele."}
           </p>
         </div>
       </Callout>

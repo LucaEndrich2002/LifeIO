@@ -40,6 +40,7 @@ export async function FixedCostsScreen({
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">
       <PageHeader
+        eyebrow="Money · Fixkosten"
         title="Fixkosten verwalten"
         description="Die jeweils letzte Fassung deiner Fixkosten, einschließlich künftig geplanter und beendeter Einträge. Frühere Beträge findest du im jeweiligen Monat der Finanzübersicht. Ein irrtümlicher Eintrag lässt sich entfernen, bis sein erster Monat vorbei ist."
         actions={
@@ -90,6 +91,7 @@ export async function FixedCostsScreen({
                   <TextLink
                     href={`/account/money/fixed/${row.id}?month=${month.data}&remove=1`}
                     aria-label={`${row.name} entfernen`}
+                    tone="destructive"
                   >
                     Entfernen
                   </TextLink>

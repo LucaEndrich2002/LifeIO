@@ -34,6 +34,14 @@ describe("monthly AI form", () => {
       "noch nicht eingerichtet",
     );
     expect(screen.getByRole("checkbox")).toBeDisabled();
+    // Said before the data, not after a long scroll.
+    expect(
+      screen
+        .getByRole("status")
+        .compareDocumentPosition(
+          screen.getByRole("region", { name: "Verwendete Monatsdaten" }),
+        ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
   it("shows pending, plain answer text, facts and fixed source links", async () => {
     let finish!: (state: AiAnswerState) => void;

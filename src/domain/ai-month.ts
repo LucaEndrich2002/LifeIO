@@ -51,14 +51,19 @@ export const aiExplanationSchema = z.strictObject({
 });
 export type AiExplanation = z.output<typeof aiExplanationSchema>;
 export function aiMonthRows(facts: AiMonthFacts) {
-  const euro = (amount: string | null) =>
-    amount === null ? "Noch nicht bestimmbar" : formatEuro(Number(amount));
+  const euro = (amount: string) => formatEuro(Number(amount));
   return [
-    ["Einnahmen", euro(facts.income)],
-    ["Fixkosten", euro(facts.fixed)],
-    ["Variable Ausgaben", euro(facts.variable)],
-    ["Geplantes Sparen", euro(facts.savings)],
-    ["Rechnerisch verfügbar", euro(facts.available)],
+    ["Einnahmen", facts.income_count ? euro(facts.income) : "Keine erfasst"],
+    ["Fixkosten", facts.fixed === null ? "Nicht angegeben" : euro(facts.fixed)],
+    [
+      "Variable Ausgaben",
+      facts.expense_count ? euro(facts.variable) : "Keine erfasst",
+    ],
+    ["Geplante Sparrate", euro(facts.savings)],
+    [
+      "Verbleibend nach erfassten Angaben",
+      facts.available === null ? "Noch unvollständig" : euro(facts.available),
+    ],
     [
       "Monatsbudget",
       facts.budget.status === "set"

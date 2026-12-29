@@ -114,7 +114,7 @@ export function AuthScreen({
         </CardContent>
       </Card>
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        {mode !== "login" && (
+        {mode !== "login" && mode !== "password" && (
           <TextLink href="/auth/login" tone="primary">
             Zur Anmeldung
           </TextLink>
@@ -138,9 +138,12 @@ export function AuthScreen({
           </TextLink>
         )}
         {mode === "password" && (
-          <TextLink href="/auth/recover" tone="primary">
-            Passwort vergessen?
-          </TextLink>
+          <>
+            <TextLink href="/account">Zurück zum Profil</TextLink>
+            <TextLink href="/auth/recover" tone="primary">
+              Passwort vergessen?
+            </TextLink>
+          </>
         )}
         {mode === "confirm" && (
           <TextLink href="/auth/resend" tone="primary">

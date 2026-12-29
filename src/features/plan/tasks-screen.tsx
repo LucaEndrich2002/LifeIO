@@ -1,3 +1,4 @@
+import { countLabel } from "@/domain/count-label";
 import { notFound } from "next/navigation";
 import {
   taskQuerySchema,
@@ -118,8 +119,14 @@ export async function TasksScreen({ query }: { query: TaskSearch }) {
       <section className="space-y-4">
         <div className="space-y-1">
           <p role="status" className="text-sm font-medium">
-            {data.total} {selected.status === "open" ? "offene" : "erledigte"}{" "}
-            Aufgaben in dieser Ansicht
+            {selected.status === "open"
+              ? countLabel(data.total, "offene Aufgabe", "offene Aufgaben")
+              : countLabel(
+                  data.total,
+                  "erledigte Aufgabe",
+                  "erledigte Aufgaben",
+                )}{" "}
+            in dieser Ansicht
           </p>
           <p className="text-xs text-muted-foreground">
             Nach Fälligkeit, dann Priorität sortiert. Aufgaben ohne Datum stehen

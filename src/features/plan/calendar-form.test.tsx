@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const save = vi.hoisted(() => vi.fn());
 vi.mock("@/server/calendar-actions", () => ({ saveCalendarEvent: save }));
+import { repeatedTimeMessage } from "@/domain/calendar";
 import { CalendarForm, type CalendarInitial } from "./calendar-form";
 
 const initial: CalendarInitial = {
@@ -98,5 +99,27 @@ describe("CalendarForm", () => {
     expect((save.mock.calls[1]?.[1] as FormData).get("time_zone")).toBe(
       "America/New_York",
     );
+  });
+
+  it("asks which of two equal clock times is meant only when there are two", async () => {
+    show("create");
+    const choice = "Beginn: bei doppelter Uhrzeit";
+    expect(screen.queryByLabelText(choice)).toBeNull();
+    save.mockResolvedValueOnce({
+      status: "error",
+      message: "Bitte prüfe die Angaben.",
+      errors: { start_local: repeatedTimeMessage },
+    });
+    await submit();
+    expect(screen.queryByLabelText("Ende: bei doppelter Uhrzeit")).toBeNull();
+    fireEvent.change(screen.getByLabelText(choice), {
+      target: { value: "later" },
+    });
+    save.mockResolvedValueOnce({ status: "idle" });
+    await submit();
+    const sent = save.mock.lastCall![1] as FormData;
+    expect(sent.get("start_occurrence")).toBe("later");
+    expect(sent.get("end_occurrence")).toBe("auto");
+    expect(screen.getByLabelText(choice)).toHaveValue("later");
   });
 });

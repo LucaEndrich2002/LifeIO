@@ -1,5 +1,7 @@
+import { Badge } from "@/components/ui/badge";
 import { type PlanTarget } from "@/domain/goal-plan-links";
-import { taskDateLabel, taskPriorities } from "@/domain/tasks";
+import { taskDateLabel, taskIsOverdue, taskPriorities } from "@/domain/tasks";
+import { dateInZone } from "@/domain/transactions";
 import { calendarStamp } from "@/domain/calendar-time";
 export function PlanTargetSummary({
   target,
@@ -21,6 +23,12 @@ export function PlanTargetSummary({
             {target.item.due_on
               ? `Fällig am ${taskDateLabel(target.item.due_on)}`
               : "Ohne Fälligkeitsdatum"}
+            {taskIsOverdue(target.item, dateInZone(new Date(), zone)) && (
+              <>
+                {" "}
+                · <Badge tone="destructive">Überfällig</Badge>
+              </>
+            )}
           </p>
         </>
       ) : (

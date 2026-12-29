@@ -37,7 +37,7 @@ export async function ReviewScreen({ week }: { week?: string }) {
         title="Dein Wochenrückblick"
         description={
           <>
-            <span className="block text-sm">
+            <span className="mb-1 block font-medium text-foreground">
               Montag, {taskDateLabel(days.start)} bis Sonntag,{" "}
               {taskDateLabel(days.end)}
             </span>
@@ -133,7 +133,7 @@ export async function ReviewScreen({ week }: { week?: string }) {
           <h2 className="text-xl font-semibold">
             {future
               ? "Diese Woche ist noch nicht abgeschlossen"
-              : "Noch kein Rückblick für diese Woche"}
+              : `Noch kein Rückblick für die Woche vom ${taskDateLabel(days.start)} bis ${taskDateLabel(days.end)}`}
           </h2>
           <p className="text-sm text-muted-foreground">
             {future

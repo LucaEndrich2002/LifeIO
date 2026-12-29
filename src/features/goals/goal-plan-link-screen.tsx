@@ -56,6 +56,7 @@ export async function GoalPlanLinkScreen({
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
       <PageHeader
+        eyebrow="Goals · Aufgaben und Termine"
         title={
           id === "new"
             ? `${planKindLabel[kind.data]} verknüpfen`

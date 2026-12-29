@@ -6,6 +6,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
 import { formatEuro, monthLabel } from "@/domain/money";
+import { taskDateLabel } from "@/domain/tasks";
 import type { FormState } from "@/features/auth/form-state";
 import { saveGoal } from "@/server/goal-actions";
 
@@ -144,14 +145,16 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
         })}
         {initial.operation !== "cancel" && (
           <p id="money-help" className="text-xs text-muted-foreground">
-            Beträge bis 999.999.999,99 €, höchstens zwei Nachkommastellen, ohne
-            Tausendertrennzeichen. Startguthaben und Sparrate dürfen 0 sein.
+            Beträge unter 1 Milliarde €, höchstens zwei Nachkommastellen, ohne
+            Tausendertrennzeichen.
+            {metadata && " Startguthaben und Sparrate dürfen 0 sein."}
           </p>
         )}
         {initial.operation === "cancel" && (
           <>
             <p className="rounded-lg border bg-card p-4 text-sm break-words">
-              {formatEuro(initial.cancelledAmount!)} · {initial.date}
+              {formatEuro(initial.cancelledAmount!)} ·{" "}
+              {taskDateLabel(initial.date)}
               {initial.note ? ` · ${initial.note}` : ""}
             </p>
             <ConfirmCheckbox
@@ -164,6 +167,15 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
             </ConfirmCheckbox>
           </>
         )}
+        <FormAlert
+          message={state.message}
+          // A new entry has no saved state, and leaving the form drops the input.
+          recoveryHref={
+            state.errors || initial.operation === "create"
+              ? undefined
+              : `/account/goals/${initial.id}`
+          }
+        />
         <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending
             ? "Speichern …"
@@ -174,15 +186,6 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
                 : "Stornierung bestätigen"}
         </Button>
       </fieldset>
-      <FormAlert
-        message={state.message}
-        // A new entry has no saved state, and leaving the form drops the input.
-        recoveryHref={
-          state.errors || initial.operation === "create"
-            ? undefined
-            : `/account/goals/${initial.id}`
-        }
-      />
       <TextLink
         href={
           initial.operation === "create"

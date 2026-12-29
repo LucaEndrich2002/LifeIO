@@ -6,7 +6,8 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
 import { categories, type TransactionKind } from "@/domain/transactions";
-import { amountInput, formatEuro } from "@/domain/money";
+import { amountInput, formatEuro, monthLabel } from "@/domain/money";
+import { taskDateLabel } from "@/domain/tasks";
 import type { FormState } from "@/features/auth/form-state";
 import { saveTransaction } from "@/server/money-actions";
 
@@ -65,7 +66,10 @@ export function TransactionForm({
             <div className="space-y-2 rounded-lg border bg-card p-4">
               <p className="break-words font-medium">{initial.name}</p>
               <p className="text-sm">
-                {formatEuro(initial.amount!)} · {initial.date}
+                {formatEuro(initial.amount!)} ·{" "}
+                {kind === "income"
+                  ? monthLabel(initial.date)
+                  : taskDateLabel(initial.date)}
               </p>
               <p className="text-sm text-muted-foreground">
                 Der Eintrag wird endgültig entfernt und zählt danach nicht mehr
@@ -97,7 +101,7 @@ export function TransactionForm({
             <Field
               id="amount"
               label="Betrag (€)"
-              help="Positiv, höchstens 999.999.999,99 €. Komma oder Punkt, ohne Tausendertrennzeichen."
+              help="Positiv und unter 1 Milliarde €. Komma oder Punkt, ohne Tausendertrennzeichen."
               error={errors.amount}
             >
               {(control) => (
@@ -152,6 +156,14 @@ export function TransactionForm({
             </p>
           </>
         )}
+        <FormAlert
+          message={state.message}
+          recoveryHref={
+            state.errors || initial.operation === "create"
+              ? undefined
+              : `/account/money/${kind}/${initial.id}?month=${initial.returnMonth}`
+          }
+        />
         <Button
           disabled={pending}
           size="lg"
@@ -165,14 +177,6 @@ export function TransactionForm({
               : "Eintrag speichern"}
         </Button>
       </fieldset>
-      <FormAlert
-        message={state.message}
-        recoveryHref={
-          state.errors || initial.operation === "create"
-            ? undefined
-            : `/account/money/${kind}/${initial.id}?month=${initial.returnMonth}`
-        }
-      />
       <TextLink href={`/account/money?month=${initial.returnMonth}`}>
         Abbrechen und zurück
       </TextLink>

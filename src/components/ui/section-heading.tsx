@@ -19,7 +19,8 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-start justify-between gap-4",
+        "flex flex-wrap justify-between gap-4",
+        description ? "items-start" : "items-center",
         className,
       )}
     >

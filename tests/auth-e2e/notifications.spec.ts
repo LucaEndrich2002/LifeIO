@@ -32,7 +32,7 @@ test("explicit checks create own source links and preserve chosen read state on 
     expect((await generateReview(user)).error).toBeNull();
     await login(page, user);
     await page.goto("/account/home");
-    await page.getByRole("link", { name: "Benachrichtigungen öffnen" }).click();
+    await page.getByRole("link", { name: "Hinweise öffnen" }).click();
     await expect(page).toHaveURL("/account/notifications");
     await expect(page.getByRole("main")).toContainText(
       "Noch keine Hinweise gespeichert",

@@ -36,6 +36,9 @@ export async function PlanGoalsScreen({
         <p role="status" className="text-sm font-medium">
           {data.count} {data.count === 1 ? "Ziel" : "Ziele"} verknüpft
         </p>
+        <p className="text-sm text-muted-foreground">
+          Weitere Verknüpfungen legst du beim jeweiligen Ziel an.
+        </p>
         {data.items.length ? (
           <ul className="space-y-4">
             {data.items.map(({ id: linkId, goal }) => (
@@ -70,7 +73,7 @@ export async function PlanGoalsScreen({
             <p className="text-sm">
               {data.count
                 ? "Auf dieser Seite gibt es keine Verknüpfungen. Gehe zur vorherigen Seite."
-                : "Noch keine Ziele verknüpft. Öffne ein Ziel und wähle dort Aufgaben oder Termine aus."}
+                : "Noch keine Ziele verknüpft."}
             </p>
           </Card>
         )}

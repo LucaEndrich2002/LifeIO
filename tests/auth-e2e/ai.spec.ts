@@ -51,7 +51,7 @@ test("AI shows actual month data, consent, unavailable provider and no overflow"
     });
     await page.getByLabel("Monat auswählen").fill("2026-10");
     await page.getByRole("button", { name: "Daten anzeigen" }).click();
-    await expect(facts).toContainText("Noch nicht bestimmbar");
+    await expect(facts).toContainText("Noch unvollständig");
     await expect(facts).toContainText("Einnahmen für diesen Monat");
     await page.goto("/account/ai?month=invalid");
     await expect(

@@ -36,4 +36,29 @@ describe("TransactionForm", () => {
       screen.queryAllByRole("link", { name: "Aktuellen Stand öffnen" }),
     ).toHaveLength(links);
   });
+
+  it.each([
+    ["expense", "2026-12-24", "24.12.2026"],
+    ["income", "2026-12", "Dezember 2026"],
+  ] as const)(
+    "writes the date of a deleted %s in German",
+    (kind, date, text) => {
+      render(
+        <TransactionForm
+          kind={kind}
+          initial={{
+            id: "00000000-0000-4000-8000-000000000001",
+            revision: 0,
+            operation: "delete",
+            name: "Eintrag",
+            amount: 8745,
+            date,
+            category: "groceries",
+            returnMonth: "2026-12",
+          }}
+        />,
+      );
+      expect(screen.getByText(/87,45/)).toHaveTextContent(`87,45 € · ${text}`);
+    },
+  );
 });

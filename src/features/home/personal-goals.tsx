@@ -4,6 +4,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { Progress } from "@/components/ui/progress";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
+import { countLabel } from "@/domain/count-label";
 import { formatEuro } from "@/domain/money";
 import { taskDateLabel } from "@/domain/tasks";
 import { homeGoalStatus } from "@/domain/home";
@@ -29,10 +30,12 @@ export function HomeGoals({
         className="flex-wrap items-center"
         action={<TextLink href="/account/goals">Ziele verwalten</TextLink>}
       />
-      <p className="text-sm text-muted-foreground">
-        {data.goals.total} Ziele · Offene Ziele zuerst, nach Zieldatum.
-        Fortschritt und Prognosen zeigen den aktuellen Stand.
-      </p>
+      {data.goals.total > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {countLabel(data.goals.total, "Ziel", "Ziele")} · Offene Ziele zuerst,
+          nach Zieldatum. Fortschritt und Prognosen zeigen den aktuellen Stand.
+        </p>
+      )}
       {!data.goals.items.length ? (
         <Card className="gap-2 text-sm">
           <p>
@@ -78,11 +81,19 @@ export function HomeGoals({
                     Noch keine Meilensteine – Fortschritt offen.
                   </p>
                 )}
-                <p className="text-sm tabular-nums">
-                  {goal.kind === "financial"
-                    ? `${formatEuro(goal.balance)} von ${formatEuro(goal.target_minor)}`
-                    : `${goal.milestone_completed} von ${goal.milestone_total} Meilensteinen erledigt`}
-                </p>
+                {goal.kind === "financial" ? (
+                  <p className="text-sm tabular-nums">
+                    {formatEuro(goal.balance)} von{" "}
+                    {formatEuro(goal.target_minor)}
+                  </p>
+                ) : (
+                  goal.milestone_total > 0 && (
+                    <p className="text-sm tabular-nums">
+                      {goal.milestone_completed} von {goal.milestone_total}{" "}
+                      Meilensteinen erledigt
+                    </p>
+                  )
+                )}
                 <p className="text-sm">
                   {status.reached ? (
                     <Badge tone="success">Ziel erreicht</Badge>

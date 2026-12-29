@@ -96,7 +96,7 @@ export function GoalsExplanationForm({
                         className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm"
                       >
                         <dt>{label}</dt>
-                        <dd className="font-semibold tabular-nums break-words">
+                        <dd className="ml-auto min-w-0 text-right font-semibold tabular-nums break-words">
                           {value}
                         </dd>
                       </div>

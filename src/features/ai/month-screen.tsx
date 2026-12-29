@@ -22,7 +22,11 @@ export async function AiMonthScreen({ month }: { month?: string }) {
       <PageHeader
         eyebrow="Life AI · Monat"
         title="Dein Monat mit Life AI"
-        description="Verstehe deinen Finanzmonat – mit deinen Daten und nachvollziehbaren Quellen."
+        description={
+          aiConfig()
+            ? "Verstehe deinen Finanzmonat – mit deinen Daten und nachvollziehbaren Quellen."
+            : "Erklärungen von Life AI gibt es noch nicht. Hier siehst du schon, welche Angaben später dafür verwendet würden."
+        }
       />
       <Card className="gap-2">
         <h2 className="font-semibold">Wann erreiche ich mein Sparziel?</h2>
@@ -55,7 +59,11 @@ export async function AiMonthScreen({ month }: { month?: string }) {
         </TextLink>
       </Card>
       <form action="/account/ai" className="flex flex-wrap items-end gap-3">
-        <Field id="ai-month" label="Monat auswählen" className="min-w-0 flex-1">
+        <Field
+          id="ai-month"
+          label="Monat auswählen"
+          className="w-full min-w-0 sm:w-auto sm:flex-1"
+        >
           {(control) => (
             <Input
               {...control}
@@ -68,7 +76,7 @@ export async function AiMonthScreen({ month }: { month?: string }) {
             />
           )}
         </Field>
-        <Button variant="secondary" size="lg">
+        <Button variant="secondary" size="lg" className="w-full sm:w-auto">
           Daten anzeigen
         </Button>
       </form>

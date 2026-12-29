@@ -17,6 +17,7 @@ import {
   monthInZone,
   monthLabel,
 } from "@/domain/money";
+import { taskDateLabel } from "@/domain/tasks";
 import { dateInZone } from "@/domain/transactions";
 import { GoalForm, type GoalInitial } from "@/features/goals/goal-form";
 import { GoalForecastCard } from "@/features/goals/goal-forecast-card";
@@ -138,6 +139,7 @@ export async function GoalScreen({
     return (
       <div className="mx-auto w-full max-w-2xl space-y-8">
         <PageHeader
+          eyebrow="Goals · EUR"
           title={
             !goal
               ? "Sparziel anlegen"
@@ -249,7 +251,8 @@ export async function GoalScreen({
                 className="space-y-2 rounded-lg border bg-card p-4 text-sm"
               >
                 <p className="font-medium tabular-nums">
-                  {formatEuro(entry.amount_minor)} · {entry.paid_on}
+                  {formatEuro(entry.amount_minor)} ·{" "}
+                  {taskDateLabel(entry.paid_on)}
                 </p>
                 {entry.note && <p className="break-words">{entry.note}</p>}
                 {entry.cancelled_at ? (
@@ -259,7 +262,7 @@ export async function GoalScreen({
                 ) : (
                   <TextLink
                     href={`/account/goals/${id}?cancel=${entry.id}`}
-                    aria-label={`Einzahlung vom ${entry.paid_on} über ${formatEuro(entry.amount_minor)} stornieren`}
+                    aria-label={`Einzahlung vom ${taskDateLabel(entry.paid_on)} über ${formatEuro(entry.amount_minor)} stornieren`}
                     tone="destructive"
                   >
                     Stornieren
@@ -288,7 +291,7 @@ export async function GoalScreen({
         goalId={id}
         page={budgetPage.data}
       />
-      <GoalPlanEntry goalId={id} />
+      <GoalPlanEntry goalId={id} kind="financial" />
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <TextLink href="/account/goals">Alle Sparziele</TextLink>
         <TextLink href="/account/money">Zur Finanzübersicht</TextLink>

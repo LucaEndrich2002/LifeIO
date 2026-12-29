@@ -39,6 +39,14 @@ describe("AuthScreen", () => {
     ).toHaveAttribute("href", "/auth/recover");
   });
 
+  it("leads back to the profile from the password page, not to the login", () => {
+    render(<AuthScreen mode="password" />);
+    expect(
+      screen.getByRole("link", { name: "Zurück zum Profil" }),
+    ).toHaveAttribute("href", "/account");
+    expect(screen.queryByRole("link", { name: "Zur Anmeldung" })).toBeNull();
+  });
+
   it("says when a password after an e-mail code was not saved", () => {
     render(<AuthScreen mode="password" notice="password-not-set" />);
     expect(screen.getByRole("status")).toHaveTextContent(

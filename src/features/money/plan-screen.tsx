@@ -59,6 +59,7 @@ export async function PlanScreen({
         return (
           <div className="mx-auto w-full max-w-2xl space-y-8">
             <PageHeader
+              eyebrow="Money · Fixkosten"
               title="Früherer Fixkostenstand"
               description="Diese Angaben bleiben für frühere Monate erhalten. Eine spätere Fassung ist bereits gespeichert."
             />
@@ -79,6 +80,7 @@ export async function PlanScreen({
         return (
           <div className="mx-auto w-full max-w-2xl space-y-8">
             <PageHeader
+              eyebrow="Money · Fixkosten"
               title="Entfernen nicht mehr möglich"
               description="Der erste Monat dieses Eintrags ist vorbei. Vergangene Monate bleiben erhalten. Du kannst stattdessen einen Endmonat festlegen."
             />
@@ -98,6 +100,7 @@ export async function PlanScreen({
         return (
           <div className="mx-auto w-full max-w-2xl space-y-8">
             <PageHeader
+              eyebrow="Money · Fixkosten"
               title="Keine spätere Änderung möglich"
               description="Diese Fassung gilt nur für ihren Startmonat oder endet am letzten unterstützten Monat. Ihre Werte bleiben erhalten."
             />
@@ -133,6 +136,7 @@ export async function PlanScreen({
             : candidate,
         operation: removing ? "remove" : ending ? "end" : "change",
         previous_amount: previous?.data?.amount_minor,
+        removable: start >= current,
       };
     } else {
       const { data, error } = await supabase

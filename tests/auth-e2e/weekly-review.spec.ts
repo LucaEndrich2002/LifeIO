@@ -38,7 +38,7 @@ test("review is explicitly created, persists on reopen and refreshes the same we
     await page.getByRole("button", { name: "Woche anzeigen" }).click();
     await expect(page).toHaveURL(/week=2026-09-30/);
     await expect(page.getByRole("main")).toContainText(
-      "Noch kein Rückblick für diese Woche",
+      "Noch kein Rückblick für die Woche vom",
     );
     expect(
       (await user.client.from("weekly_reviews").select("week_start")).data,

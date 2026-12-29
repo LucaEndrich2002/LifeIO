@@ -14,6 +14,8 @@ const localTime = z
     "Bitte wähle ein gültiges Datum zwischen 2000 und 2100.",
   );
 export const occurrenceSchema = z.enum(["auto", "earlier", "later"]);
+export const repeatedTimeMessage =
+  "Diese Uhrzeit kommt zweimal vor. Wähle das erste oder zweite Vorkommen.";
 export const calendarInputSchema = z.object({
   title: taskInputSchema.shape.title,
   time_zone: profileSchema.shape.time_zone,

@@ -40,6 +40,7 @@ export async function GoalPlanLinksScreen({
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">
       <PageHeader
+        eyebrow="Goals · Aufgaben und Termine"
         title={
           choosing ? `${planKindLabel[kind]} auswählen` : `Verknüpfte ${plural}`
         }

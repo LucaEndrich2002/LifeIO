@@ -54,7 +54,7 @@ describe("notification rules and safe navigation", () => {
     const input = budget();
     expect(
       notificationContent(notificationSchema.parse(input)).detail,
-    ).toContain("90,01 €");
+    ).toContain("90,01\u00a0€");
     input.context.spent_minor = "9000";
     expect(notificationSchema.safeParse(input).success).toBe(false);
     input.context.spent_minor = String(Number.MAX_SAFE_INTEGER);

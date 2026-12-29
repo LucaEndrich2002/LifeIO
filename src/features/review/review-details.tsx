@@ -1,8 +1,10 @@
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stat } from "@/components/ui/stat";
 import { TextLink } from "@/components/ui/text-link";
+import { countLabel } from "@/domain/count-label";
 import { formatEuro, monthLabel } from "@/domain/money";
 import { budgetStatus } from "@/domain/plans";
 import { goalProgress } from "@/domain/goals";
@@ -58,7 +60,7 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
           <SectionHeading id="review-money" title="Geld in dieser Woche" />
           <div className="grid gap-4 sm:grid-cols-2">
             <Stat
-              label={`Variable Ausgaben · ${data.expenses.current_count} Einträge`}
+              label={`Variable Ausgaben · ${countLabel(data.expenses.current_count, "Eintrag", "Einträge")}`}
               value={
                 data.expenses.current_count
                   ? formatEuro(data.expenses.current_minor)
@@ -67,7 +69,7 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
               testId="review-week-spent"
             />
             <Stat
-              label={`Vorwoche ab ${taskDateLabel(days.previous)} · ${data.expenses.previous_count} Einträge`}
+              label={`Vorwoche ab ${taskDateLabel(days.previous)} · ${countLabel(data.expenses.previous_count, "Eintrag", "Einträge")}`}
               value={
                 data.expenses.previous_count
                   ? formatEuro(data.expenses.previous_minor)
@@ -163,6 +165,9 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
                       )}{" "}
                       verbleibend
                     </p>
+                    {month.totals.variable > month.budget.amount_minor && (
+                      <Badge tone="destructive">Budget überschritten</Badge>
+                    )}
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
@@ -184,8 +189,13 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
             title="Deine Ziele zum Datenstand"
           />
           <p className="text-sm">
-            {data.goals.total} Ziele · {data.goals.milestones_completed} aktuell
-            noch erledigte Meilensteine mit Abschluss in dieser Woche.
+            {countLabel(data.goals.total, "Ziel", "Ziele")} ·{" "}
+            {countLabel(
+              data.goals.milestones_completed,
+              "Meilenstein",
+              "Meilensteine",
+            )}{" "}
+            in dieser Woche erledigt.
           </p>
           {!data.goals.total ? (
             <p className="text-sm text-muted-foreground">
@@ -212,11 +222,14 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
                     >
                       {goal.name}
                     </TextLink>
-                    <p className="text-sm">
-                      {goal.kind === "financial"
-                        ? `${formatEuro(goal.balance!)} von ${formatEuro(goal.target_minor!)}`
-                        : `${goal.milestone_completed} von ${goal.milestone_total} Meilensteinen erledigt`}
-                    </p>
+                    {(goal.kind === "financial" ||
+                      goal.milestone_total > 0) && (
+                      <p className="text-sm">
+                        {goal.kind === "financial"
+                          ? `${formatEuro(goal.balance!)} von ${formatEuro(goal.target_minor!)}`
+                          : `${goal.milestone_completed} von ${goal.milestone_total} Meilensteinen erledigt`}
+                      </p>
+                    )}
                     {progress !== null ? (
                       <Progress
                         value={progress}
@@ -250,8 +263,8 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
             {data.tasks.due_by_end} bis zum Ende der gewählten Woche fällig.
           </p>
           <p className="text-sm">
-            {data.tasks.completed} aktuell noch erledigte Aufgaben mit Abschluss
-            in dieser Woche.
+            In dieser Woche erledigt:{" "}
+            {countLabel(data.tasks.completed, "Aufgabe", "Aufgaben")}.
           </p>
           {!data.tasks.open ? (
             <p className="text-sm text-muted-foreground">
@@ -301,9 +314,18 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
             {data.time_zone}
           </p>
           <p className="text-sm">
-            {data.tasks.next_due} offene Aufgaben werden fällig ·{" "}
-            {data.goals.next_count} offene Ziele haben ihr Zieldatum ·{" "}
-            {data.events.next_count} Termine überschneiden diese Woche.
+            {countLabel(
+              data.tasks.next_due,
+              "offene Aufgabe wird fällig",
+              "offene Aufgaben werden fällig",
+            )}{" "}
+            ·{" "}
+            {countLabel(
+              data.goals.next_count,
+              "offenes Ziel hat sein Zieldatum",
+              "offene Ziele haben ihr Zieldatum",
+            )}{" "}
+            · {countLabel(data.events.next_count, "Termin", "Termine")}
           </p>
           <ul className="space-y-3">
             {data.goals.next_items.map((goal) => (

@@ -4,7 +4,7 @@ Stand: 12.10.2026. Begrenztes Inkrement für R14 und Entscheidung O05. Der Woche
 
 ## Bedienung und Auslöser
 
-Die private Seite `/account/notifications` ist über „Hinweise“ in der Kontonavigation und „Benachrichtigungen öffnen“ auf Home erreichbar. „Hinweise prüfen“ wertet die eigenen Angaben ausdrücklich auf Klick aus. Öffnen, Vorladen, Filterwechsel und Neuladen lesen ausschließlich bereits gespeicherte Hinweise. Eine leere Liste bedeutet deshalb nicht, dass die aktuellen Angaben schon geprüft wurden.
+Die private Seite `/account/notifications` ist über „Hinweise“ in der Kontonavigation und „Hinweise öffnen“ auf Home (bis 30.12.2026 „Benachrichtigungen öffnen“) erreichbar. „Hinweise prüfen“ wertet die eigenen Angaben ausdrücklich auf Klick aus. Öffnen, Vorladen, Filterwechsel und Neuladen lesen ausschließlich bereits gespeicherte Hinweise. Eine leere Liste bedeutet deshalb nicht, dass die aktuellen Angaben schon geprüft wurden.
 
 O05 ist für diese V1-Ausprägung konkretisiert:
 

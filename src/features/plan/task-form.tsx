@@ -127,6 +127,10 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
             <p className="break-words rounded-lg border bg-card p-4 text-sm">
               {initial.title}
             </p>
+            <p className="text-sm text-muted-foreground">
+              Du kannst die Aufgabe danach nicht wiederherstellen. Ihre
+              Verknüpfungen mit Zielen enden.
+            </p>
             <ConfirmCheckbox
               name="confirm"
               value="yes"
@@ -137,6 +141,15 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
             </ConfirmCheckbox>
           </>
         )}
+        <FormAlert
+          message={state.message}
+          // A new task has no saved state, and leaving the form drops the input.
+          recoveryHref={
+            state.errors || initial.operation === "create"
+              ? undefined
+              : destination
+          }
+        />
         <Button
           disabled={pending}
           aria-label={compact ? `${label}: ${initial.title}` : undefined}
@@ -153,15 +166,6 @@ export function TaskForm({ initial }: { initial: TaskInitial }) {
           {pending ? "Speichern …" : label}
         </Button>
       </fieldset>
-      <FormAlert
-        message={state.message}
-        // A new task has no saved state, and leaving the form drops the input.
-        recoveryHref={
-          state.errors || initial.operation === "create"
-            ? undefined
-            : destination
-        }
-      />
       {!compact && <TextLink href={destination}>Abbrechen und zurück</TextLink>}
     </form>
   );

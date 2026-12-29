@@ -4,6 +4,7 @@ import {
   calendarInputSchema,
   calendarQuerySchema,
   calendarDaySchema,
+  repeatedTimeMessage,
   type CalendarEvent,
   type CalendarQuery,
   type occurrenceSchema,
@@ -39,10 +40,7 @@ export function resolveCalendarTime(
     earlier.epochNanoseconds !== later.epochNanoseconds &&
     occurrence === "auto"
   )
-    throw new CalendarTimeError(
-      field,
-      "Diese Uhrzeit kommt zweimal vor. Wähle das erste oder zweite Vorkommen.",
-    );
+    throw new CalendarTimeError(field, repeatedTimeMessage);
   return (occurrence === "later" ? later : earlier).toInstant().toString();
 }
 export function calendarInstants(input: z.output<typeof calendarInputSchema>) {

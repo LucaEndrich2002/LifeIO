@@ -85,6 +85,15 @@ export function MilestoneForm({ initial }: { initial: MilestoneInitial }) {
             </ConfirmCheckbox>
           </>
         )}
+        <FormAlert
+          message={state.message}
+          // A new entry has no saved state, and leaving the form drops the input.
+          recoveryHref={
+            state.errors || initial.operation === "create"
+              ? undefined
+              : destination
+          }
+        />
         {compact ? (
           <Button
             variant="secondary"
@@ -99,15 +108,6 @@ export function MilestoneForm({ initial }: { initial: MilestoneInitial }) {
           </Button>
         )}
       </fieldset>
-      <FormAlert
-        message={state.message}
-        // A new entry has no saved state, and leaving the form drops the input.
-        recoveryHref={
-          state.errors || initial.operation === "create"
-            ? undefined
-            : destination
-        }
-      />
       {!compact && <TextLink href={destination}>Abbrechen und zurück</TextLink>}
     </form>
   );

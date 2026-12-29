@@ -26,6 +26,7 @@ type Props = {
 
 export function HomeAiInsight(props: Props) {
   const { query } = props;
+  const configured = !!aiConfig();
   return (
     <section id="home-ai" aria-labelledby="home-ai-title">
       <Card>
@@ -38,9 +39,9 @@ export function HomeAiInsight(props: Props) {
             Dein Überblick mit Life AI
           </CardTitle>
           <CardDescription>
-            Wähle einen Bereich, prüfe die Vorschau und entscheide dann, ob du
-            die Daten an OpenAI senden möchtest. Deine Erklärung erscheint hier.
-            Beim Öffnen oder Wechseln wird noch nichts gesendet.
+            {configured
+              ? "Wähle einen Bereich, prüfe die Vorschau und entscheide dann, ob du die Daten an OpenAI senden möchtest. Deine Erklärung erscheint hier. Beim Öffnen oder Wechseln wird noch nichts gesendet."
+              : "Erklärungen von Life AI gibt es noch nicht. Du kannst dir schon ansehen, welche Angaben später dafür verwendet würden. Es wird nichts gesendet."}
           </CardDescription>
         </CardHeader>
         <nav
@@ -58,7 +59,9 @@ export function HomeAiInsight(props: Props) {
               [
                 "goals",
                 "Meine Ziele einordnen",
-                `Angezeigte Zielseite ${query.goal_page + 1}`,
+                query.goal_page
+                  ? `Ziele auf Seite ${query.goal_page + 1}`
+                  : "Sparziele und persönliche Ziele",
               ],
             ] as const
           ).map(([insight, label, detail]) => (
@@ -106,8 +109,8 @@ export async function HomeAiPreview({ client, query, now }: Props) {
   if (result.status === "idle")
     return (
       <p className="text-sm text-muted-foreground">
-        Noch kein Bereich ausgewählt. Die Hinweise oben beruhen auf festen
-        Regeln und benötigen keine KI-Anfrage.
+        Noch kein Bereich ausgewählt. Die Hinweise weiter oben beruhen auf
+        festen Regeln und kommen ohne KI aus.
       </p>
     );
   if (result.status === "unavailable")

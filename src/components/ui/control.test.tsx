@@ -130,3 +130,17 @@ describe("Eingaben nach dem Absenden", () => {
     expect(screen.getByLabelText("second")).not.toBeChecked();
   });
 });
+
+// CSS counts every dropdown and checkbox as read-only.
+it("greys out locked text fields only, not dropdowns", () => {
+  render(
+    <>
+      <Input aria-label="Text" />
+      <Select aria-label="Auswahl" />
+    </>,
+  );
+  expect(screen.getByLabelText("Text")).toHaveClass("read-only:bg-muted");
+  expect(screen.getByLabelText("Auswahl")).not.toHaveClass(
+    "read-only:bg-muted",
+  );
+});

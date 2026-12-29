@@ -19,6 +19,8 @@ export type PlanInitial = {
   month: string;
   end_month: string;
   start_month: string;
+  /** Possible until the first month is over. */
+  removable?: boolean;
   return_month: string;
   /** Amount of the version that applies again after a removal. */
   previous_amount?: number;
@@ -123,7 +125,7 @@ export function PlanForm({
               : initial.operation === "remove"
                 ? `Für irrtümlich angelegte Einträge. Der Eintrag zählt dann in keinem Monat mehr.${initial.previous_amount === undefined ? "" : ` Die vorherige Fassung mit ${formatEuro(initial.previous_amount)} gilt dann wieder, ${initial.end_month ? `bis einschließlich ${monthLabel(initial.end_month)}` : "ohne Endmonat"}.`}`
                 : initial.operation === "change"
-                  ? "Der neue Betrag gilt ab einem späteren Monat innerhalb der bisherigen Laufzeit. Monate davor behalten ihre bisherigen Werte. Die bisherigen Angaben werden als Verlauf aufbewahrt."
+                  ? `Der neue Betrag gilt ab einem späteren Monat innerhalb der bisherigen Laufzeit. Monate davor behalten ihre bisherigen Werte. Die bisherigen Angaben werden als Verlauf aufbewahrt.${initial.removable ? " Stimmt schon der erste Monat nicht, entferne den Eintrag unter „Fixkosten verwalten“ und lege ihn neu an." : ""}`
                   : "Die Fixkosten zählen in jedem gültigen Monat einmal. Der letzte Monat zählt noch mit; ohne Endmonat läuft die Planung weiter. Erfasse diese Beträge nicht zusätzlich als variable Ausgabe."}
         </p>
         {fields.map((field) => (
@@ -133,7 +135,7 @@ export function PlanForm({
             label={field.label}
             help={
               field.name === "amount"
-                ? "Positiv, höchstens 999.999.999,99 €. Komma oder Punkt, ohne Tausendertrennzeichen."
+                ? "Positiv und unter 1 Milliarde €. Komma oder Punkt, ohne Tausendertrennzeichen."
                 : undefined
             }
             helpId={field.name === "amount" ? "amount-help" : undefined}
@@ -175,6 +177,17 @@ export function PlanForm({
                 : "Dieses Monatsbudget endgültig löschen. Meine Ausgaben bleiben erhalten."}
           </ConfirmCheckbox>
         )}
+        <FormAlert
+          message={state.message}
+          recoveryHref={
+            state.errors || (kind === "fixed" && initial.operation === "create")
+              ? undefined
+              : kind === "fixed"
+                ? `/account/money/fixed?month=${initial.return_month}`
+                : // The month that already has a budget may be another one.
+                  `/account/money?month=${values.month || initial.return_month}#budget`
+          }
+        />
         <Button
           disabled={pending}
           size="lg"
@@ -194,17 +207,6 @@ export function PlanForm({
                     : "Budget speichern"}
         </Button>
       </fieldset>
-      <FormAlert
-        message={state.message}
-        recoveryHref={
-          state.errors || (kind === "fixed" && initial.operation === "create")
-            ? undefined
-            : kind === "fixed"
-              ? `/account/money/fixed?month=${initial.return_month}`
-              : // The month that already has a budget may be another one.
-                `/account/money?month=${values.month || initial.return_month}#budget`
-        }
-      />
       <TextLink href={`/account/money?month=${initial.return_month}`}>
         Abbrechen und zurück
       </TextLink>

@@ -8,6 +8,7 @@ import { taskDateLabel, taskPriorities } from "@/domain/tasks";
 import { calendarStamp } from "@/domain/calendar-time";
 import { askAiPlan } from "@/server/ai-actions";
 import { ExplanationForm } from "@/features/ai/explanation-form";
+import { Badge } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { TextLink } from "@/components/ui/text-link";
@@ -79,9 +80,9 @@ export function PlanExplanationForm({
                         Priorität: {taskPriorities[task.priority]} · Fällig:{" "}
                         {taskDateLabel(task.due_on)}
                       </p>
-                      <p className="text-muted-foreground">
-                        {task.overdue ? "Überfällig" : "Noch nicht überfällig"}
-                      </p>
+                      {task.overdue && (
+                        <Badge tone="destructive">Überfällig</Badge>
+                      )}
                     </li>
                   ))}
                 </ul>

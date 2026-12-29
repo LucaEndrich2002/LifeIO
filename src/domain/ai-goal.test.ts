@@ -11,7 +11,7 @@ describe("AI goal contract", () => {
   it("renders original integer amounts, dates and the deadline comparison", () => {
     expect(aiGoalFactsSchema.parse(goalFacts)).toEqual(goalFacts);
     const rows = Object.fromEntries(aiGoalRows(goalFacts));
-    expect(rows.Zielbetrag).toBe("10.000,00 €");
+    expect(rows.Zielbetrag).toBe("10.000,00\u00a0€");
     expect(rows["Noch benötigte Beiträge"]).toBe("13");
     expect(rows["Voraussichtlich erreicht"]).toBe("31. Oktober 2027");
     expect(rows.Terminvergleich).toContain("nach dem Zieldatum");

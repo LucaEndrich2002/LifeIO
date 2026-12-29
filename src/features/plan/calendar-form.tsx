@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import type { z } from "zod";
 import {
   calendarHref,
+  repeatedTimeMessage,
   type calendarMutationSchema,
   type calendarInputSchema,
 } from "@/domain/calendar";
@@ -55,14 +56,20 @@ export function CalendarForm({
       >
         <legend className="sr-only">Termindaten</legend>
         {removing ? (
-          <ConfirmCheckbox
-            name="confirm"
-            value="yes"
-            checked={confirmed}
-            onChange={(e) => setConfirmed(e.target.checked)}
-          >
-            Diesen Termin löschen
-          </ConfirmCheckbox>
+          <>
+            <p className="text-sm text-muted-foreground">
+              Du kannst den Termin danach nicht wiederherstellen. Seine
+              Verknüpfungen mit Zielen enden.
+            </p>
+            <ConfirmCheckbox
+              name="confirm"
+              value="yes"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            >
+              Diesen Termin löschen
+            </ConfirmCheckbox>
+          </>
         ) : (
           <>
             <Field
@@ -109,6 +116,9 @@ export function CalendarForm({
               const name = `${part}_local`;
               const occurrence = `${part}_occurrence`;
               const label = part === "start" ? "Beginn" : "Ende";
+              const asks =
+                values[occurrence] !== "auto" ||
+                state.errors?.[name] === repeatedTimeMessage;
               return (
                 <div key={part} className="space-y-4">
                   <Field id={name} label={label} error={state.errors?.[name]}>
@@ -130,41 +140,48 @@ export function CalendarForm({
                       />
                     )}
                   </Field>
-                  <Field
-                    id={occurrence}
-                    label={`${label}: bei doppelter Uhrzeit`}
-                    describedBy="event-occurrence-help"
-                  >
-                    {(control) => (
-                      <Select
-                        {...control}
-                        name={occurrence}
-                        value={values[occurrence]}
-                        onChange={({ target: { value } }) =>
-                          setValues((current) => ({
-                            ...current,
-                            [occurrence]: value,
-                          }))
-                        }
-                      >
-                        <option value="auto">Nur eindeutige Uhrzeit</option>
-                        <option value="earlier">Erstes Vorkommen</option>
-                        <option value="later">Zweites Vorkommen</option>
-                      </Select>
-                    )}
-                  </Field>
+                  {asks ? (
+                    <Field
+                      id={occurrence}
+                      label={`${label}: bei doppelter Uhrzeit`}
+                      help="Bei der Zeitumstellung kommt diese Uhrzeit zweimal vor."
+                    >
+                      {(control) => (
+                        <Select
+                          {...control}
+                          name={occurrence}
+                          value={values[occurrence]}
+                          onChange={({ target: { value } }) =>
+                            setValues((current) => ({
+                              ...current,
+                              [occurrence]: value,
+                            }))
+                          }
+                        >
+                          <option value="auto">Nur eindeutige Uhrzeit</option>
+                          <option value="earlier">Erstes Vorkommen</option>
+                          <option value="later">Zweites Vorkommen</option>
+                        </Select>
+                      )}
+                    </Field>
+                  ) : (
+                    <input type="hidden" name={occurrence} value="auto" />
+                  )}
                 </div>
               );
             })}
-            <p
-              id="event-occurrence-help"
-              className="text-sm text-muted-foreground"
-            >
-              Bei der Zeitumstellung können Uhrzeiten fehlen oder zweimal
-              vorkommen. Fehlende Uhrzeiten werden nicht automatisch verschoben.
-            </p>
           </>
         )}
+        <FormAlert
+          message={state.message}
+          // Only a conflict needs the saved state; a new event has none, and leaving
+          // the form drops the input.
+          recoveryHref={
+            state.errors || initial.operation === "create"
+              ? undefined
+              : calendarHref(initial)
+          }
+        />
         <Button
           disabled={pending}
           variant={removing ? "destructive" : "primary"}
@@ -178,16 +195,6 @@ export function CalendarForm({
               : "Termin speichern"}
         </Button>
       </fieldset>
-      <FormAlert
-        message={state.message}
-        // Only a conflict needs the saved state; a new event has none, and leaving
-        // the form drops the input.
-        recoveryHref={
-          state.errors || initial.operation === "create"
-            ? undefined
-            : calendarHref(initial)
-        }
-      />
       <TextLink href={calendarHref(initial)}>Abbrechen und zurück</TextLink>
     </form>
   );

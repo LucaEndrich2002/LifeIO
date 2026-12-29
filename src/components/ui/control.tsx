@@ -10,7 +10,9 @@ import {
 import { cn } from "@/lib/utils";
 
 const controlClasses =
-  "min-h-12 w-full min-w-0 rounded-md border border-input-border bg-card px-3 text-base text-foreground read-only:bg-muted disabled:opacity-60";
+  "min-h-12 w-full min-w-0 rounded-md border border-input-border bg-card px-3 text-base text-foreground aria-invalid:border-destructive disabled:opacity-60";
+// Text fields only: CSS counts every dropdown as read-only.
+const textClasses = `${controlClasses} read-only:bg-muted`;
 
 // Firefox and desktop Safari have no month picker and show a text field, where
 // these apply. Browsers with a picker ignore placeholder and pattern.
@@ -74,7 +76,7 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
       ref={useControl<HTMLInputElement>(props)}
-      className={cn(controlClasses, className)}
+      className={cn(textClasses, className)}
       {...(props.type === "month" && monthFormat)}
       {...props}
     />
@@ -85,7 +87,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       ref={useControl<HTMLTextAreaElement>(props)}
-      className={cn(controlClasses, "py-3", className)}
+      className={cn(textClasses, "py-3", className)}
       {...props}
     />
   );

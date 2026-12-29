@@ -162,10 +162,11 @@ test("calendar rejects missing and repeated wall times and preserves an explicit
     await expect(page.getByLabel("Beginn", { exact: true })).toHaveValue(
       "2026-10-25T02:30",
     );
+    const second = page.getByLabel("Ende: bei doppelter Uhrzeit");
+    await expect(second).toHaveCount(0);
     await page.getByLabel("Ende", { exact: true }).fill("2026-10-25T02:00");
-    await page
-      .getByLabel("Ende: bei doppelter Uhrzeit")
-      .selectOption("earlier");
+    await page.getByRole("button", { name: "Termin speichern" }).click();
+    await second.selectOption("earlier");
     await page.getByRole("button", { name: "Termin speichern" }).click();
     await expect(
       page.getByText("Das Ende muss nach dem Beginn liegen."),

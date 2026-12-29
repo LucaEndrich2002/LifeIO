@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { useFirstError } from "@/components/ui/use-first-error";
 import type { AuthMode, FormState } from "@/features/auth/form-state";
 
 export function AuthForm({
@@ -20,6 +21,7 @@ export function AuthForm({
   const [state, formAction, pending] = useActionState(action, {
     status: "idle",
   });
+  const formRef = useFirstError(state);
   const [values, setValues] = useState({
     email: state.email ?? "",
     currentPassword: "",
@@ -83,6 +85,7 @@ export function AuthForm({
   ];
   return (
     <form
+      ref={formRef}
       action={formAction}
       onSubmit={(event) => {
         if (pending) event.preventDefault();

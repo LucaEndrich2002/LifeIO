@@ -22,6 +22,7 @@ describe("exact EUR amounts", () => {
     [" 2800,5 ", 280050],
     ["999999999,99", 99999999999],
     ["50 €", 5000],
+    ["50\u00a0€", 5000],
     ["12,50\u00a0€", 1250],
     ["0", 0],
   ])("parses %s by place value", (input, expected) =>
@@ -49,6 +50,13 @@ describe("exact EUR amounts", () => {
   it("enforces positive entries and allows zero only for goal progress/contributions", () => {
     expect(euroAmount().safeParse("0").success).toBe(false);
     expect(euroAmount(true).parse("0")).toBe(0);
+    // The example must be an amount the form itself accepts.
+    const empty = euroAmount().safeParse(" ").error!.issues[0]!.message;
+    expect(empty).toBe("Bitte gib einen Betrag ein, zum Beispiel 2800,50.");
+    expect(euroAmount().parse("2800,50")).toBe(280050);
+    expect(euroAmount().safeParse("2.800,50").error!.issues[0]!.message).toBe(
+      "Bitte gib einen positiven Betrag unter 1 Milliarde € ein, zum Beispiel 2800,50. Höchstens zwei Nachkommastellen, ohne Tausendertrennzeichen.",
+    );
     expect(
       incomeSchema.safeParse({
         decision: "saved",
@@ -70,8 +78,8 @@ describe("exact EUR amounts", () => {
   it("sums exactly, preserves negative balances and detects unsafe arithmetic", () => {
     expect(sumMinor([280000, 20000])).toBe(300000);
     expect(sumMinor([10, 20])).toBe(30);
-    expect(formatEuro(sumMinor([10000, -20000, -5000]))).toBe("−150,00 €");
-    expect(formatEuro(99999999999)).toBe("999.999.999,99 €");
+    expect(formatEuro(sumMinor([10000, -20000, -5000]))).toBe("−150,00\u00a0€");
+    expect(formatEuro(99999999999)).toBe("999.999.999,99\u00a0€");
     expect(amountInput(1099)).toBe("10,99");
     expect(() => sumMinor([Number.MAX_SAFE_INTEGER, 1])).toThrow();
   });

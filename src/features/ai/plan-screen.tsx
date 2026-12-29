@@ -12,6 +12,7 @@ export async function AiPlanScreen() {
     return (
       <div className="mx-auto w-full max-w-4xl space-y-8">
         <PageHeader
+          eyebrow="Life AI · Woche"
           title="Wochenübersicht nicht verfügbar"
           description="Deine Aufgaben und Termine konnten gerade nicht vollständig geladen werden."
           actions={

@@ -115,14 +115,14 @@ export function ExplanationForm<S extends State>({
   }, [state]);
   return (
     <div className="space-y-6">
-      {children}
       {!configured && (
-        <Callout role="status">
+        <Callout role="status" tone="info">
           Die KI-Verbindung ist noch nicht eingerichtet. Du kannst deine{" "}
           {text.unavailable} prüfen; das Senden an OpenAI ist noch nicht
           verfügbar.
         </Callout>
       )}
+      {children}
       <form action={action} autoComplete="off" className="space-y-4">
         {Object.entries(hiddenFields).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
@@ -242,7 +242,7 @@ export function ExplanationForm<S extends State>({
             </Card>
           </section>
         )}
-        {!pending && state.status === "idle" && (
+        {!pending && configured && state.status === "idle" && (
           <p className="text-sm text-muted-foreground">
             Noch keine KI-Erklärung. Prüfe zuerst die Daten und entscheide dann,
             ob du sie senden möchtest.

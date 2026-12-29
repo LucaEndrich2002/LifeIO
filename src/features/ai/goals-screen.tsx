@@ -20,6 +20,7 @@ export async function AiGoalsScreen({ page = "0" }: { page?: string }) {
     return (
       <div className="mx-auto w-full max-w-4xl space-y-8">
         <PageHeader
+          eyebrow="Life AI · Ziele"
           title="Zielübersicht nicht verfügbar"
           description="Deine Ziele konnten gerade nicht vollständig geladen werden."
           actions={

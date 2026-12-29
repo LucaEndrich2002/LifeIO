@@ -5,6 +5,7 @@ import {
   dateSchema,
   moneySnapshotSchema,
 } from "@/domain/transactions";
+import { countLabel } from "@/domain/count-label";
 import { formatEuro, monthLabel, monthSchema } from "@/domain/money";
 import { taskPrioritySchema } from "@/domain/tasks";
 
@@ -195,7 +196,7 @@ export function weeklyInsights(data: WeeklySnapshot) {
     hints.push({
       id: "due-tasks",
       title: "Offene Aufgaben mit vergangener Fälligkeit",
-      detail: `${data.tasks.due_by_end} zum Datenstand offene Aufgaben waren bis zum Ende dieser Woche fällig.`,
+      detail: `${countLabel(data.tasks.due_by_end, "zum Datenstand offene Aufgabe war", "zum Datenstand offene Aufgaben waren")} bis zum Ende dieser Woche fällig.`,
       href: "/account/plan?view=all&status=open",
     });
   const expense = data.expenses;
@@ -215,14 +216,14 @@ export function weeklyInsights(data: WeeklySnapshot) {
     hints.push({
       id: "contributions",
       title: "Einzahlungen für deine Sparziele",
-      detail: `${formatEuro(data.goals.contributions_minor)} aus ${data.goals.contribution_count} nicht stornierten Einzahlungen mit Buchungsdatum in dieser Woche.`,
+      detail: `${formatEuro(data.goals.contributions_minor)} aus ${countLabel(data.goals.contribution_count, "nicht stornierten Einzahlung", "nicht stornierten Einzahlungen")} mit Buchungsdatum in dieser Woche.`,
       href: "/account/goals",
     });
   if (data.tasks.completed)
     hints.push({
       id: "completed",
       title: "Aufgaben erledigt",
-      detail: `${data.tasks.completed} aktuell noch erledigte Aufgaben wurden in dieser Woche abgeschlossen.`,
+      detail: `In dieser Woche erledigt: ${countLabel(data.tasks.completed, "Aufgabe", "Aufgaben")}.`,
       href: "/account/plan?status=completed",
     });
   if (

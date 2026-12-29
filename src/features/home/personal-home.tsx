@@ -7,7 +7,7 @@ import { Stat } from "@/components/ui/stat";
 import { TextLink } from "@/components/ui/text-link";
 import { homeQuerySchema, homePeriod, type HomeSearch } from "@/domain/home";
 import { formatEuro, monthLabel } from "@/domain/money";
-import { availableMinor } from "@/domain/transactions";
+import { availableMinor, missingBasis } from "@/domain/transactions";
 import { taskDateLabel, taskPriorities } from "@/domain/tasks";
 import { calendarStamp } from "@/domain/calendar-time";
 import { requireMoneyAccount } from "@/server/money";
@@ -54,7 +54,7 @@ export async function PersonalHome({ query }: { query: HomeSearch }) {
               Wochenrückblick öffnen
             </TextLink>
             <TextLink href="/account/notifications" className="font-medium">
-              Benachrichtigungen öffnen
+              Hinweise öffnen
             </TextLink>
           </>
         }
@@ -218,7 +218,9 @@ export async function PersonalHome({ query }: { query: HomeSearch }) {
                     className="flex flex-wrap justify-between gap-2"
                   >
                     <dt>{label}</dt>
-                    <dd className="font-medium tabular-nums">{value}</dd>
+                    <dd className="ml-auto text-right font-medium tabular-nums">
+                      {value}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -237,7 +239,7 @@ export async function PersonalHome({ query }: { query: HomeSearch }) {
                 Kein Kontostand.{" "}
                 {complete
                   ? "Fehlende Einträge können den Planwert verändern."
-                  : "Es fehlen Einnahmen oder Angaben zu Fixkosten."}
+                  : `Es fehlen ${missingBasis(data.money)}.`}
               </p>
               <TextLink href={moneyHref} className="font-medium">
                 Monatsdetails in Money

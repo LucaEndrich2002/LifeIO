@@ -285,9 +285,16 @@ export function OnboardingForm({
         {step !== "review" && step !== "tasks" && decision === "saved" && (
           <p className="text-xs text-muted-foreground">
             Alle Beträge in Euro. Komma oder Punkt als Dezimalzeichen, ohne
-            Tausendertrennzeichen. Höchstens 999.999.999,99 € je Betrag.
+            Tausendertrennzeichen. Jeder Betrag muss unter 1 Milliarde € liegen.
           </p>
         )}
+        <FormAlert
+          message={state.message}
+          recoveryHref={
+            state.errors ? undefined : `/account/onboarding/${step}`
+          }
+          recoveryLabel="Aktuellen Stand neu laden"
+        />
         <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending
             ? "Speichern …"
@@ -296,11 +303,6 @@ export function OnboardingForm({
               : "Speichern und weiter"}
         </Button>
       </fieldset>
-      <FormAlert
-        message={state.message}
-        recoveryHref={state.errors ? undefined : `/account/onboarding/${step}`}
-        recoveryLabel="Aktuellen Stand neu laden"
-      />
     </form>
   );
 }

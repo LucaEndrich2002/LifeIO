@@ -65,6 +65,7 @@ export async function MilestoneScreen({
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
       <PageHeader
+        eyebrow="Goals · Meilensteine"
         title={
           id === "new"
             ? "Meilenstein anlegen"

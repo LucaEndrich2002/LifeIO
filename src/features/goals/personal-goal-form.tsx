@@ -69,19 +69,19 @@ export function PersonalGoalForm({
         <p className="text-sm text-muted-foreground">
           Deinen Fortschritt hältst du anschließend mit Meilensteinen fest.
         </p>
+        <FormAlert
+          message={state.message}
+          // A new entry has no saved state, and leaving the form drops the input.
+          recoveryHref={
+            state.errors || initial.operation === "create"
+              ? undefined
+              : destination
+          }
+        />
         <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending ? "Speichern …" : "Persönliches Ziel speichern"}
         </Button>
       </fieldset>
-      <FormAlert
-        message={state.message}
-        // A new entry has no saved state, and leaving the form drops the input.
-        recoveryHref={
-          state.errors || initial.operation === "create"
-            ? undefined
-            : destination
-        }
-      />
       <TextLink href={destination}>Abbrechen und zurück</TextLink>
     </form>
   );

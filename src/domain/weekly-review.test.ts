@@ -102,7 +102,7 @@ describe("weekly review version 1", () => {
     expect(weeklyInsights(data).map((h) => h.id)).toEqual(["basis"]);
     data.expenses.previous_count = 1;
     data.expenses.previous_minor = 15000;
-    expect(weeklyInsights(data)[0]?.detail).toContain("50,00 € weniger");
+    expect(weeklyInsights(data)[0]?.detail).toContain("50,00\u00a0€ weniger");
   });
   it("prioritizes at most three reproducible hints and tests the exact 90 percent boundary", () => {
     const data = snapshot(),
@@ -136,7 +136,7 @@ describe("weekly review version 1", () => {
       "due-tasks",
       "expenses",
     ]);
-    expect(hints[2]?.detail).toContain("1,01 € mehr");
+    expect(hints[2]?.detail).toContain("1,01\u00a0€ mehr");
     expect(weeklyInsights(structuredClone(data))).toEqual(hints);
     month.totals.variable = 10002;
     expect(weeklyInsights(data)[0]?.title).toBe("Monatsbudget überschritten");
@@ -149,7 +149,7 @@ describe("weekly review version 1", () => {
       previous_minor: Number.MAX_SAFE_INTEGER - 1,
       previous_count: 1,
     };
-    expect(weeklyInsights(data)[0]?.detail).toContain("0,01 € mehr");
+    expect(weeklyInsights(data)[0]?.detail).toContain("0,01\u00a0€ mehr");
     const input = snapshotInput();
     input.expenses.current_minor = "9007199254740991";
     expect(weeklySnapshotSchema.parse(input).expenses.current_minor).toBe(

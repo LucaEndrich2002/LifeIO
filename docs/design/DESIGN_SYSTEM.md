@@ -82,7 +82,7 @@ Entfernt: `AccountShell`, `LinkPages`, `AreaLink` sowie doppelte Feldklassen.
 
 - Jede Seite beginnt mit `PageHeader` (Eyebrow „Bereich · Kontext“); Titeltexte bleiben wörtlich.
 - Listen: `ul`/`li` als Karte (`rounded-lg border bg-card p-4`), Metazeile `text-sm text-muted-foreground`, Aktionen als `TextLink`s, destruktive mit `tone="destructive"`.
-- Formulare: `Field` je Steuerelement, Submit als `Button size="lg"` (mobil volle Breite), `FormAlert` direkt über den Aktionen, Abbrechen als `TextLink`; `fieldset disabled` für Pending.
+- Formulare: `Field` je Steuerelement, Submit als `Button size="lg"` (mobil volle Breite), `FormAlert` direkt über den Aktionen (geprüft in `src/components/ui/form-alert-position.test.ts`), Abbrechen als `TextLink`; `fieldset disabled` für Pending.
 - Leerzustände: in der öffentlichen Vorschau als `EmptyState` in einer Karte, im Kontobereich als `Card` mit `<p>`. Pro `main` höchstens eine Statuszeile (`role="status"`).
 - Bedeutungshinweise („Budget überschritten“, „Überfällig“ usw.) als `Badge` mit Text.
 - Dashboards: KPI-Reihe aus `Stat`-Karten, ab `lg` zwei Spalten, Ziele mit `Progress`, Hinweise als `Callout`.
@@ -110,8 +110,25 @@ Offen:
 
 - Die 124 Auth-E2E-Fälle (Docker/Supabase) bestanden am 28.11.2026 in CI auf beiden Branches, nachdem die 404-Seite ihre `main`-Landmark zurückbekommen hatte ([Lauf](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974648)).
 - Restore-Proben wurden lokal nicht ausgeführt; in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026) bestanden sie, auch die Browserproben am Restore-Ziel auf Desktop und Mobil.
-- Sichtprüfung der privaten Seiten unter `/account/*`: lokal keine Datenbank; Auth-E2E in CI am 28.11.2026 bestanden. Ihre Screenshots (Artefakt `playwright-report`, 7 Tage aufbewahrt, also bis etwa 5.12.2026, `.github/workflows/ci.yml:97-106`) hat noch niemand angesehen. Ohne Screenshot bleiben Passwortseite sowie Lade- und Fehlerzustände.
+- Sichtprüfung der privaten Seiten: erledigt am 30.12.2026, siehe unten.
 - Die Aufnahmen der Home-Studie zeigen das alte Design: [HOME_COMPREHENSION_TEST.md](../HOME_COMPREHENSION_TEST.md).
+
+### Sichtprüfung der privaten Seiten am 30.12.2026
+
+Grundlage: 206 Bilder der Online-Testumgebung (Commit `5298de3`) mit erfundenen Konten, jede private Seite an Computer und Handy, hell und dunkel, dazu leere Zustände und Fehlermeldungen. Vier Durchsichten ergaben 80 Funde, eine fünfte prüfte jeden gegen Code und Dokumente: 51 bestätigt (mehrere davon doppelt), 14 Geschmack, 13 so gewollt, 2 widerlegt.
+
+Behoben:
+
+- Auswahlfelder sahen gesperrt aus, weil `:read-only` in CSS auch jedes `select` trifft. Der graue Grund gilt nur noch für Textfelder.
+- Falsche Felder haben jetzt einen roten Rand, auch auf den Anmeldeseiten geht der Fokus ins erste falsche Feld, und die Meldung steht in jedem Formular über dem Knopf.
+- Rohe Datumsangaben (`2026-12-24`) beim Löschen und bei Einzahlungen, abgeschnittene Monatsfelder am Handy, ein `€` allein in der nächsten Zeile.
+- Fehlende Marken für überschrittene Budgets, überfällige Aufgaben und überschrittene Zieldaten im Wochenrückblick, auf den KI-Seiten, bei Verknüpfungen und im persönlichen Ziel.
+- Irreführende Texte: „Zur Anmeldung“ für Angemeldete, „bestimmt später“ bei der Zeitzone, Beispielbeträge mit den verbotenen Tausenderpunkten, „0 von 0 Meilensteinen“, falsche Mehrzahl bei 1, zwei Namen für die Hinweise.
+- Die Auswahl für doppelte Uhrzeiten erscheint nur noch, wenn die Uhrzeit wirklich zweimal vorkommt.
+- Dass es noch keine KI-Erklärungen gibt, steht vor den Daten und auf Home.
+- Fehlende Eyebrows, Wochentage und „Heute“ im Kalender.
+
+Bewusst belassen: überfällige Aufgaben zählen nicht zur Karte „Heute“, ein überzogenes Budget zeigt einen negativen Rest, UTC-Abstände bei Terminen, Hinweise in der Vergangenheitsform, graue leere Kästchen im dunklen Modus (vom Browser gezeichnet), keine Zahl ungelesener Hinweise in der Navigation. In der Zielliste fehlt die Marke „Zieldatum überschritten“, weil sie dort ohne Meilensteinstand auch erreichte Ziele träfe; im Ziel und auf Home steht sie.
 
 ### Kosmetische Restpunkte des Abschluss-Reviews
 
@@ -125,7 +142,7 @@ Quelle: Abschluss-Review des Redesign-Branches (`8000444..5e1537e`) und Re-Revie
 - Uneinheitliches Dimmen bei „pending“: Money-, Onboarding- und Plan-Formulare dimmen das ganze Fieldset samt Erklärtext (`disabled:opacity-60`, z. B. `src/features/money/plan-form.tsx:93`), die Goals-Formulare nicht (z. B. `src/features/goals/milestone-form.tsx:40`). Offen.
 - Ungenutztes API: `Pagination.firstLabel` hat nur einen Testaufruf (`src/components/ui/pagination.tsx:26`), `EmptyState.action` keinen Aufrufer (`src/components/empty-state.tsx:18`). Offen, bewusst belassen.
 - Spec `docs/superpowers/specs/2026-11-27-redesign-klarer-kompass-design.md:96` nennt noch `pb-24` an `main`. Im Konto gilt das seit dem 26.12.2026 wieder, in der Vorschau hält seit `2b8540a` die Fußzeile den Abstand. Offen.
-- „Überfällig“ (`src/features/ai/plan-form.tsx:83`) und „Monatsbudget überschritten.“ (`src/features/ai/month-facts.tsx:52`) stehen als Text ohne `Badge`. Das widerspricht dem Seitenmuster „Bedeutungshinweise als `Badge` mit Text“. Offen, vom Review als optional belassen.
+- „Überfällig“ und „Monatsbudget überschritten“ auf den KI-Seiten standen als Text ohne `Badge`. Behoben am 30.12.2026.
 - Code- und Strukturkosmetik, vom Review als „belassen“ eingestuft, unverändert: `Badge` importiert `Tone` aus `callout.tsx` (`src/components/ui/badge.tsx:3`), handgebaute Karte im Task-Formular (`src/features/plan/task-form.tsx:119`), uneinheitliche Kartenstruktur (u. a. `src/features/onboarding/financial-summary.tsx`), `Stat`-Erklärung als eigenes `<p>`. Rund 30 weitere, als harmlos eingestufte Kleinigkeiten stehen nur im Review.
 - `design-system/lifeos/MASTER.md` ist englisch, einzelne Einträge sind deutsch (z. B. „Prüfung im Dev-Server“, `MASTER.md:133`). Offen, kosmetisch (Re-Review).
 
@@ -143,4 +160,4 @@ Nach `references/pro-rules.md` des ui-ux-pro-max-Skills.
 | 375/768/1024/1440 px ohne horizontalen Überlauf | teilweise | Playwright prüft 375 px und 1280 px (Vorschau, hell/dunkel). Seit `b28ca00` (28.11.2026) sind 768, 1024 und 1440 px automatisiert: öffentlich `tests/e2e/shell.spec.ts:128` (fünf Vorschau-Routen, läuft lokal), privat `tests/auth-e2e/layout-widths.spec.ts` (acht Kontoseiten, braucht Docker, in CI 46940808856 am 02.12.2026 bestanden). Vorher 768/1024/1440 px einmal manuell am 27.11.2026 auf sechs öffentlichen Routen; 1440 px zusätzlich auf drei Kontoseiten in der Auth-E2E (`calendar.spec.ts:27`, `goal-plan-links.spec.ts:32`, `home.spec.ts:21`), in CI am 28.11.2026 bestanden |
 | Touch-Ziele ≥ 44 px                             | erfüllt   | `min-h-11`/`min-h-14` in `app-navigation.tsx`; Prüfung im Dev-Server                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Safe-Area der Bottom-Navigation                 | offen     | `.safe-bottom` (`src/app/globals.css:90`) wirkt nur mit `viewport-fit=cover`; `src/app/layout.tsx` setzt das bewusst nicht (Entscheidung 28.11.2026). Ohne `cover` hält der Browser Inhalte selbst aus dem unsicheren Bereich; mit `cover` bräuchten auch Kopfzeile und Seitenränder Insets, ohne Gerät nicht prüfbar. Gerätetest auf einem iPhone offen                                                                                                                                                                                                                                          |
-| Sichtprüfung der privaten Seiten                | offen     | Lokal keine Datenbank; Auth-E2E in CI am 28.11.2026 bestanden, ihre Screenshots noch nicht angesehen (siehe „Offen“ im Prüfstand). Überlauf bei 768/1024/1440 px deckt `layout-widths.spec.ts` ab, in CI am 28.11.2026 bestanden                                                                                                                                                                                                                                                                                                                                                                  |
+| Sichtprüfung der privaten Seiten                | erledigt  | 30.12.2026, 206 Bilder der Online-Testumgebung, siehe Prüfstand                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |

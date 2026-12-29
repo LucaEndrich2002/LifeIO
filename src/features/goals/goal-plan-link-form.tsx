@@ -66,6 +66,7 @@ export function GoalPlanLinkForm({
             {planKindLabel[initial.kind]} bleiben erhalten.
           </ConfirmCheckbox>
         )}
+        <FormAlert message={state.message} recoveryHref={destination} />
         <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending
             ? "Speichern …"
@@ -74,7 +75,6 @@ export function GoalPlanLinkForm({
               : `${planKindLabel[initial.kind]} mit Ziel verknüpfen`}
         </Button>
       </fieldset>
-      <FormAlert message={state.message} recoveryHref={destination} />
       <TextLink href={destination} reload>
         Abbrechen und zurück
       </TextLink>

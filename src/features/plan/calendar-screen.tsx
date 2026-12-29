@@ -9,6 +9,7 @@ import {
   calendarOverlaps,
   calendarStamp,
 } from "@/domain/calendar-time";
+import { countLabel } from "@/domain/count-label";
 import { dateInZone } from "@/domain/transactions";
 import { taskDateLabel } from "@/domain/tasks";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -21,12 +22,20 @@ import { SegmentedNav } from "@/components/ui/segmented-nav";
 import { TextLink } from "@/components/ui/text-link";
 import { requireMoneyAccount } from "@/server/money";
 import { loadCalendar } from "@/server/calendar";
+
+const weekday = (day: string) =>
+  new Intl.DateTimeFormat("de-DE", {
+    weekday: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${day}T12:00:00Z`));
+
 export async function CalendarScreen({ query }: { query: CalendarSearch }) {
   const account = await requireMoneyAccount();
   const zone = account.profile.time_zone;
+  const today = dateInZone(new Date(), zone);
   const parsed = calendarQuerySchema.safeParse({
     ...query,
-    day: query.day ?? dateInZone(new Date(), zone),
+    day: query.day ?? today,
   });
   if (!parsed.success) notFound();
   const selected = parsed.data,
@@ -37,6 +46,7 @@ export async function CalendarScreen({ query }: { query: CalendarSearch }) {
     days.at(-1)!.end,
     selected.page,
   );
+  const paged = data.total > data.items.length;
   const suffix = calendarHref(selected).slice("/account/plan/calendar".length);
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">
@@ -59,7 +69,14 @@ export async function CalendarScreen({ query }: { query: CalendarSearch }) {
         />
         <form method="get" className="space-y-3">
           <input type="hidden" name="view" value={selected.view} />
-          <Field id="calendar-day" label="Tag auswählen">
+          <Field
+            id="calendar-day"
+            label={
+              selected.view === "week"
+                ? "Tag in der gewünschten Woche"
+                : "Tag auswählen"
+            }
+          >
             {(control) => (
               <Input
                 {...control}
@@ -83,8 +100,8 @@ export async function CalendarScreen({ query }: { query: CalendarSearch }) {
       </div>
       <div className="space-y-1">
         <p role="status" className="text-sm font-medium">
-          {data.total} {data.total === 1 ? "Termin" : "Termine"} im Zeitraum ·{" "}
-          {data.items.length} auf dieser Seite
+          {countLabel(data.total, "Termin", "Termine")} im Zeitraum
+          {paged && ` · ${data.items.length} auf dieser Seite`}
         </p>
         <p className="text-xs text-muted-foreground">
           Mehrtägige Termine erscheinen an jedem betroffenen Tag. Ein Termin,
@@ -102,7 +119,10 @@ export async function CalendarScreen({ query }: { query: CalendarSearch }) {
               aria-label={`Termine am ${taskDateLabel(day.day)}`}
               className="space-y-4"
             >
-              <SectionHeading as="h2" title={taskDateLabel(day.day)} />
+              <SectionHeading
+                as="h2"
+                title={`${weekday(day.day)}, ${taskDateLabel(day.day)}${day.day === today ? " · Heute" : ""}`}
+              />
               {events.length ? (
                 <ul className="space-y-4">
                   {events.map((event) => (
@@ -140,7 +160,9 @@ export async function CalendarScreen({ query }: { query: CalendarSearch }) {
                 </ul>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Keine Termine auf dieser Seite für diesen Tag.
+                  {paged
+                    ? "Keine Termine auf dieser Seite für diesen Tag."
+                    : "Keine Termine."}
                 </p>
               )}
             </section>

@@ -78,6 +78,7 @@ export async function GoalBudgetLinkScreen({
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
       <PageHeader
+        eyebrow="Goals · Monatsbudget"
         title={
           id === "new"
             ? "Monatsbudget verknüpfen"

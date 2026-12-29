@@ -25,7 +25,10 @@ export async function BudgetGoalsScreen({
   const data = await loadBudgetGoalLinks(account, id, selected.data);
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">
-      <PageHeader title="Mit diesem Budget verknüpfte Ziele" />
+      <PageHeader
+        eyebrow="Money · Monatsbudget"
+        title="Mit diesem Budget verknüpfte Ziele"
+      />
       <div className="space-y-2">
         <p className="break-words font-medium">{budget.name}</p>
         <p className="text-sm">

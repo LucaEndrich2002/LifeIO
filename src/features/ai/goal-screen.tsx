@@ -16,6 +16,7 @@ export async function AiGoalScreen({ id }: { id: string }) {
     return (
       <div className="mx-auto w-full max-w-4xl space-y-8">
         <PageHeader
+          eyebrow="Life AI · Sparziel"
           title="Sparprognose nicht verfügbar"
           description="Dieses Sparziel kann gerade nicht geladen werden. Öffne deine Ziele und wähle ein verfügbares Sparziel aus."
           actions={

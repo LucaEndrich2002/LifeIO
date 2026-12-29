@@ -32,8 +32,8 @@ export async function NotificationsScreen({
     <NotificationResults>
       <div className="mx-auto w-full max-w-4xl space-y-8">
         <PageHeader
-          eyebrow="Hinweise"
-          title="Deine Benachrichtigungen"
+          eyebrow="Dein LifeOS"
+          title="Deine Hinweise"
           description="Gespeicherte Hinweise zu deinem Budget, Aufgaben, Zielen und Wochenrückblicken. Du bestimmst, was gelesen ist."
           actions={<TextLink href="/account/home">Zurück zu Home</TextLink>}
         />
@@ -47,9 +47,9 @@ export async function NotificationsScreen({
             </p>
             <NotificationForm query={query} />
             <p className="text-xs text-muted-foreground">
-              Die Prüfung läuft auf deinen Klick. Pro Aufgabe, Ziel,
-              Monatsbudget oder Rückblick entsteht höchstens ein Hinweis.
-              Erneutes Prüfen ändert seinen Lesestatus nicht.
+              LifeOS prüft nur, wenn du auf „Hinweise prüfen“ klickst. Pro
+              Aufgabe, Ziel, Monatsbudget oder Rückblick entsteht höchstens ein
+              Hinweis. Erneutes Prüfen ändert seinen Lesestatus nicht.
             </p>
           </Card>
         </section>

@@ -29,10 +29,13 @@ describe("monthly AI consent and facts", () => {
   });
   it("renders exact calculated values and unknown data independently of AI", () => {
     expect(aiMonthRows(monthFacts)).toContainEqual([
-      "Rechnerisch verfügbar",
-      "800,00 €",
+      "Verbleibend nach erfassten Angaben",
+      "800,00\u00a0€",
     ]);
-    expect(aiMonthRows(monthFacts)).toContainEqual(["Budgetrest", "−100,00 €"]);
+    expect(aiMonthRows(monthFacts)).toContainEqual([
+      "Budgetrest",
+      "−100,00\u00a0€",
+    ]);
     expect(
       aiMonthRows({
         ...monthFacts,
@@ -40,6 +43,26 @@ describe("monthly AI consent and facts", () => {
         budget: { status: "not_set" },
       }),
     ).toContainEqual(["Monatsbudget", "Nicht eingerichtet"]);
+    // An empty month reads as in Money, not as an income of 0,00 €.
+    expect(
+      aiMonthRows({
+        ...monthFacts,
+        income: "0",
+        income_count: 0,
+        variable: "0",
+        expense_count: 0,
+        fixed: null,
+        available: null,
+        budget: { status: "not_set" },
+      }),
+    ).toEqual([
+      ["Einnahmen", "Keine erfasst"],
+      ["Fixkosten", "Nicht angegeben"],
+      ["Variable Ausgaben", "Keine erfasst"],
+      ["Geplante Sparrate", "500,00\u00a0€"],
+      ["Verbleibend nach erfassten Angaben", "Noch unvollständig"],
+      ["Monatsbudget", "Nicht eingerichtet"],
+    ]);
     expect(
       aiMonthFactsSchema.safeParse({
         ...monthFacts,

@@ -56,6 +56,18 @@ describe("PlanForm beim Entfernen", () => {
   });
 });
 
+describe("PlanForm beim Ändern", () => {
+  it("sagt, wie sich ein falscher erster Monat berichtigen lässt, solange das geht", () => {
+    const change = { ...initial, operation: "change" as const };
+    const { rerender } = render(<PlanForm kind="fixed" initial={change} />);
+    expect(screen.queryByText(/lege ihn neu an/)).toBeNull();
+    rerender(
+      <PlanForm kind="fixed" initial={{ ...change, removable: true }} />,
+    );
+    expect(screen.getByText(/lege ihn neu an/)).toBeVisible();
+  });
+});
+
 describe("PlanForm nach einem Konflikt", () => {
   it("führt zum Monat, der schon ein Budget hat", async () => {
     save.mockResolvedValue({ status: "error", message: "Bereits angelegt." });

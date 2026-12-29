@@ -124,3 +124,15 @@ export function availableMinor(totals: MoneySnapshot["totals"]): number {
     -totals.savings,
   ]);
 }
+
+export function missingBasis(money: {
+  fixed_known: boolean;
+  totals: { income_count: number };
+}) {
+  return [
+    !money.totals.income_count && "Einnahmen",
+    !money.fixed_known && "Angaben zu Fixkosten",
+  ]
+    .filter(Boolean)
+    .join(" und ");
+}

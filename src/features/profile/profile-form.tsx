@@ -57,7 +57,7 @@ export function ProfileForm({
       <Field
         id="time_zone"
         label="Zeitzone"
-        help="Diese Zeitzone bestimmt später deine Tages- und Monatsgrenzen."
+        help="Diese Zeitzone bestimmt deine Tages- und Monatsgrenzen."
         helpId="timezone-help"
         error={state.errors?.time_zone}
       >
@@ -78,7 +78,7 @@ export function ProfileForm({
       </Field>
       <Callout title="Euro · Deutsch · Wochenbeginn Montag">
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Die Grundlage für die erste Version von LifeOS.
+          Diese Vorgaben gelten derzeit für alle Konten.
         </p>
         <input type="hidden" name="currency" value="EUR" />
       </Callout>

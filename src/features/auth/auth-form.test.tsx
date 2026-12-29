@@ -67,6 +67,7 @@ describe("AuthForm", () => {
       "Bitte prüfe deine Eingaben.",
     );
     expect(password).toHaveAttribute("aria-invalid", "true");
+    await waitFor(() => expect(password).toHaveFocus());
     expect(password).toHaveAccessibleDescription(
       /Fehler: Verwende mindestens 12 Zeichen\./,
     );

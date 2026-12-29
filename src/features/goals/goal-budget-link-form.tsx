@@ -45,6 +45,7 @@ export function GoalBudgetLinkForm({
             Nur diese Verknüpfung entfernen. Ziel und Budget bleiben erhalten.
           </ConfirmCheckbox>
         )}
+        <FormAlert message={state.message} recoveryHref={destination} />
         <Button size="lg" disabled={pending} className="w-full sm:w-auto">
           {pending
             ? "Speichern …"
@@ -53,7 +54,6 @@ export function GoalBudgetLinkForm({
               : "Dieses Budget verknüpfen"}
         </Button>
       </fieldset>
-      <FormAlert message={state.message} recoveryHref={destination} />
       <TextLink href={destination} reload>
         Abbrechen und zurück
       </TextLink>

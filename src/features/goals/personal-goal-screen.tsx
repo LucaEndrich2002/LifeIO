@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
 import type { z } from "zod";
+import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { TextLink } from "@/components/ui/text-link";
 import {
   personalGoalSchema,
   personalDeadlineLabel,
 } from "@/domain/personal-goals";
+import { dateInZone } from "@/domain/transactions";
 import { PersonalGoalForm } from "@/features/goals/personal-goal-form";
 import { MilestonesSection } from "@/features/goals/milestones-section";
 import { loadMilestones } from "@/server/milestones";
@@ -44,6 +46,7 @@ export async function PersonalGoalScreen({
     return (
       <div className="mx-auto w-full max-w-2xl space-y-8">
         <PageHeader
+          eyebrow="Goals · Persönlich"
           title={
             goal ? "Persönliches Ziel bearbeiten" : "Persönliches Ziel anlegen"
           }
@@ -60,12 +63,23 @@ export async function PersonalGoalScreen({
       </div>
     );
   const milestones = await loadMilestones(account.supabase, id, page);
+  const reached =
+    milestones.total > 0 && milestones.completed === milestones.total;
+  const late =
+    !reached &&
+    goal.deadline !== null &&
+    goal.deadline < dateInZone(new Date(), account.profile.time_zone);
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">
       <PageHeader
         eyebrow="Persönliches Ziel"
         title={goal.name}
-        description={personalDeadlineLabel(goal.deadline)}
+        description={
+          <>
+            {personalDeadlineLabel(goal.deadline)}{" "}
+            {late && <Badge tone="destructive">Zieldatum überschritten</Badge>}
+          </>
+        }
         actions={
           <TextLink href={`/account/goals/${id}?edit=1`}>
             Persönliches Ziel bearbeiten
@@ -79,7 +93,7 @@ export async function PersonalGoalScreen({
         kind="personal"
       />
       <GoalBudgetsSection account={account} goalId={id} page={budgetPage} />
-      <GoalPlanEntry goalId={id} />
+      <GoalPlanEntry goalId={id} kind="personal" />
       <TextLink href="/account/goals?kind=personal">
         Alle persönlichen Ziele
       </TextLink>
