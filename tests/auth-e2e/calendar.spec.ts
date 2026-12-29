@@ -11,7 +11,7 @@ async function login(page: Page, user: CalendarAccount) {
   await page.getByLabel("E-Mail-Adresse").fill(user.email);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page).toHaveURL("/account");
+  await expect(page).toHaveURL("/account/home");
 }
 async function saved(page: Page) {
   await expect(page).toHaveURL(/\/account\/plan\/calendar\?/);

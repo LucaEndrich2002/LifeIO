@@ -187,6 +187,11 @@ test("registration, email confirmation, profile persistence and logout", async (
       .getByLabel("Passwort", { exact: true })
       .fill(credentials.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    // A saved profile without a finished setup continues with its next step.
+    await expect(page).toHaveURL("/account/onboarding/income");
+    await page
+      .getByRole("link", { name: "Zum Profil · später weitermachen" })
+      .click();
     await expect(page).toHaveURL("/account");
     await expect(page.getByLabel("Anzeigename")).toHaveValue("Alex Beispiel");
   } finally {
@@ -249,7 +254,7 @@ test("password recovery requires a valid one-time code", async ({ page }) => {
     );
     await page.getByLabel("Passwort", { exact: true }).fill(newPassword);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await expect(page).toHaveURL("/account");
+    await expect(page).toHaveURL("/account/onboarding/income");
   } finally {
     await removeFixture(fixture.id);
   }
@@ -268,7 +273,8 @@ test("changing the password of a signed-in session requires the current password
   };
   try {
     await signIn(fixture.password);
-    await expect(page).toHaveURL("/account");
+    await expect(page).toHaveURL("/account/onboarding/income");
+    await page.goto("/account");
     await page.getByRole("link", { name: "Passwort ändern" }).click();
     await expect(page).toHaveURL("/account/password");
     const current = page.getByLabel("Aktuelles Passwort");
@@ -296,7 +302,7 @@ test("changing the password of a signed-in session requires the current password
       "Anmeldung fehlgeschlagen",
     );
     await signIn(newPassword);
-    await expect(page).toHaveURL("/account");
+    await expect(page).toHaveURL("/account/onboarding/income");
   } finally {
     await removeFixture(fixture.id);
   }
@@ -388,7 +394,8 @@ test("users delete their account and all data after confirming their password", 
     await page.getByLabel("E-Mail-Adresse").fill(fixture.email);
     await page.getByLabel("Passwort", { exact: true }).fill(fixture.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await expect(page).toHaveURL("/account");
+    await expect(page).toHaveURL("/account/home");
+    await page.goto("/account");
 
     const consent = page.getByRole("checkbox", { name: /endgültig gelöscht/ });
     const remove = page.getByRole("button", {

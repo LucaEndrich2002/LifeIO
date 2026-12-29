@@ -10,7 +10,7 @@ test("AI shows actual month data, consent, unavailable provider and no overflow"
     await page.getByLabel("E-Mail-Adresse").fill(user.email);
     await page.getByLabel("Passwort", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await expect(page).toHaveURL("/account");
+    await expect(page).toHaveURL("/account/home");
     await page
       .getByRole("navigation", { name: "Persönliche Bereiche" })
       .getByRole("link", { name: "AI", exact: true })
@@ -70,7 +70,7 @@ test("AI keeps anonymous and incomplete accounts out of month data", async ({
     await page.getByLabel("E-Mail-Adresse").fill(user.email);
     await page.getByLabel("Passwort", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await expect(page).toHaveURL("/account");
+    await expect(page).toHaveURL("/account/onboarding/income");
     await page.goto("/account/ai?month=2026-09");
     await expect(page).toHaveURL(/\/account\/onboarding/);
     await expect(

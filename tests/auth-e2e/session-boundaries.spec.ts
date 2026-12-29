@@ -251,7 +251,8 @@ test("signing out on all devices ends another session, the ordinary sign-out doe
     await target.getByLabel("E-Mail-Adresse").fill(user.email);
     await target.getByLabel("Passwort", { exact: true }).fill(user.password);
     await target.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await expect(target).toHaveURL("/account");
+    await expect(target).toHaveURL("/account/onboarding/income");
+    await target.goto("/account");
   }
   // Everything the server sends to the other session, before any redirect.
   async function otherResponse() {

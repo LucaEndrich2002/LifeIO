@@ -12,7 +12,7 @@ async function login(
   await page.getByLabel("E-Mail-Adresse").fill(user.email);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page).toHaveURL("/account");
+  await expect(page).toHaveURL("/account/home");
   await page.goto("/account/money?month=2026-09");
 }
 async function save(page: Page, label: string, month: string) {

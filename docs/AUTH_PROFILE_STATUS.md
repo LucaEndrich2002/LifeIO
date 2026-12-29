@@ -16,7 +16,7 @@ Dieser Bericht beschreibt den ersten Auth-/Profil-Stand. Das Folgeinkrement erg�
 2. Anwendung starten: `pnpm dev`, dann `http://127.0.0.1:3000/auth/signup` öffnen.
 3. Mit einer eigenen Entwicklungsadresse registrieren. Das lokale [Testpostfach](http://127.0.0.1:54324) fängt alle Mails ab; es erfolgt kein externer E-Mail-Versand.
 4. Den Code aus dem Testpostfach unter „E-Mail bestätigen“ eingeben und das Profil speichern.
-5. Abmelden, erneut anmelden und den erhaltenen Profilstand prüfen. „Passwort vergessen?“ verwendet ebenfalls das lokale Testpostfach.
+5. Abmelden, erneut anmelden und unter `/account` den erhaltenen Profilstand prüfen. „Passwort vergessen?“ verwendet ebenfalls das lokale Testpostfach.
 
 Die Templates in `supabase/templates` enthalten bewusst Codes statt Links mit Sitzungstokens. Codes und Passwörter gehen im POST-Body an Server Actions, nicht in Query-Parameter. Ein separates Cloud-Projekt benötigt die entsprechenden Mailtemplates, produktiven Versand, Datenschutzregion und Schutzmaßnahmen vor öffentlichem Betrieb.
 

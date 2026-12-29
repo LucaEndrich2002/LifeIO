@@ -70,7 +70,8 @@ export async function signIn(
         : later,
       email: input.data.email,
     };
-  redirect("/account");
+  // Home sends accounts without a finished setup on to their next step.
+  redirect("/account/home");
 }
 
 export async function confirmEmail(

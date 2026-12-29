@@ -12,7 +12,7 @@ async function login(page: Page, user: Account) {
   await page.getByLabel("E-Mail-Adresse").fill(user.email);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page).toHaveURL("/account");
+  await expect(page).toHaveURL("/account/home");
 }
 test("home shows real day, money and goal data, explains attention and links to matching details", async ({
   page,
@@ -59,6 +59,7 @@ test("home shows real day, money and goal data, explains attention and links to 
       p_deadline: yesterday,
     });
     await login(page, user);
+    await page.goto("/account");
     await page.getByRole("link", { name: "Mein Dashboard öffnen" }).click();
     await expect(page).toHaveURL("/account/home");
     await page.getByLabel("Monat auswählen").fill("2026-09");

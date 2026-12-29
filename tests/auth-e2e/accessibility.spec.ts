@@ -115,7 +115,9 @@ for (const [area, prepare] of areas) {
       await page.getByLabel("E-Mail-Adresse").fill(user.email);
       await page.getByLabel("Passwort", { exact: true }).fill(user.password);
       await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-      await expect(page).toHaveURL("/account");
+      await expect(page).toHaveURL(
+        area === "onboarding" ? "/account/onboarding/review" : "/account/home",
+      );
       for (const path of paths) await expectAccessible(page, path);
     } finally {
       await removeFixture(user.id);

@@ -22,7 +22,7 @@ async function login(page: Page, user: LinkAccount) {
   await page.getByLabel("E-Mail-Adresse").fill(user.email);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page).toHaveURL("/account");
+  await expect(page).toHaveURL("/account/home");
 }
 for (const kind of ["task", "event"] as const) {
   test(`${kind} links both goal kinds, navigates in both directions and unlinks only after confirmation`, async ({

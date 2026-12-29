@@ -52,10 +52,10 @@ const later =
   "Das ist gerade nicht möglich. Bitte versuche es in ein paar Minuten erneut.";
 
 describe("signIn", () => {
-  it("opens the account after a successful sign-in", async () => {
+  it("opens Home after a successful sign-in", async () => {
     client.auth.signInWithPassword.mockResolvedValue({ error: null });
     await expect(signIn({ status: "idle" }, form())).rejects.toThrow(
-      "redirect:/account",
+      /^redirect:\/account\/home$/,
     );
   });
 
@@ -138,7 +138,7 @@ describe("confirmEmail", () => {
 
   it("sets the password entered at confirmation, so a pre-registration cannot keep its own", async () => {
     await expect(confirmEmail({ status: "idle" }, form())).rejects.toThrow(
-      "redirect:/account",
+      /^redirect:\/account$/,
     );
     expect(client.auth.verifyOtp).toHaveBeenCalledWith({
       email: "person@example.test",
@@ -155,7 +155,7 @@ describe("confirmEmail", () => {
       error: { code: "same_password" },
     });
     await expect(confirmEmail({ status: "idle" }, form())).rejects.toThrow(
-      "redirect:/account",
+      /^redirect:\/account$/,
     );
   });
 
