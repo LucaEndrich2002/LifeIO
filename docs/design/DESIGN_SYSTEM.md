@@ -111,7 +111,7 @@ Offen:
 - Die 124 Auth-E2E-Fälle (Docker/Supabase) bestanden am 28.11.2026 in CI auf beiden Branches, nachdem die 404-Seite ihre `main`-Landmark zurückbekommen hatte ([Lauf](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46114974648)).
 - Restore-Proben wurden lokal nicht ausgeführt; in CI [46940808856](https://github.com/LucaEndrich2002/LifeIO/actions/runs/46940808856) (02.12.2026) bestanden sie, auch die Browserproben am Restore-Ziel auf Desktop und Mobil.
 - Sichtprüfung der privaten Seiten: erledigt am 30.12.2026, siehe unten.
-- Die Aufnahmen der Home-Studie zeigen das alte Design: [HOME_COMPREHENSION_TEST.md](../HOME_COMPREHENSION_TEST.md).
+- Aufnahmen der Home-Studie: seit dem 30.12.2026 im neuen Design, ältere nicht mehr verwenden ([HOME_COMPREHENSION_TEST.md](../HOME_COMPREHENSION_TEST.md)). Der Test mit fünf Personen steht aus.
 
 ### Sichtprüfung der privaten Seiten am 30.12.2026
 
@@ -130,7 +130,7 @@ Behoben:
 
 Bewusst belassen: überfällige Aufgaben zählen nicht zur Karte „Heute“, ein überzogenes Budget zeigt einen negativen Rest, UTC-Abstände bei Terminen, Hinweise in der Vergangenheitsform, graue leere Kästchen im dunklen Modus (vom Browser gezeichnet), keine Zahl ungelesener Hinweise in der Navigation. In der Zielliste fehlt die Marke „Zieldatum überschritten“, weil sie dort ohne Meilensteinstand auch erreichte Ziele träfe; im Ziel und auf Home steht sie.
 
-Gegenprobe am selben Tag: 200 neue Bilder der Version `69b65db`, von zwei Durchsichten in Stichproben mit den alten verglichen, jeder Fund von einer weiteren Durchsicht am Code geprüft. Keine Seite war beschädigt. Acht kleine Lücken der Korrekturen sind danach behoben: Marken für überfällige Aufgaben und überschrittene Zieldaten im Wochenrückblick (bezogen auf den Tag des Datenstands), „0 von 0“ in der KI-Zielübersicht, „1 neue Hinweise“, eine KI-Zielseite ohne Ziele, die eine noch nicht vorhandene Einordnung versprach, und vier Erklärsätze bei Verknüpfungen, Zielen und Finanzmonat. Nicht auf Bildern gesehen: das Einrichtungsformular in der neuen Fassung.
+Gegenprobe am selben Tag: 200 neue Bilder der Version `69b65db`, von zwei Durchsichten in Stichproben mit den alten verglichen, jeder Fund von einer weiteren Durchsicht am Code geprüft. Auf den geöffneten Bildern war keine Seite beschädigt; nicht jedes Bild wurde geöffnet. Acht kleine Lücken der Korrekturen sind danach behoben: Marken für überfällige Aufgaben und überschrittene Zieldaten im Wochenrückblick (bezogen auf den Tag des Datenstands), „0 von 0“ in der KI-Zielübersicht, „1 neue Hinweise“, eine KI-Zielseite ohne Ziele, die eine noch nicht vorhandene Einordnung versprach, und vier Erklärsätze bei Verknüpfungen, Zielen und Finanzmonat. Die Einrichtung fehlte auf diesen Bildern; sie wurde danach mit vier neuen erfundenen Konten in allen vier Ansichten samt Fehlermeldungen durchlaufen, ohne Fehler, und in Stichproben angesehen.
 
 ### Kosmetische Restpunkte des Abschluss-Reviews
 

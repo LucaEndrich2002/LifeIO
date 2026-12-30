@@ -15,7 +15,7 @@ Kennzeichnung:
 | Hosting       | Vorgesehen: Vercel für die App, Supabase Cloud für Auth und Datenbank ([SYSTEM.md](architecture/SYSTEM.md):121). Nur die Testumgebung vom 26.12.2026 ([DEPLOYMENT.md](DEPLOYMENT.md#testumgebung-vom-26122026)); für die Produktion ist nichts eingerichtet. **[Konto]**                           |
 | Codebasis     | Seit dem 25.12.2026 ist der gesamte Stand (PRs #1–#50) in `main` integriert. `main` ist der Produktionsstand (Entscheidung 17).                                                                                                                                                                    |
 | Schema        | 22 Migrationen, zuletzt `20261229180000_planned_rate_correction.sql` (Stand 29.12.2026). Datenbanktests und Restore-Proben mit allen 22 bestanden in CI ([52618659625](https://github.com/LucaEndrich2002/LifeIO/actions/runs/52618659625)).                                                       |
-| Erprobt       | Nur mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“.                                                                                                                                                                                                                |
+| Erprobt       | Mit fiktiven Daten in isolierten lokalen bzw. CI-Containern, siehe „Prüfungen“. In der Testumgebung der App-Rückfall, siehe [App-Rückfall](#app-rückfall).                                                                                                                                                                                                                |
 | Nicht erprobt | App-Rückfall in einer Produktionsumgebung; Backup und Restore in einer Cloud-Umgebung; Wiederanlaufzeit; Verlustfenster; Restore aus einer externen Sicherung. Deploy, App-Rückfall und Auth-Einstellungen sind bisher nur in der [Testumgebung](DEPLOYMENT.md#testumgebung-vom-26122026) erprobt. |
 
 ## Wer entscheidet
@@ -63,14 +63,15 @@ Ablauf **[Konto]**:
 3. Umgebungsvariablen beachten: `NEXT_PUBLIC_SUPABASE_URL` und `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` werden beim Build eingebunden ([SYSTEM.md](architecture/SYSTEM.md):80). Ein altes Deployment verwendet die Werte seines Builds. Wurden Supabase-Projekt oder Publishable Key seitdem gewechselt, ist ein neuer Build des alten Commits nötig. Ob serverseitige Variablen wie `OPENAI_API_KEY` beim Zurückholen neu gelesen werden, ist offen. **[Anbieter prüfen]**
 4. Alternative ohne Anbieterfunktion: Revert-Commit auf dem Produktionsbranch, vollständige CI abwarten, neu deployen. Langsamer, aber in Git nachvollziehbar. Welcher Weg gilt, hängt von der Branch-Strategie ab. **[Entscheidung]**
 5. Prüfen wie unter „Nach dem Eingriff in Produktion“.
-6. Ursache auf einem Arbeitsbranch beheben. Wiederaufnahme nur über einen normalen PR mit grüner CI.
+6. Ursache auf einem Arbeitsbranch beheben. Wiederaufnahme nur über einen normalen PR mit grüner CI. Den neuen Build danach ausdrücklich befördern („Promote“): Von selbst geht er nach einem Rückfall nicht online. Zum Schluss an der öffentlichen Adresse prüfen, welcher Stand antwortet.
 
 **Probe in der Testumgebung am 30.12.2026**, kostenloser Tarif, nur fiktive Daten: Rückfall vom siebten auf das sechste Deployment (`69b65db` → `5298de3`) und danach wieder vor, beides ohne neuen Build. Gemessen mit einer Anfrage je Sekunde an die Anmeldeseite.
 
 - Zurück: Unter zehn Sekunden nach dem Auftrag antwortete zum ersten Mal das alte Deployment, rund fünf Sekunden lang abwechselnd mit dem neuen, danach nur noch das alte.
 - Vor: ebenfalls unter zehn Sekunden, ohne Wechselphase.
 - Keine der 238 Anfragen schlug fehl. Mit dem alten Stand gelangen die Anmeldung eines erfundenen Kontos und das Lesen von Home, Money, Aufgaben, Kalender, Zielen und Wochenrückblick, ohne Serverfehler und mit denselben Beträgen.
-- Grenzen: Zwischen beiden Deployments lag keine Migration, und mit dem alten Stand wurde nur gelesen. Ein Rückfall über eine Migration hinweg, geänderte Umgebungsvariablen und ein Rückfall unter Last sind nicht geprobt.
+- Zweite Probe am selben Tag, der Ernstfall mit Korrektur: wieder auf das sechste Deployment zurück, dann einen neuen Commit (`1bf3458`) gebaut. Der Build war nach 23 Sekunden fertig, die Adresse blieb aber über eine Minute lang beim alten Stand, bis der neue Build ausdrücklich befördert wurde. Danach antwortete er innerhalb von rund 15 Sekunden. Auch hier schlug keine der 416 Anfragen fehl.
+- Grenzen: Zwischen den Deployments lag keine Migration, und mit dem alten Stand wurde nur gelesen. Ein Rückfall über eine Migration hinweg, geänderte Umgebungsvariablen und ein Rückfall unter Last sind nicht geprobt.
 - Die Abfrage möglicher Rückfallziele verweigerte der genutzte Zugang. Die Kennung des vorigen Deployments deshalb bei jedem Deploy notieren.
 
 ## Fehlgeschlagene Migration in Produktion
@@ -231,7 +232,7 @@ Sicherung, RPO und RTO: Entscheidung 8. Tarif und Region: 4 und 2. Produktionsbr
 
 Nach Einrichtung der Zielumgebung und vor der Beta, mit fiktiven Daten in einem eigenen Staging-Projekt, nie mit Produktionsdaten. Ein zweites Projekt verursacht eigene Kosten. **[Konto]** **[Entscheidung]**
 
-1. Deploy, App-Rückfall auf das vorherige Deployment und erneuter Vorwärts-Deploy. In der Testumgebung am 30.12.2026 bestanden, siehe [App-Rückfall](#app-rückfall); im Zielprojekt wiederholen.
+1. Deploy, App-Rückfall auf das vorherige Deployment, neuer Build und dessen Beförderung. In der Testumgebung am 30.12.2026 bestanden, siehe [App-Rückfall](#app-rückfall); im Zielprojekt wiederholen.
 2. Anbieter-Restore bzw. PITR des Staging-Projekts mit gemessener Dauer (RTO) und tatsächlichem Verlustfenster (RPO).
 3. Anmeldung und Kernabläufe nach diesem Restore; Sitzungsende als `postgres` im SQL-Editor und Kontolöschungen per ID-Abgleich; Neustart des ganzen Projekts.
 4. Falls beschlossen: eigene logische Sicherung in die externe Ablage und Restore daraus.
