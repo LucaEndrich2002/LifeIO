@@ -83,15 +83,41 @@ const snapshot = (variable: string, count = 1) =>
 
 describe("ReviewDetails", () => {
   it("marks an exceeded budget, not one that is used up exactly", () => {
-    const { unmount } = render(<ReviewDetails data={snapshot("56435")} />);
+    const { unmount } = render(
+      <ReviewDetails data={snapshot("56435")} today="2026-12-28" />,
+    );
     expect(screen.getByText("Budget überschritten")).toBeVisible();
     unmount();
-    render(<ReviewDetails data={snapshot("50000")} />);
+    render(<ReviewDetails data={snapshot("50000")} today="2026-12-28" />);
     expect(screen.queryByText("Budget überschritten")).toBeNull();
   });
 
+  it("marks what was overdue on the day of the data, not what is due that day", () => {
+    const data = snapshot("8745");
+    const marks = (today: string, value = data) => {
+      const { unmount } = render(<ReviewDetails data={value} today={today} />);
+      const found = ["Überfällig", "Zieldatum überschritten"].filter((text) =>
+        screen.queryByText(text),
+      );
+      unmount();
+      return found;
+    };
+    // The task is due on 27.12., the goal on 28.12.
+    expect(marks("2026-12-27")).toEqual([]);
+    expect(marks("2026-12-28")).toEqual(["Überfällig"]);
+    expect(marks("2026-12-29")).toEqual([
+      "Überfällig",
+      "Zieldatum überschritten",
+    ]);
+    const reached = structuredClone(data);
+    reached.goals.items[0]!.reached = true;
+    expect(marks("2026-12-29", reached)).toEqual(["Überfällig"]);
+  });
+
   it("uses the singular for one", () => {
-    const { container } = render(<ReviewDetails data={snapshot("8745")} />);
+    const { container } = render(
+      <ReviewDetails data={snapshot("8745")} today="2026-12-28" />,
+    );
     const text = container.textContent;
     for (const part of [
       "Variable Ausgaben · 1 Eintrag",
@@ -109,7 +135,9 @@ describe("ReviewDetails", () => {
   });
 
   it("keeps the plural for several", () => {
-    const { container } = render(<ReviewDetails data={snapshot("8745", 2)} />);
+    const { container } = render(
+      <ReviewDetails data={snapshot("8745", 2)} today="2026-12-28" />,
+    );
     for (const part of [
       "Variable Ausgaben · 2 Einträge",
       "2 zum Datenstand offene Aufgaben waren bis",

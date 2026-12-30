@@ -16,8 +16,8 @@ export function GoalPlanEntry({
           Verbinde dieses Ziel mit deinen nächsten Schritten und passenden
           Terminen.{" "}
           {kind === "personal"
-            ? "Dein Fortschritt zählt weiterhin nur die erledigten Meilensteine."
-            : "Dein Sparstand ändert sich weiterhin nur durch Einzahlungen."}
+            ? "An deinem Fortschritt ändert das nichts: Er ergibt sich aus den erledigten Meilensteinen."
+            : "An deinem Sparstand ändert das nichts."}
         </p>
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           <TextLink href={goalPlanHref(goalId, "task")}>

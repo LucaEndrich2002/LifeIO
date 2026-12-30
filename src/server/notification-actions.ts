@@ -1,6 +1,7 @@
 "use server";
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { countLabel } from "@/domain/count-label";
 import { notificationMutationSchema } from "@/domain/notifications";
 import type { FormState } from "@/features/auth/form-state";
 import { throwIfDisturbed } from "@/server/database-error";
@@ -20,7 +21,7 @@ export async function checkNotifications(): Promise<FormState> {
     revalidatePath("/account/notifications");
     return {
       status: "success",
-      message: `Prüfung abgeschlossen. ${data} neue Hinweise gespeichert. Bereits gelesene Hinweise bleiben gelesen.`,
+      message: `Prüfung abgeschlossen. ${countLabel(data, "neuer Hinweis", "neue Hinweise")} gespeichert. Bereits gelesene Hinweise bleiben gelesen.`,
     };
   } catch {
     return {

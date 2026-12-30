@@ -30,6 +30,8 @@ describe("goal overview consent and facts", () => {
     expect(facts).toHaveTextContent(
       "Einhaltung des Zieldatums noch nicht einschätzbar",
     );
+    expect(facts).toHaveTextContent("Noch keine Meilensteine");
+    expect(facts).not.toHaveTextContent("0 von 0");
     expect(screen.getByRole("checkbox")).toBeDisabled();
     expect(screen.getByRole("link", { name: "Ziel B prüfen" })).toHaveAttribute(
       "href",

@@ -37,7 +37,7 @@ export async function PlanGoalsScreen({
           {data.count} {data.count === 1 ? "Ziel" : "Ziele"} verknüpft
         </p>
         <p className="text-sm text-muted-foreground">
-          Weitere Verknüpfungen legst du beim jeweiligen Ziel an.
+          Verknüpfungen legst du beim jeweiligen Ziel an.
         </p>
         {data.items.length ? (
           <ul className="space-y-4">

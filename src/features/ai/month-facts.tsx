@@ -70,7 +70,7 @@ export function MonthFacts({ facts }: { facts: AiMonthFacts }) {
           </p>
         )}
         <p className="text-sm text-muted-foreground">
-          Der verfügbare Betrag ist ein Planwert aus deinen erfassten Angaben,
+          Der verbleibende Betrag ist ein Planwert aus deinen erfassten Angaben,
           kein Kontostand. Die geplante Sparrate ist keine Einzahlung. Fehlende
           Buchungen können die Aussage verändern.
         </p>

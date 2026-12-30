@@ -17,7 +17,14 @@ import {
   type WeeklySnapshot,
 } from "@/domain/weekly-review";
 
-export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
+export function ReviewDetails({
+  data,
+  today,
+}: {
+  data: WeeklySnapshot;
+  /** The day of the data in the time zone of the review, not of the visit. */
+  today: string;
+}) {
   const days = reviewDays(data.week_start),
     insights = weeklyInsights(data);
   return (
@@ -222,6 +229,15 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
                     >
                       {goal.name}
                     </TextLink>
+                    {!goal.reached &&
+                      goal.deadline !== null &&
+                      goal.deadline < today && (
+                        <p>
+                          <Badge tone="destructive">
+                            Zieldatum überschritten
+                          </Badge>
+                        </p>
+                      )}
                     {(goal.kind === "financial" ||
                       goal.milestone_total > 0) && (
                       <p className="text-sm">
@@ -285,6 +301,11 @@ export function ReviewDetails({ data }: { data: WeeklySnapshot }) {
                     {task.due_on
                       ? `Fällig am ${taskDateLabel(task.due_on)}`
                       : "Ohne Datum"}
+                    {task.due_on !== null && task.due_on < today && (
+                      <span className="ml-2">
+                        · <Badge tone="destructive">Überfällig</Badge>
+                      </span>
+                    )}
                   </p>
                 </li>
               ))}

@@ -154,7 +154,14 @@ export function aiOverviewGoalRows(goal: AiOverviewGoal) {
   if (goal.kind === "personal")
     return [
       ...rows,
-      ["Meilensteine erledigt", `${goal.completed} von ${goal.milestones}`],
+      ...(goal.milestones
+        ? [
+            [
+              "Meilensteine erledigt",
+              `${goal.completed} von ${goal.milestones}`,
+            ],
+          ]
+        : []),
       [
         "Fortschrittsgrundlage",
         goal.milestones

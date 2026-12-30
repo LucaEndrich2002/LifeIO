@@ -8,7 +8,7 @@ import {
   reviewWeekSchema,
 } from "@/domain/weekly-review";
 import { taskDateLabel } from "@/domain/tasks";
-import { calendarStamp } from "@/domain/calendar-time";
+import { calendarDayInZone, calendarStamp } from "@/domain/calendar-time";
 import { requireMoneyAccount } from "@/server/money";
 import { loadWeeklyReview } from "@/server/weekly-review";
 import { ReviewForm } from "@/features/review/review-form";
@@ -126,7 +126,10 @@ export async function ReviewScreen({ week }: { week?: string }) {
               />
             </Card>
           </section>
-          <ReviewDetails data={review.snapshot} />
+          <ReviewDetails
+            data={review.snapshot}
+            today={calendarDayInZone(review.updated_at, review.time_zone)}
+          />
         </>
       ) : (
         <Card>

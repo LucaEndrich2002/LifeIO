@@ -35,12 +35,18 @@ export async function AiGoalsScreen({ page = "0" }: { page?: string }) {
       </div>
     );
   const { facts } = snapshot;
+  const configured = !!aiConfig();
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">
       <PageHeader
         eyebrow="Life AI · Ziele"
         title="Deine Ziele mit Life AI"
-        description="Welche Ziele brauchen Aufmerksamkeit? Prüfe Fortschritt und Termin-Hinweise, bevor du eine Einordnung freigibst."
+        // With goals the form below says that there is no AI yet.
+        description={
+          configured || facts.goals.length
+            ? "Welche Ziele brauchen Aufmerksamkeit? Prüfe Fortschritt und Termin-Hinweise, bevor du eine Einordnung freigibst."
+            : "Erklärungen von Life AI gibt es noch nicht. Hier stehen Fortschritt und Termin-Hinweise deiner Ziele."
+        }
         actions={<TextLink href="/account/ai">Zur Monatserklärung</TextLink>}
       />
       {selected < 1000 ? (
@@ -79,7 +85,7 @@ export async function AiGoalsScreen({ page = "0" }: { page?: string }) {
           facts={facts}
           names={snapshot.names}
           fingerprint={snapshot.fingerprint}
-          configured={!!aiConfig()}
+          configured={configured}
         />
       ) : (
         <Card className="gap-3">
@@ -91,7 +97,7 @@ export async function AiGoalsScreen({ page = "0" }: { page?: string }) {
           <p className="text-sm">
             {facts.total
               ? "Lade die erste Zielseite, um vorhandene Ziele zu prüfen."
-              : "Lege ein Sparziel oder persönliches Ziel an. Danach kannst du seinen Fortschritt hier einordnen lassen."}
+              : `Lege ein Sparziel oder persönliches Ziel an. Danach ${configured ? "kannst du seinen Fortschritt hier einordnen lassen" : "siehst du hier seinen Fortschritt"}.`}
           </p>
           <TextLink
             href={facts.total ? aiGoalsHref(0) : "/account/goals"}
