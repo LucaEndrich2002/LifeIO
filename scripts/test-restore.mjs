@@ -23,6 +23,29 @@ await withIsolatedDatabase(
     setPhase,
   }) => {
     const snapshot = recoverySnapshot(sql);
+    const repeatDeletions = read("tests/recovery/repeat-account-deletions.sql");
+    // Runbook step as postgres, like the Supabase SQL editor; rolled back.
+    // Without a saved id it would delete every account, and with a NULL
+    // entry none: it must refuse both.
+    function repeatAccountDeletions(database) {
+      check(
+        sql(database, repeatDeletions, "postgres") === "1",
+        "Repeated account deletions must leave exactly the saved account",
+      );
+      const saved = "'22222222-2222-4222-8222-222222222222'";
+      for (const list of ["", `${saved},null`]) {
+        let refusal = "";
+        try {
+          sql(database, repeatDeletions.replace(saved, list), "postgres");
+        } catch (error) {
+          refusal = error.message;
+        }
+        check(
+          refusal.includes("SQLSTATE 22023"),
+          "A saved account list that is empty or holds NULL must be refused",
+        );
+      }
+    }
     // GoTrue creates auth.jwt() in production; the bare image lacks it.
     setPhase("GoTrue auth.jwt() stand-in");
     sql(
@@ -43,6 +66,8 @@ await withIsolatedDatabase(
     // Control run: wrong test arguments fail here, before any restore.
     setPhase("source write paths");
     sql(source, read("tests/recovery/verify-writes.sql"));
+    setPhase("source repeated account deletions");
+    repeatAccountDeletions(source);
     const before = snapshot(source);
     check(
       before.catalog.relations.length === 16 &&
@@ -113,6 +138,8 @@ await withIsolatedDatabase(
     sql(target, read("tests/recovery/verify-access.sql"));
     setPhase("restored write paths and account deletion");
     sql(target, read("tests/recovery/verify-writes.sql"));
+    setPhase("restored repeated account deletions");
+    repeatAccountDeletions(target);
     same(
       snapshot(target).rows,
       before.rows,
@@ -121,7 +148,7 @@ await withIsolatedDatabase(
     setPhase("comparison sensitivity");
     verifyComparisonSensitivity({ sql, snapshot }, target, before);
     console.log(
-      `Restore passed: all rows, schema definitions, constraints, indexes, triggers, rights and ${migrations.length} migration records match; owner/foreign/anonymous checks, restored write paths and account deletion passed; the comparison detected a changed amount, grant and CHECK.`,
+      `Restore passed: all rows, schema definitions, constraints, indexes, triggers, rights and ${migrations.length} migration records match; owner/foreign/anonymous checks, restored write paths, account deletion and repeated account deletions passed; the comparison detected a changed amount, grant and CHECK.`,
     );
   },
 );

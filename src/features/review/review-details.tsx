@@ -243,7 +243,7 @@ export function ReviewDetails({
                       <p className="text-sm">
                         {goal.kind === "financial"
                           ? `${formatEuro(goal.balance!)} von ${formatEuro(goal.target_minor!)}`
-                          : `${goal.milestone_completed} von ${goal.milestone_total} Meilensteinen erledigt`}
+                          : `${goal.milestone_completed} von ${countLabel(goal.milestone_total, "Meilenstein", "Meilensteinen")} erledigt`}
                       </p>
                     )}
                     {progress !== null ? (

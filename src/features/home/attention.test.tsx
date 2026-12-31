@@ -68,6 +68,34 @@ describe("Home goals", () => {
     expect(screen.getByText(/Noch keine Meilensteine/)).toBeVisible();
     expect(screen.queryByText(/0 von 0/)).toBeNull();
   });
+
+  it("counts one milestone in the singular", () => {
+    const one = render(
+      <HomeGoals
+        data={home([{ ...goal(1, "Sprache", null), milestone_total: 1 }], 1, 0)}
+        page={0}
+      />,
+    );
+    expect(screen.getByText("0 von 1 Meilenstein erledigt")).toBeVisible();
+    one.unmount();
+    render(
+      <HomeGoals
+        data={home(
+          [
+            {
+              ...goal(1, "Sprache", null),
+              milestone_total: 2,
+              milestone_completed: 1,
+            },
+          ],
+          1,
+          0,
+        )}
+        page={0}
+      />,
+    );
+    expect(screen.getByText("1 von 2 Meilensteinen erledigt")).toBeVisible();
+  });
 });
 
 it("does not promise a hint when there is none", () => {

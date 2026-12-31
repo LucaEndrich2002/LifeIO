@@ -134,6 +134,20 @@ describe("ReviewDetails", () => {
     );
   });
 
+  it("counts milestones in the singular when there is one", () => {
+    const data = snapshot("8745");
+    const one = render(<ReviewDetails data={data} today="2026-12-28" />);
+    expect(one.container.textContent).toContain(
+      "1 von 2 Meilensteinen erledigt",
+    );
+    one.unmount();
+    data.goals.items[0]!.milestone_total = 1;
+    const { container } = render(
+      <ReviewDetails data={data} today="2026-12-28" />,
+    );
+    expect(container.textContent).toContain("1 von 1 Meilenstein erledigt");
+  });
+
   it("keeps the plural for several", () => {
     const { container } = render(
       <ReviewDetails data={snapshot("8745", 2)} today="2026-12-28" />,

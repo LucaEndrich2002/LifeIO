@@ -12,10 +12,11 @@ import type { OnboardingData } from "@/server/onboarding";
 export function FinancialSummary({ data }: { data: OnboardingData }) {
   const fixed = sumMinor(data.expenses.map((item) => item.amount_minor));
   const monthly = data.goal?.monthly_minor ?? 0;
-  const completeBasis =
-    data.state?.income_status === "saved" &&
-    data.state.expenses_status === "saved" &&
-    data.income;
+  const missing = [
+    !(data.state?.income_status === "saved" && data.income) && "Einkommen",
+    data.state?.expenses_status !== "saved" && "Fixkosten",
+  ].filter(Boolean);
+  const completeBasis = missing.length === 0;
   return (
     <div className="space-y-4">
       <Card>
@@ -65,7 +66,7 @@ export function FinancialSummary({ data }: { data: OnboardingData }) {
           <p className="text-xs leading-relaxed text-muted-foreground">
             {completeBasis
               ? "Einkommen minus Fixkosten und geplante Sparrate. Variable Ausgaben sind noch nicht erfasst. Dies ist ein Planwert, kein Kontostand und kein Restbudget."
-              : "Ohne Angaben zu Einkommen und Fixkosten lässt sich kein vollständiger Planwert berechnen. Ausgelassene Angaben werden nicht als 0 € dargestellt."}
+              : `Ohne Angaben zu ${missing.join(" und ")} lässt sich kein vollständiger Planwert berechnen. Ausgelassene Angaben werden nicht als 0 € dargestellt.`}
           </p>
         </CardContent>
       </Card>

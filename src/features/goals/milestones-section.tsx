@@ -3,6 +3,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { Progress } from "@/components/ui/progress";
 import { TextLink } from "@/components/ui/text-link";
+import { countLabel } from "@/domain/count-label";
 import {
   milestoneProgress,
   type milestoneSnapshotSchema,
@@ -34,7 +35,8 @@ export function MilestonesSection({
         {progress !== null ? (
           <div className="space-y-3">
             <p role="status" data-testid="milestone-count" className="text-sm">
-              {data.completed} von {data.total} Meilensteinen erledigt
+              {data.completed} von{" "}
+              {countLabel(data.total, "Meilenstein", "Meilensteinen")} erledigt
             </p>
             <Progress
               label="Fortschritt deiner Meilensteine"

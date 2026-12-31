@@ -91,4 +91,116 @@ describe("delete_own_account", () => {
       expect(count, table).toBe(0);
     expect(await ownedRows(b.id)).toEqual(othersBefore);
   });
+
+  it("leaves a still valid access token nothing to read or write and no session, refresh token or identity", async () => {
+    const c = await createPlanFixture();
+    try {
+      const tables = [
+        "profiles",
+        "onboarding",
+        "incomes",
+        "expenses",
+        "goals",
+      ] as const;
+      for (const table of tables)
+        expect(
+          (await c.client.from(table).select("*")).data?.length,
+          table,
+        ).toBeGreaterThan(0);
+      for (const [table, count] of Object.entries(authRows(c.id)))
+        expect(count, table).toBeGreaterThan(0);
+
+      expect((await c.client.rpc("delete_own_account")).error).toBeNull();
+
+      // Same client: its access token stays formally valid until it expires.
+      for (const table of tables) {
+        const { data, error } = await c.client.from(table).select("*");
+        expect(error, table).toBeNull();
+        expect(data, table).toEqual([]);
+      }
+      // The app's profile write; no auth.users row is left to reference.
+      const profile = await c.client.from("profiles").upsert(
+        {
+          user_id: c.id,
+          display_name: "Alex Plans",
+          time_zone: "Europe/Berlin",
+          currency: "EUR",
+        },
+        { onConflict: "user_id" },
+      );
+      expect(profile.error?.code).toBe("23503");
+      // The completed onboarding that money writes require went with the account.
+      const expense = await c.client.rpc("mutate_money", {
+        p_kind: "expense",
+        p_operation: "create",
+        p_id: randomUUID(),
+        p_revision: 0,
+        p_payload: {
+          name: "Danach",
+          amount: 1234,
+          spent_on: "2026-09-15",
+          category: "other",
+        },
+      });
+      expect(expense.error?.code).toBe("42501");
+
+      const after = await ownedRows(c.id);
+      expect(after.authUser).toBe(false);
+      for (const [table, count] of Object.entries(after.counts))
+        expect(count, table).toBe(0);
+      expect(authRows(c.id)).toEqual({
+        sessions: 0,
+        refresh_tokens: 0,
+        identities: 0,
+      });
+    } finally {
+      if ((await ownedRows(c.id)).authUser) await removeFixture(c.id);
+    }
+  });
 });
+
+// Kept below the cases: documents cite their line numbers.
+import { spawnSync } from "node:child_process";
+import {
+  dockerCommand,
+  isLocalDockerEndpoint,
+  readDockerEndpoint,
+} from "../../scripts/local-docker.mjs";
+
+// What Auth itself keeps for one account; ownedRows counts only public tables.
+function authRows(userId: string) {
+  if (!isLocalDockerEndpoint(readDockerEndpoint()))
+    throw new Error("Refusing auth row count outside local Docker.");
+  const counts = ["sessions", "refresh_tokens", "identities"]
+    .map(
+      (table) =>
+        `'${table}', (select count(*) from auth.${table} where user_id = '${userId}')`,
+    )
+    .join(", ");
+  const result = spawnSync(
+    dockerCommand,
+    [
+      "exec",
+      "-i",
+      "supabase_db_lifeos",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "--no-psqlrc",
+      "-qAt",
+    ],
+    {
+      input: `select json_build_object(${counts});`,
+      encoding: "utf8",
+      windowsHide: true,
+      timeout: 15000,
+    },
+  );
+  if (result.error || result.status !== 0)
+    throw new Error("Could not count auth rows.");
+  return JSON.parse(result.stdout) as Record<string, number>;
+}

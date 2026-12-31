@@ -190,8 +190,8 @@ function ExampleDashboard() {
             Ein Blick lohnt sich
           </h2>
           <p className="mt-1">
-            Im Beispiel sind 270,00 € von 300,00 € Freizeitbudget verbraucht.
-            Für September bleiben in dieser Kategorie 30,00 €.
+            Im Beispiel sind 270,00 € von 300,00 € Monatsbudget für variable
+            Ausgaben genutzt. Für September bleiben 30,00 €.
           </p>
           <TextLink href="/money" tone="primary" icon={ArrowUpRight} size="sm">
             Money ansehen

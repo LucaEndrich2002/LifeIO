@@ -1,0 +1,28 @@
+# Own workflow instead of a schedule in ci.yml: there the shared concurrency
+# group would let a scheduled run cancel a push run on the default branch, and
+# the schedule would start every job, not only the audit.
+name: Dependency audit
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: pnpm audit --prod --audit-level high

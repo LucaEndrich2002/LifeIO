@@ -8,6 +8,7 @@ import {
   type AiGoalsFacts,
   type AiGoalsAnswerState,
 } from "@/domain/ai-goals";
+import { countLabel } from "@/domain/count-label";
 import { taskDateLabel } from "@/domain/tasks";
 import { askAiGoals } from "@/server/ai-actions";
 import { ExplanationForm } from "@/features/ai/explanation-form";
@@ -50,8 +51,9 @@ export function GoalsExplanationForm({
             Sparbeträge in EUR
           </p>
           <p className="text-sm">
-            Seite {facts.page + 1} · {facts.goals.length} von {facts.total}{" "}
-            Zielen. Offene Ziele zuerst, nach Zieldatum.
+            Seite {facts.page + 1} · {facts.goals.length} von{" "}
+            {countLabel(facts.total, "Ziel", "Zielen")}. Offene Ziele zuerst,
+            nach Zieldatum.
           </p>
           {facts.total > facts.goals.length && (
             <Callout tone="warning">

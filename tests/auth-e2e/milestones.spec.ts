@@ -175,7 +175,7 @@ test("stale milestone forms preserve names and foreign goals and entries stay pr
       .click();
     await expect(
       other.getByRole("main").getByTestId("milestone-count"),
-    ).toHaveText("1 von 1 Meilensteinen erledigt");
+    ).toHaveText("1 von 1 Meilenstein erledigt");
     await other.close();
     await page
       .getByLabel("Name des Meilensteins")
@@ -192,7 +192,7 @@ test("stale milestone forms preserve names and foreign goals and entries stay pr
     await page.getByRole("link", { name: "Aktuellen Stand öffnen" }).click();
     await expect(
       page.getByRole("main").getByTestId("milestone-count"),
-    ).toHaveText("1 von 1 Meilensteinen erledigt");
+    ).toHaveText("1 von 1 Meilenstein erledigt");
     for (const path of [
       `/account/goals/${foreignGoal}/milestones/new`,
       `/account/goals/${goal}/milestones/${foreignId}`,

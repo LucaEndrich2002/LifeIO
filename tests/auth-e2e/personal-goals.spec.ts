@@ -83,7 +83,7 @@ test("personal goals need no money and keep edited deadlines and milestone progr
       .click();
     await expect(
       page.getByRole("main").getByTestId("milestone-count"),
-    ).toHaveText("0 von 1 Meilensteinen erledigt");
+    ).toHaveText("0 von 1 Meilenstein erledigt");
     const done = page.getByRole("button", {
       name: "Als erledigt markieren: Ersten Kurs abschließen",
       exact: true,
@@ -92,7 +92,7 @@ test("personal goals need no money and keep edited deadlines and milestone progr
     await page.keyboard.press("Enter");
     await expect(
       page.getByRole("main").getByTestId("milestone-count"),
-    ).toHaveText("1 von 1 Meilensteinen erledigt");
+    ).toHaveText("1 von 1 Meilenstein erledigt");
     await page.reload();
     await expect(page.getByRole("progressbar")).toHaveAttribute("value", "100");
     await page
@@ -109,7 +109,7 @@ test("personal goals need no money and keep edited deadlines and milestone progr
     );
     await expect(
       page.getByRole("main").getByTestId("milestone-count"),
-    ).toHaveText("1 von 1 Meilensteinen erledigt");
+    ).toHaveText("1 von 1 Meilenstein erledigt");
     await expect(page.getByRole("main")).not.toContainText("Sparstand");
     expect(
       await page.evaluate(
@@ -131,7 +131,7 @@ test("personal goals need no money and keep edited deadlines and milestone progr
       .click();
     await expect(
       page.getByRole("main").getByTestId("milestone-count"),
-    ).toHaveText("0 von 1 Meilensteinen erledigt");
+    ).toHaveText("0 von 1 Meilenstein erledigt");
     await page.getByRole("link", { name: "Alle persönlichen Ziele" }).click();
     await expect(
       page.getByRole("heading", { name: "Italienisch sicher sprechen" }),

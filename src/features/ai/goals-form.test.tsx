@@ -32,12 +32,23 @@ describe("goal overview consent and facts", () => {
     );
     expect(facts).toHaveTextContent("Noch keine Meilensteine");
     expect(facts).not.toHaveTextContent("0 von 0");
+    expect(facts).toHaveTextContent("2 von 2 Zielen.");
     expect(screen.getByRole("checkbox")).toBeDisabled();
     expect(screen.getByRole("link", { name: "Ziel B prüfen" })).toHaveAttribute(
       "href",
       `/account/goals/${goalsNames[1]!.id}`,
     );
     expect(ask).not.toHaveBeenCalled();
+  });
+  it("counts one goal in the singular", () => {
+    show(false, {
+      ...goalsFacts,
+      total: 1,
+      goals: goalsFacts.goals.slice(0, 1),
+    });
+    expect(
+      screen.getByRole("region", { name: "Verwendete Zieldaten" }),
+    ).toHaveTextContent("1 von 1 Ziel.");
   });
   it("sends only the selected page envelope, requires renewed consent and renders plain answer text", async () => {
     let finish!: (state: AiGoalsAnswerState) => void;

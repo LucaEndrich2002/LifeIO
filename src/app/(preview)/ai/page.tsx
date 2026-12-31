@@ -22,7 +22,8 @@ export default function AIPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           Die private Monatsansicht setzt ein eingerichtetes Konto voraus.
           KI-Erklärungen benötigen zusätzlich eine eingerichtete KI-Verbindung.
-          Weitere Datenbereiche folgen später.
+          Im Konto findest du außerdem die Vorschau für deine Woche, deine Ziele
+          und die Prognose einzelner Sparziele.
         </p>
         <ButtonLink href="/account/ai" size="lg">
           Privaten KI-Monatsüberblick öffnen

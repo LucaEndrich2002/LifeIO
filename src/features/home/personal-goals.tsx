@@ -89,8 +89,13 @@ export function HomeGoals({
                 ) : (
                   goal.milestone_total > 0 && (
                     <p className="text-sm tabular-nums">
-                      {goal.milestone_completed} von {goal.milestone_total}{" "}
-                      Meilensteinen erledigt
+                      {goal.milestone_completed} von{" "}
+                      {countLabel(
+                        goal.milestone_total,
+                        "Meilenstein",
+                        "Meilensteinen",
+                      )}{" "}
+                      erledigt
                     </p>
                   )
                 )}

@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { OnboardingData } from "@/server/onboarding";
 import { FinancialSummary } from "./financial-summary";
 
-const summary = (state: Partial<NonNullable<OnboardingData["state"]>>) =>
+const summary = (
+  state: Partial<NonNullable<OnboardingData["state"]>>,
+  income: { name: string; amount_minor: number } | null = {
+    name: "Gehalt",
+    amount_minor: 280000,
+  },
+) =>
   render(
     <FinancialSummary
       data={
@@ -15,7 +21,7 @@ const summary = (state: Partial<NonNullable<OnboardingData["state"]>>) =>
             no_fixed_costs_at: null,
             ...state,
           },
-          income: { name: "Gehalt", amount_minor: 280000 },
+          income,
           expenses: [],
           goal: null,
           tasks: [],
@@ -48,5 +54,31 @@ describe("FinancialSummary without fixed-cost entries", () => {
       "Noch unvollständig",
     );
     expect(screen.queryByText(/keine Fixkosten hast/)).toBeNull();
+  });
+
+  it("names only what is missing for a complete plan value", () => {
+    const missing =
+      /^Ohne Angaben zu (.+) lässt sich kein vollständiger Planwert/;
+    const named = () =>
+      screen.getByText(missing).textContent!.match(missing)![1];
+    const stated = summary(
+      {
+        income_status: "skipped",
+        expenses_status: "saved",
+        no_fixed_costs_at: "2026-12-31T08:00:00+00:00",
+      },
+      null,
+    );
+    expect(row("Monatliche Fixkosten")).toHaveTextContent("0,00 €");
+    expect(row("Verbleibend vor variablen Ausgaben")).toHaveTextContent(
+      "Noch unvollständig",
+    );
+    expect(named()).toBe("Einkommen");
+    stated.unmount();
+    const skippedCosts = summary({});
+    expect(named()).toBe("Fixkosten");
+    skippedCosts.unmount();
+    summary({ income_status: "skipped" }, null);
+    expect(named()).toBe("Einkommen und Fixkosten");
   });
 });
