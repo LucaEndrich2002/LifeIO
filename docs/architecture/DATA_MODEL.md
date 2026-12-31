@@ -1,6 +1,6 @@
 # LifeOS – beabsichtigtes V1-Datenmodell
 
-Dieses Dokument beschreibt die Entitäten aus der README. Die folgenden Abschnitte kennzeichnen den implementierten Stand und die weiterhin vorgesehenen Entitäten. Offene Produktregeln stehen im [PRD, Abschnitt 8](../product/PRD.md).
+Dieses Dokument beschreibt die Entitäten aus der README. Die folgenden Abschnitte kennzeichnen den implementierten Stand und die weiterhin vorgesehenen Entitäten. Die Produktregeln stehen im [PRD, Abschnitt 8](../product/PRD.md); welche davon entschieden sind, steht dort und in [OPEN_DECISIONS.md](../OPEN_DECISIONS.md).
 
 `calendar_events` ergänzt eigene Termine mit Titel, `starts_at`/`ends_at` als `timestamptz`, ursprünglicher IANA-`time_zone`, Revision und Löschmarkierung. Beide lokalen Endpunkte liegen zwischen 2000 und 2100; Zeitpunktwerte sind endlich und minutengenau, das Ende folgt dem Beginn. RLS verbirgt fremde und entfernte Zeilen, direkte Schreibrechte fehlen. `mutate_calendar_event` prüft Eigentümer und Revision; `read_calendar_events` liest in einem Snapshot eindeutige überlappende Termine mit vollständiger Anzahl und 25er-Seiten. Darstellung und Tagesgrenzen folgen der Profilzeitzone; deren Änderung schreibt Termine nicht um. Details: [CALENDAR_STATUS.md](../CALENDAR_STATUS.md).
 
@@ -105,7 +105,7 @@ Die Kombination aus Eigentümer, Quelle, Ziel und Beziehung muss eindeutig sein.
 - `timestamptz` für absolute Ereignisse, `date` für reine Kalendertage bzw. explizite Monatszuordnung. Eine Deadline ohne Uhrzeit wird nicht automatisch zu einem UTC-Mitternachtszeitpunkt.
 - Eine IANA-Profilzeitzone bestimmt Tages-, Wochen- und Monatsgrenzen. Berechnungsintervalle sind am Anfang inklusive und am Ende exklusiv.
 - Monatliche Fixkosten brauchen Gültigkeitsintervalle und Regeln für spätere Betragsänderungen. Alte Monate dürfen sich nicht durch unbemerkte rückwirkende Änderungen verschieben. Die Angabe „Ich habe keine Fixkosten“ ändert keinen Betrag. Sie gilt aber ab dem Startmonat der Einrichtung, auch wenn sie erst später gemacht wird. Wird sie gemacht oder zurückgenommen, ändert sich deshalb für vergangene Monate ab dort, ob Fixkosten als bekannt gelten ([OPEN_DECISIONS.md](../OPEN_DECISIONS.md), Einzelheit 1 zu 21g, nicht einzeln bestätigt).
-- Kalenderwoche, erster Sparbeitrag und Budgetzuordnung sind offene Produktregeln; dieses Dokument ersetzt ihre Entscheidung nicht.
+- Kalenderwoche, erster Sparbeitrag und Budgetzuordnung sind seit dem 25.12.2026 entschieden, jeweils wie gebaut ([OPEN_DECISIONS.md](../OPEN_DECISIONS.md), 19 und 20): Die Woche beginnt am Montag, der nächste Sparbeitrag zählt am Ende des Folgemonats, und ein Budget pro Monat gilt für alle variablen Ausgaben.
 
 ## Migrationsstrategie
 
