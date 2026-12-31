@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import { saveProfile } from "@/server/profile-actions";
 
 export function ProfileForm({
@@ -18,9 +19,7 @@ export function ProfileForm({
   timeZones: string[];
   clearNotice?: boolean;
 }) {
-  const [state, action, pending] = useActionState(saveProfile, {
-    status: "idle",
-  });
+  const [state, action, pending] = useSaveAction(saveProfile);
   const formRef = useFirstError(state);
   const router = useRouter();
   useEffect(() => {

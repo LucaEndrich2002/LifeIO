@@ -1,10 +1,9 @@
 "use client";
-import { useActionState } from "react";
-import type { FormState } from "@/features/auth/form-state";
 import { saveWeeklyReview } from "@/server/weekly-review-actions";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 
 export function ReviewForm({
   week,
@@ -13,9 +12,7 @@ export function ReviewForm({
   week: string;
   revision: number;
 }) {
-  const [state, action, pending] = useActionState(saveWeeklyReview, {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(saveWeeklyReview);
   const formRef = useFirstError(state);
   return (
     <form ref={formRef} action={action} className="space-y-3">

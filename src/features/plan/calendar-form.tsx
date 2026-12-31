@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import type { z } from "zod";
 import {
   calendarHref,
@@ -12,6 +12,7 @@ import { ConfirmCheckbox, Field, Input, Select } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import type { FormState } from "@/features/auth/form-state";
 import { saveCalendarEvent } from "@/server/calendar-actions";
 export type CalendarInitial = z.output<typeof calendarMutationSchema> &
@@ -23,9 +24,7 @@ export function CalendarForm({
   initial: CalendarInitial;
   timeZones: string[];
 }) {
-  const [state, action, pending] = useActionState(saveCalendarEvent, {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(saveCalendarEvent);
   const formRef = useFirstError(state);
   const [values, setValues] = useState<Record<string, string>>({
     title: initial.title,

@@ -1,13 +1,13 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import { amountInput, formatEuro, monthLabel } from "@/domain/money";
 import { nextMonth } from "@/domain/plans";
-import type { FormState } from "@/features/auth/form-state";
 import { savePlan } from "@/server/plan-actions";
 
 export type PlanInitial = {
@@ -34,9 +34,7 @@ export function PlanForm({
   kind: "fixed" | "budget";
   initial: PlanInitial;
 }) {
-  const [state, action, pending] = useActionState(savePlan.bind(null, kind), {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(savePlan.bind(null, kind));
   const formRef = useFirstError(state);
   const [values, setValues] = useState({
     name: initial.name,

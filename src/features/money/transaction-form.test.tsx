@@ -37,6 +37,44 @@ describe("TransactionForm", () => {
     ).toHaveLength(links);
   });
 
+  // The mounted form keeps its id, so the second save repeats the first one.
+  it("keeps the entry in the form when the save gets no answer", async () => {
+    save.mockRejectedValueOnce(new TypeError("Load failed"));
+    render(
+      <TransactionForm
+        kind="expense"
+        initial={{
+          id: "00000000-0000-4000-8000-000000000001",
+          revision: 0,
+          operation: "create",
+          name: "",
+          amount: null,
+          date: "2026-12-27",
+          category: "groceries",
+          returnMonth: "2026-12",
+        }}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Bezeichnung"), {
+      target: { value: "Bäcker" },
+    });
+    const button = () =>
+      screen.getByRole("button", { name: "Eintrag speichern" });
+    await act(async () => fireEvent.click(button()));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Das Speichern wurde nicht bestätigt",
+    );
+    expect(screen.getByLabelText("Bezeichnung")).toHaveValue("Bäcker");
+    expect(button()).toBeEnabled();
+    save.mockResolvedValueOnce({ status: "success" });
+    await act(async () => fireEvent.click(button()));
+    expect(
+      save.mock.calls.map(([, , form]) => [form.get("id"), form.get("name")]),
+    ).toEqual(
+      Array(2).fill(["00000000-0000-4000-8000-000000000001", "Bäcker"]),
+    );
+  });
+
   it.each([
     ["expense", "2026-12-24", "24.12.2026"],
     ["income", "2026-12", "Dezember 2026"],

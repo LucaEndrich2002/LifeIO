@@ -1,14 +1,14 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input, Select } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import { categories, type TransactionKind } from "@/domain/transactions";
 import { amountInput, formatEuro, monthLabel } from "@/domain/money";
 import { taskDateLabel } from "@/domain/tasks";
-import type { FormState } from "@/features/auth/form-state";
 import { saveTransaction } from "@/server/money-actions";
 
 export type TransactionInitial = {
@@ -28,9 +28,8 @@ export function TransactionForm({
   kind: TransactionKind;
   initial: TransactionInitial;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     saveTransaction.bind(null, kind),
-    { status: "idle" } as FormState,
   );
   const formRef = useFirstError(state);
   const [name, setName] = useState(initial.name);

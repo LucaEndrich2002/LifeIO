@@ -1,22 +1,20 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import type { milestoneMutationSchema } from "@/domain/milestones";
-import type { FormState } from "@/features/auth/form-state";
 import { saveMilestone } from "@/server/milestone-actions";
 
 export type MilestoneInitial = z.output<typeof milestoneMutationSchema> & {
   title: string;
 };
 export function MilestoneForm({ initial }: { initial: MilestoneInitial }) {
-  const [state, action, pending] = useActionState(saveMilestone, {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(saveMilestone);
   const formRef = useFirstError(state);
   const [title, setTitle] = useState(initial.title);
   const [confirmed, setConfirmed] = useState(false);

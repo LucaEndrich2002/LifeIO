@@ -1,13 +1,13 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import type { personalGoalMutationSchema } from "@/domain/personal-goals";
-import type { FormState } from "@/features/auth/form-state";
 import { savePersonalGoal } from "@/server/personal-goal-actions";
 
 export type PersonalGoalInitial = z.output<
@@ -18,9 +18,7 @@ export function PersonalGoalForm({
 }: {
   initial: PersonalGoalInitial;
 }) {
-  const [state, action, pending] = useActionState(savePersonalGoal, {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(savePersonalGoal);
   const formRef = useFirstError(state);
   const [values, setValues] = useState({
     name: initial.name,

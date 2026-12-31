@@ -348,3 +348,43 @@ test("task views retain filters, paginate completely and use the profile zone fo
     await removeFixture(user.id);
   }
 });
+
+test("a save without an answer keeps the task and saves it once", async ({
+  page,
+}) => {
+  const user = await createPlanFixture();
+  try {
+    const title = "Einmal trotz Funkloch";
+    const titles = async () =>
+      (await readTasks(user)).items.map((task) => task.title);
+    await login(page, user);
+    await page.goto("/account/plan/new");
+    await page.getByLabel("Titel der Aufgabe").fill(title);
+    // The server saves the task, but its answer never reaches the browser.
+    await page.route("**/account/plan/new", async (route) => {
+      const request = route.request();
+      if (request.method() === "POST" && request.headers()["next-action"]) {
+        await route.fetch({ maxRedirects: 0 });
+        await route.abort();
+      } else await route.continue();
+    });
+    await page.getByRole("button", { name: "Aufgabe speichern" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Das Speichern wurde nicht bestätigt, vielleicht wegen deiner Internetverbindung. Ob gespeichert wurde, ist nicht sicher. Deine Eingaben bleiben erhalten. Bitte versuche es erneut.",
+    );
+    await expect(page.getByLabel("Titel der Aufgabe")).toHaveValue(title);
+    await page.unrouteAll({ behavior: "wait" });
+    expect(await titles()).toEqual([title]);
+    await page.getByRole("button", { name: "Aufgabe speichern" }).click();
+    await saved(page);
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toHaveCount(1);
+    await expect(page.getByRole("main").getByRole("status")).toContainText(
+      "1 offene Aufgabe",
+    );
+    expect(await titles()).toEqual([title]);
+  } finally {
+    await removeFixture(user.id);
+  }
+});

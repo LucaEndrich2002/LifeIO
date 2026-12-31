@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import type { z } from "zod";
 import {
   taskListHref,
@@ -12,15 +12,13 @@ import { ConfirmCheckbox, Field, Input, Select } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
-import type { FormState } from "@/features/auth/form-state";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import { saveTask } from "@/server/task-actions";
 
 export type TaskInitial = z.output<typeof taskMutationSchema> &
   z.output<typeof taskInputSchema>;
 export function TaskForm({ initial }: { initial: TaskInitial }) {
-  const [state, action, pending] = useActionState(saveTask, {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(saveTask);
   const formRef = useFirstError(state);
   const [title, setTitle] = useState(initial.title);
   const [priority, setPriority] = useState<string>(initial.priority);

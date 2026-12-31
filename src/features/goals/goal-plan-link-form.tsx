@@ -1,27 +1,25 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import {
   goalPlanReturn,
   goalPlanHref,
   planKindLabel,
   type goalPlanMutationSchema,
 } from "@/domain/goal-plan-links";
-import type { FormState } from "@/features/auth/form-state";
 import { saveGoalPlanLink } from "@/server/goal-plan-link-actions";
 export function GoalPlanLinkForm({
   initial,
 }: {
   initial: z.output<typeof goalPlanMutationSchema>;
 }) {
-  const [state, action, pending] = useActionState(saveGoalPlanLink, {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(saveGoalPlanLink);
   const formRef = useFirstError(state);
   const [confirmed, setConfirmed] = useState(false);
   const removing = initial.operation === "remove";

@@ -1,10 +1,9 @@
 "use client";
-import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormAlert } from "@/components/ui/form-alert";
 import { useFirstError } from "@/components/ui/use-first-error";
-import type { FormState } from "@/features/auth/form-state";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import { setNoFixedCosts } from "@/server/no-fixed-costs-actions";
 
 /**
@@ -25,9 +24,7 @@ export function NoFixedCostsForm({
   first: string | null;
   href: string;
 }) {
-  const [state, action, pending] = useActionState(setNoFixedCosts, {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(setNoFixedCosts);
   const formRef = useFirstError(state);
   const [text, note, label] = stated
     ? first
