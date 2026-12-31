@@ -97,4 +97,4 @@ Schreibende KI-Aktionen, externe Kalender, Bankanbindung und die späteren Produ
 
 Grundlage: [PRD](PRD.md), [Roadmap](ROADMAP.md), [Home-KI](../HOME_AI_STATUS.md).
 
-Die [getrennte Auth-Quellprobe](../AUTH_RECOVERY_ACCEPTANCE.md) prüft Registrierung, lokale E-Mail-Bestätigung, Passwortanmeldung und abgewiesene Zugangsdaten mit eigenen kurzlebigen Diensten. Sie ersetzt noch keine Wiederherstellung in einen unabhängigen Zielcluster oder eine Abnahme der Data API nach Restore.
+Die [getrennte Auth-Quellprobe](../AUTH_RECOVERY_ACCEPTANCE.md) prüft Registrierung, lokale E-Mail-Bestätigung, Passwortanmeldung und abgewiesene Zugangsdaten mit eigenen kurzlebigen Diensten. Die Wiederherstellung in einen unabhängigen Zielcluster und die Data API nach dem Restore prüft seit 31.10.2026 der Auth-Restore-Nachweis (siehe oben); offen bleiben vollständige Kernjourneys nach einem Restore und der Restore beim Anbieter.
