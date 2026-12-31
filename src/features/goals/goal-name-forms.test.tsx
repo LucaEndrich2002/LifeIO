@@ -75,6 +75,48 @@ describe("the hint on a savings rate", () => {
     );
     expect(screen.queryByText(move)).toBeNull();
   });
+
+  it("offers the running month only while its rate can be corrected", () => {
+    const hint = () => screen.getByText(/^Für eine andere Sparrate wähle/);
+    const begun: GoalInitial = {
+      ...savings,
+      operation: "update",
+      month: "2026-12",
+      startedMonth: "2026-12-01",
+    };
+    const { unmount } = render(
+      <GoalForm initial={{ ...begun, startedThisMonth: true }} />,
+    );
+    expect(hint()).toHaveTextContent(
+      "Für eine andere Sparrate wähle Dezember 2026 oder einen späteren Monat: Die Rate für Dezember 2026 lässt sich bis zum Monatsende noch berichtigen. Frühere Monatspläne behalten ihre Rate",
+    );
+    unmount();
+    render(<GoalForm initial={begun} />);
+    expect(hint()).toHaveTextContent(
+      "Für eine andere Sparrate wähle einen Monat nach Dezember 2026. Frühere Monatspläne behalten ihre Rate",
+    );
+  });
+});
+
+describe("a savings rate that begins too early", () => {
+  it("marks „Sparrate gültig ab“ and offers no saved state", async () => {
+    save.mockResolvedValue({
+      status: "error",
+      message: "Bitte prüfe deine Angaben.",
+      errors: { month: "Wähle einen Monat nach dem Startmonat." },
+    });
+    render(<GoalForm initial={{ ...savings, operation: "update" }} />);
+    await submit();
+    const month = screen.getByLabelText("Sparrate gültig ab");
+    expect(month).toBeInvalid();
+    expect(month).toHaveAccessibleDescription(
+      "Fehler: Wähle einen Monat nach dem Startmonat.",
+    );
+    expect(month).toHaveFocus();
+    expect(
+      screen.queryByRole("link", { name: "Aktuellen Stand öffnen" }),
+    ).toBeNull();
+  });
 });
 
 describe("goal forms with an empty name", () => {

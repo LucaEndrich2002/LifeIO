@@ -1,13 +1,13 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmCheckbox, Field, Input } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextLink } from "@/components/ui/text-link";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import { formatEuro, monthLabel } from "@/domain/money";
 import { taskDateLabel } from "@/domain/tasks";
-import type { FormState } from "@/features/auth/form-state";
 import { saveGoal } from "@/server/goal-actions";
 
 export type GoalInitial = {
@@ -22,6 +22,8 @@ export type GoalInitial = {
   month: string;
   /** First month of the rate in force; a new one can only begin later. */
   startedMonth?: string;
+  /** That month is still running, so its rate takes a corrected amount. */
+  startedThisMonth?: boolean;
   deadline: string;
   amount: string;
   date: string;
@@ -29,9 +31,7 @@ export type GoalInitial = {
   cancelledAmount?: number;
 };
 export function GoalForm({ initial }: { initial: GoalInitial }) {
-  const [state, action, pending] = useActionState(saveGoal, {
-    status: "idle",
-  } as FormState);
+  const [state, action, pending] = useSaveAction(saveGoal);
   const formRef = useFirstError(state);
   const [values, setValues] = useState(initial);
   const [confirmed, setConfirmed] = useState(false);
@@ -62,6 +62,7 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
         ]
       : [];
   const errors = state.errors ?? {};
+  const started = initial.startedMonth && monthLabel(initial.startedMonth);
   return (
     <form
       ref={formRef}
@@ -85,9 +86,11 @@ export function GoalForm({ initial }: { initial: GoalInitial }) {
         {initial.operation === "update" && (
           <p className="rounded-lg border bg-card p-4 text-sm">
             Für eine andere Sparrate wähle{" "}
-            {initial.startedMonth
-              ? `einen Monat nach ${monthLabel(initial.startedMonth)}`
-              : "ihren ersten Monat"}
+            {!started
+              ? "ihren ersten Monat"
+              : initial.startedThisMonth
+                ? `${started} oder einen späteren Monat: Die Rate für ${started} lässt sich bis zum Monatsende noch berichtigen`
+                : `einen Monat nach ${started}`}
             . Frühere Monatspläne behalten ihre Rate, ab dem gewählten Monat
             geplante Raten werden ersetzt.{" "}
             {initial.startedMonth?.slice(0, 7) !== initial.month &&

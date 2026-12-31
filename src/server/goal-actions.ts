@@ -82,7 +82,9 @@ export async function saveGoal(
       p_payload: payload,
     });
     throwIfDisturbed(error);
-    if (error)
+    if (error) {
+      // The input passed the checks above, so the database refused the month.
+      const early = operation === "update" && error.code === "22023";
       return {
         status: "error",
         message:
@@ -92,10 +94,17 @@ export async function saveGoal(
               ? "Dieses Ziel wurde inzwischen geändert. Deine Eingaben bleiben erhalten. Öffne den aktuellen Stand."
               : error.code === "22003"
                 ? "Startguthaben und aktive Einzahlungen dürfen zusammen höchstens 999.999.999,99 € ergeben."
-                : error.code === "22023"
+                : early
                   ? "Bitte prüfe deine Angaben. Eine geänderte Sparrate muss nach dem Startmonat der laufenden Rate beginnen."
                   : "Die Änderung konnte nicht gespeichert werden. Das Ziel oder die Einzahlung ist möglicherweise nicht mehr verfügbar.",
+        ...(early && {
+          errors: {
+            month:
+              "Für diesen Monat lässt sich die Rate nicht mehr ändern. Wähle einen späteren Monat.",
+          },
+        }),
       };
+    }
   } catch {
     return {
       status: "error",

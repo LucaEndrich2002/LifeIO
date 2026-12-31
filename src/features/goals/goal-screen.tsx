@@ -98,6 +98,7 @@ export async function GoalScreen({
   const latest = data?.rates[0];
   if (!data || editing || deposit || query.cancel) {
     const goal = data?.goal;
+    const started = data?.rates.find((rate) => rate.month <= today)?.month;
     const initial: GoalInitial = {
       id: goal?.id ?? randomUUID(),
       entry_id: randomUUID(),
@@ -115,7 +116,8 @@ export async function GoalScreen({
       monthly: latest ? amountInput(latest.amount_minor) : "",
       month:
         latest?.month.slice(0, 7) ?? monthInZone(new Date(), profile.time_zone),
-      startedMonth: data?.rates.find((rate) => rate.month <= today)?.month,
+      startedMonth: started,
+      startedThisMonth: started?.slice(0, 7) === today.slice(0, 7),
       deadline: goal?.deadline ?? "",
       amount: "",
       date: today,

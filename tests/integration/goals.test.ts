@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createPlanFixture } from "../supabase/plan-fixtures";
 import { publicClient, removeFixture } from "../supabase/fixtures";
 import { goalSnapshotSchema } from "../../src/domain/goals";
+import { monthInZone } from "../../src/domain/money";
 import { moneySnapshotSchema } from "../../src/domain/transactions";
 import type { Json } from "../../src/types/database";
 
@@ -158,6 +159,57 @@ describe("saving goal management, contribution ledger and rate history", () => {
     // Back to the rate that is in force.
     expect(await change(10000, "2026-09")).toBeUndefined();
     expect(await rates()).toEqual(["2026-09 10000"]);
+  });
+  it("corrects the amount of the running month and nothing earlier", async () => {
+    const a = await account({ skipGoal: true });
+    const profile = await a.client
+      .from("profiles")
+      .select("time_zone")
+      .single();
+    expect(profile.error).toBeNull();
+    // The database decides by the month in the profile time zone, not in UTC.
+    const current = monthInZone(new Date(), profile.data!.time_zone);
+    const change = async (
+      id: string,
+      revision: number,
+      monthly: number,
+      from: string,
+    ) =>
+      (
+        await mutate(
+          a,
+          "update",
+          id,
+          { ...input, monthly, month: from },
+          revision,
+        )
+      ).error?.code;
+    const rates = async (id: string) =>
+      (await goal(a, id)).rates.map(
+        (rate) => `${rate.month.slice(0, 7)} ${rate.amount_minor}`,
+      );
+    // A typing error in a goal that begins this month.
+    const mistyped = randomUUID();
+    expect(
+      (
+        await mutate(a, "create", mistyped, {
+          ...input,
+          monthly: 500000,
+          month: current,
+        })
+      ).error,
+    ).toBeNull();
+    expect(await change(mistyped, 0, 50000, current)).toBeUndefined();
+    expect(await rates(mistyped)).toEqual([`${current} 50000`]);
+    expect((await month(a, current)).totals.savings).toBe(50000);
+    // A rate from an earlier month stays, and a new one begins this month.
+    const older = randomUUID();
+    expect((await mutate(a, "create", older)).error).toBeNull();
+    expect(await change(older, 0, 20000, current)).toBeUndefined();
+    expect(await change(older, 1, 30000, current)).toBeUndefined();
+    expect(await rates(older)).toEqual([`${current} 30000`, "2026-09 10000"]);
+    expect(await change(older, 2, 40000, "2026-09")).toBe("22023");
+    expect(await rates(older)).toEqual([`${current} 30000`, "2026-09 10000"]);
   });
   it("corrects the first month of a goal while it is still ahead", async () => {
     const a = await account({ skipGoal: true });

@@ -70,6 +70,10 @@ test("empty goals can be filled and edited while Money preserves the earlier sav
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "nach dem Startmonat der laufenden Rate",
     );
+    await expect(page.getByLabel("Sparrate gültig ab")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
     await page.getByLabel("Sparrate gültig ab").fill("2026-10");
     await page.getByLabel("Zieldatum (optional)").fill("2027-06-30");
     await saveGoal(page);
@@ -395,5 +399,39 @@ test("stale goal edits preserve inputs, and foreign goal pages and contributions
   } finally {
     await removeFixture(user.id);
     await removeFixture(foreign.id);
+  }
+});
+
+test("corrects a mistyped savings rate in its first month", async ({
+  page,
+}) => {
+  const user = await createPlanFixture({ skipGoal: true });
+  try {
+    await login(page, user);
+    await page
+      .getByRole("link", { name: "Sparziel anlegen", exact: true })
+      .click();
+    await page.getByLabel("Name deines Sparziels").fill("Urlaub");
+    await page.getByLabel("Zielbetrag (€)").fill("3000");
+    await page.getByLabel("Startguthaben (€)").fill("0");
+    await page.getByLabel("Geplante monatliche Sparrate (€)").fill("500");
+    // "Sparrate gültig ab" keeps its default, the running month.
+    await saveGoal(page);
+    await page
+      .getByRole("link", { name: "Sparziel bearbeiten", exact: true })
+      .click();
+    await expect(
+      page.getByText("lässt sich bis zum Monatsende noch berichtigen", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await page.getByLabel("Geplante monatliche Sparrate (€)").fill("50");
+    await saveGoal(page);
+    await page.reload();
+    await expect(
+      page.getByText("Zuletzt geplant: 50,00 € monatlich ab", { exact: false }),
+    ).toBeVisible();
+  } finally {
+    await removeFixture(user.id);
   }
 });

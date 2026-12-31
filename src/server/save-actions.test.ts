@@ -316,6 +316,43 @@ describe("a new entry that the database refuses", () => {
   });
 });
 
+describe("a savings goal change that the database refuses", () => {
+  const change = (operation: string, values: Record<string, string>) =>
+    saveGoal(
+      idle,
+      form({ id, entry_id: id, revision: "0", operation, ...values }),
+    );
+
+  it("marks the month when a changed savings rate begins too early", async () => {
+    refuse("22023");
+    const state = await change("update", {
+      name: "Rad",
+      target: "100",
+      opening: "0",
+      monthly: "10",
+      month: "2026-09",
+      deadline: "",
+    });
+    expect(state.message).toContain("nach dem Startmonat der laufenden Rate");
+    expect(state.errors?.month).toContain(
+      "lässt sich die Rate nicht mehr ändern",
+    );
+  });
+
+  // Only an update carries a savings rate.
+  it("does not blame the savings rate for a refused deposit", async () => {
+    refuse("22023");
+    const state = await change("contribute", {
+      amount: "10",
+      date: "2026-01-15",
+      note: "",
+    });
+    expect(state.message).toContain("konnte nicht gespeichert werden");
+    expect(state.message).not.toContain("Sparrate");
+    expect(state.errors).toBeUndefined();
+  });
+});
+
 describe("a save while the database is disturbed", () => {
   const disturbed: [string, () => Response][] = [
     [
