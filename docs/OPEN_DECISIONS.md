@@ -2,7 +2,7 @@
 
 Stand: 25.12.2026. **Alle 23 Punkte sind entschieden.** Der Projektinhaber hat die Entscheidungen an diesem Tag an Claude übertragen („entscheide du da selbst“); gewählt ist jeweils die vorherige Empfehlung. Sie gelten für eine Beta mit 10–30 Personen, die eine einzelne Person betreibt. Der Projektinhaber kann jede ändern: Nummer und neue Wahl genügen. Keine Rechtsberatung.
 
-Ergänzung 31.12.2026: Punkt 21 hat die neue Zeile 21g, die Auswahl „Ich habe keine Fixkosten“. Es bleibt bei 23 Punkten. Der Projektinhaber hat an diesem Tag der Auswahl zugestimmt. Die Einzelheiten hat Claude festgelegt; sie sind nicht einzeln bestätigt und stehen unter der Tabelle in Punkt 21.
+Ergänzung 31.12.2026: Punkt 21 hat die neue Zeile 21g, die Auswahl „Ich habe keine Fixkosten“. Es bleibt bei 23 Punkten. Der Projektinhaber hat an diesem Tag der Auswahl zugestimmt. Die Einzelheiten hat Claude festgelegt; sie sind nicht einzeln bestätigt und stehen unter der Tabelle in Punkt 21. Am selben Tag kamen ohne Bestätigung dazu: Zeile 21h (Sparrate im laufenden Monat berichtigen) und in Punkt 9 die Festlegung, dass die App weiterhin keinen geheimen Schlüssel bekommt.
 
 **Das kann nur der Projektinhaber selbst tun**, die Entscheidung allein genügt nicht:
 
@@ -51,6 +51,7 @@ Preise und Grenzen der Anbieter stammen von deren Seiten, abgerufen am 25.12.202
 9. **B2: Reicht gegen blockierte Anmeldungen eine Firewall-Regel?** Entschieden: ja, bei Vercel Anfragen an `/auth` und `/account` je IP-Adresse begrenzen. Eine eigene Grenze im Code erst vor einer offenen Registrierung.
    - Grund: Supabase sieht voraussichtlich alle Anmeldungen unter der Adresse des App-Servers. Wer viele Fehlversuche sendet, kann die Anmeldung für alle sperren, bei Wiederholung dauerhaft, und bereits angemeldete Personen abmelden. Daten sind dadurch nicht lesbar. Die Regel erschwert das von einer Adresse aus, verhindert es aber nicht vollständig.
    - Sonst: Vor der Beta eine Grenze mit Migration und Tests bauen. Ohne beides bleibt die Anmeldung leicht störbar.
+   - Stand 31.12.2026: In der Testumgebung scheiterte einmal mindestens 14 Minuten lang jede Anmeldung, zuerst über die App, danach bei direkten Aufrufen vom Prüfrechner mit derselben Bibliothek. Die Anfragen wurden abgewiesen, bevor sie Supabase Auth erreichten. Laut Zugriffsprotokoll des Projekts hatte der App-Server in den gut elf Stunden davor keine Anmeldung geschickt, und die dokumentierte Grenze war nicht erreicht ([DEPLOYMENT.md](DEPLOYMENT.md#testumgebung-vom-26122026)). Der Auslöser ist ungeklärt. Nach diesem Stand hätte weder die Regel bei Vercel noch eine Grenze im Code etwas geändert: Beide bremsen nur Anfragen, die über die App kommen. Entscheidung 9 gilt weiter. Der Anbieter sieht für Server, die für andere anmelden, vor, dass der Server die Adresse der Person weitergibt. Dafür müsste auf dem App-Server ein geheimer Schlüssel liegen; darauf verzichtet LifeOS weiterhin ([DEPLOYMENT.md](DEPLOYMENT.md#6-vercel-projekt-anlegen)). Dass es auch hierfür dabei bleibt, hat Claude am 31.12.2026 festgelegt; bestätigt ist das nicht, und der Projektinhaber kann es ändern. Warum die Anmeldungen abgewiesen wurden, kann nur der Projektinhaber beim Support von Supabase erfragen.
    - Quelle: [SECURITY_REVIEW_STATUS.md](SECURITY_REVIEW_STATUS.md) B2
 
 ## B. Regeln ab der ersten Einladung
@@ -132,6 +133,8 @@ Preise und Grenzen der Anbieter stammen von deren Seiten, abgerufen am 25.12.202
     2. Der alte Betrag wird überschrieben; die Berichtigung hat keinen Verlauf. Money rechnet für den laufenden Monat sofort mit dem neuen Betrag.
     3. Monate, die vorbei sind, behalten ihre Rate. Das entspricht Entscheidung 18 für Fixkosten und 21a.
     4. Wie jede Änderung der Rate ersetzt auch die Berichtigung später geplante Raten; wer danach eine Erhöhung geplant hatte, trägt sie neu ein.
+
+    Datenbank- und Browsertests dazu bestanden am 31.12.2026 in CI ([52989728531](https://github.com/LucaEndrich2002/LifeIO/actions/runs/52989728531)); der Stand ist in `main`.
 
 22. **Welche Browser unterstützt die Beta?** Entschieden: die jeweils aktuellen Versionen von Chrome, Edge, Safari (auch iPhone) und Firefox.
     - Grund: Die öffentlichen Seiten werden automatisch auch in Firefox und WebKit (iPhone) geprüft, der private Bereich zusätzlich in WebKit. WebKit im Test ersetzt keinen Blick auf ein echtes iPhone.
