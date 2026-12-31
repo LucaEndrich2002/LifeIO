@@ -26,7 +26,8 @@ vi.mock("@/lib/env/public", () => ({
 import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
 import { signOut } from "./auth-actions";
-import { requireIdentity } from "./identity";
+import { authUnreachable, requireIdentity } from "./identity";
+import { createSupabaseServerClient } from "./supabase";
 
 const cookie = "sb-127-auth-token";
 const encode = (value: object) =>
@@ -103,6 +104,53 @@ describe("requireIdentity", () => {
       expect(jar.size).toBe(1);
     },
   );
+});
+
+// Decides whether the page may say that a code is on its way.
+describe("authUnreachable", () => {
+  async function reported() {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      "person@example.test",
+    );
+    return error;
+  }
+
+  it.each([
+    [502, "<html></html>"],
+    [503, "{}"],
+    [522, "<html></html>"],
+    [540, "{}"],
+    // A gateway in front of Auth answers with a page instead of JSON.
+    [403, "<html></html>"],
+    [200, "<html></html>"],
+  ])("is true when Auth itself did not answer (%i, %s)", async (...answer) => {
+    auth.mockImplementation(
+      () => new Response(answer[1], { status: answer[0] }),
+    );
+    expect(authUnreachable(await reported())).toBe(true);
+  });
+
+  it("is true without a connection", async () => {
+    auth.mockImplementation(() => {
+      throw new TypeError("fetch failed");
+    });
+    expect(authUnreachable(await reported())).toBe(true);
+  });
+
+  it.each([
+    [200, "{}"],
+    [429, '{"error_code":"over_email_send_rate_limit"}'],
+    // Auth itself can answer with these after it looked the address up.
+    [500, '{"error_code":"unexpected_failure"}'],
+    [501, "{}"],
+    [504, '{"error_code":"request_timeout"}'],
+  ])("is false once Auth answered (%i, %s)", async (...answer) => {
+    auth.mockImplementation(
+      () => new Response(answer[1], { status: answer[0] }),
+    );
+    expect(authUnreachable(await reported())).toBe(false);
+  });
 });
 
 // After an hour the access token has expired, and the proxy renews it first.

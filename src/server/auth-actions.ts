@@ -12,7 +12,11 @@ import {
   signupSchema,
 } from "@/domain/auth";
 import type { FormState } from "@/features/auth/form-state";
-import { authRefused, passwordChangeNeedsCurrent } from "@/server/identity";
+import {
+  authRefused,
+  authUnreachable,
+  passwordChangeNeedsCurrent,
+} from "@/server/identity";
 import {
   createSupabaseReadClient,
   createSupabaseServerClient,
@@ -53,6 +57,14 @@ export async function signUp(
   const { error } = await supabase.auth.signUp(input.data);
   if (error?.code === "weak_password")
     return { ...unsafePassword, email: input.data.email };
+  // In the beta the owner creates the accounts: an invited person has one.
+  if (error?.code === "signup_disabled")
+    return {
+      status: "error",
+      message:
+        "Neue Konten gibt es zurzeit nur auf Einladung. Bist du eingeladen, gibt es dein Konto schon: Wähle bei der Anmeldung „Passwort vergessen?“ und lege mit dem Code aus der E-Mail dein Passwort fest.",
+      email: input.data.email,
+    };
   if (error)
     return {
       status: "error",
@@ -133,8 +145,10 @@ export async function requestRecovery(
   const input = emailFormSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
-  // Always the same response, including unknown addresses and rate limits.
-  await supabase.auth.resetPasswordForEmail(input.data.email);
+  const { error } = await supabase.auth.resetPasswordForEmail(input.data.email);
+  if (authUnreachable(error))
+    return { status: "error", message: later, email: input.data.email };
+  // One response to all Auth answers: unknown address, rate limit, failed mail.
   redirect("/auth/recovery");
 }
 
@@ -145,7 +159,12 @@ export async function resendConfirmation(
   const input = emailFormSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error, form);
   const supabase = await createSupabaseServerClient();
-  await supabase.auth.resend({ type: "signup", email: input.data.email });
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: input.data.email,
+  });
+  if (authUnreachable(error))
+    return { status: "error", message: later, email: input.data.email };
   redirect("/auth/confirm");
 }
 

@@ -1,6 +1,7 @@
 import {
   AuthApiError,
   AuthRetryableFetchError,
+  AuthUnknownError,
   AuthWeakPasswordError,
 } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +15,8 @@ const client = vi.hoisted(() => ({
     getUser: vi.fn(),
     signInWithPassword: vi.fn(),
     getClaims: vi.fn(),
+    resetPasswordForEmail: vi.fn(),
+    resend: vi.fn(),
   },
   rpc: vi.fn(),
 }));
@@ -31,6 +34,8 @@ import {
   changePassword,
   confirmEmail,
   deleteAccount,
+  requestRecovery,
+  resendConfirmation,
   signIn,
   signUp,
   verifyRecovery,
@@ -54,6 +59,20 @@ const outages = [
 ] as const;
 const later =
   "Das ist gerade nicht möglich. Bitte versuche es in ein paar Minuten erneut.";
+// Auth never got the request, so no code can be on its way.
+const unreachable = [
+  ["no connection", new AuthRetryableFetchError("fetch failed", 0)],
+  ["an unavailable service", new AuthRetryableFetchError("HTTP 503", 503)],
+  ["a paused project", refusal("unexpected_failure", 540)],
+  ["an error page", new AuthUnknownError("Unexpected token '<'", null)],
+] as const;
+// Auth answered. A different next step would reveal who has an account.
+const answered = [
+  ["a sent code", null],
+  ["the mail limit", refusal("over_email_send_rate_limit", 429)],
+  ["a failed mail", new AuthRetryableFetchError("HTTP 500", 500)],
+  ["a timeout", new AuthRetryableFetchError("HTTP 504", 504)],
+] as const;
 
 const unsafe =
   "Dieses Passwort ist zu unsicher, zum Beispiel weil es aus einem Datenleck bekannt ist. Wähle ein anderes.";
@@ -129,6 +148,18 @@ describe("signUp", () => {
     });
   });
 
+  it("points invited people to the code path when sign-up is switched off", async () => {
+    client.auth.signUp.mockResolvedValue({
+      error: refusal("signup_disabled", 422),
+    });
+    expect(await signUp({ status: "idle" }, form())).toEqual({
+      status: "error",
+      message:
+        "Neue Konten gibt es zurzeit nur auf Einladung. Bist du eingeladen, gibt es dein Konto schon: Wähle bei der Anmeldung „Passwort vergessen?“ und lege mit dem Code aus der E-Mail dein Passwort fest.",
+      email: "person@example.test",
+    });
+  });
+
   it("stays general for every other refusal", async () => {
     client.auth.signUp.mockResolvedValue({
       error: { code: "email_address_invalid" },
@@ -198,6 +229,61 @@ describe("confirmEmail", () => {
     expect(state.status).toBe("error");
     expect(client.auth.verifyOtp).not.toHaveBeenCalled();
   });
+});
+
+describe("requestRecovery", () => {
+  it.each(unreachable)(
+    "does not announce a code when Auth cannot be reached: %s",
+    async (_, error) => {
+      client.auth.resetPasswordForEmail.mockResolvedValue({ error });
+      expect(await requestRecovery({ status: "idle" }, form())).toEqual({
+        status: "error",
+        message: later,
+        email: "person@example.test",
+      });
+    },
+  );
+
+  it.each(answered)(
+    "keeps one answer for sent, mail limit and failed mail: %s",
+    async (_, error) => {
+      client.auth.resetPasswordForEmail.mockResolvedValue({ error });
+      await expect(requestRecovery({ status: "idle" }, form())).rejects.toThrow(
+        "redirect:/auth/recovery",
+      );
+      expect(client.auth.resetPasswordForEmail).toHaveBeenCalledWith(
+        "person@example.test",
+      );
+    },
+  );
+});
+
+describe("resendConfirmation", () => {
+  it.each(unreachable)(
+    "does not announce a code when Auth cannot be reached: %s",
+    async (_, error) => {
+      client.auth.resend.mockResolvedValue({ error });
+      expect(await resendConfirmation({ status: "idle" }, form())).toEqual({
+        status: "error",
+        message: later,
+        email: "person@example.test",
+      });
+    },
+  );
+
+  it.each(answered)(
+    "keeps one answer for sent, mail limit and failed mail: %s",
+    async (_, error) => {
+      client.auth.resend.mockResolvedValue({ error });
+      await expect(
+        resendConfirmation({ status: "idle" }, form()),
+      ).rejects.toThrow("redirect:/auth/confirm");
+      expect(client.auth.resend).toHaveBeenCalledWith({
+        type: "signup",
+        email: "person@example.test",
+      });
+    },
+  );
 });
 
 describe("verifyRecovery", () => {

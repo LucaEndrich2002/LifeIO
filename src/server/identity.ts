@@ -1,6 +1,7 @@
 import "server-only";
 import {
   isAuthApiError,
+  isAuthError,
   isAuthSessionMissingError,
 } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
@@ -21,6 +22,15 @@ export function authRefused(error: unknown) {
     isAuthSessionMissingError(error) ||
     (isAuthApiError(error) && [400, 401, 403, 404, 422].includes(error.status))
   );
+}
+
+export function authUnreachable(error: unknown) {
+  if (!isAuthError(error)) return false;
+  // A page instead of JSON comes from a gateway in front of Auth.
+  if (error.name === "AuthUnknownError") return true;
+  const status = error.status ?? -1;
+  // Not 500, 501, 504: Auth also sends them after looking the address up.
+  return [0, 502, 503].includes(status) || status >= 520;
 }
 
 class SessionUnavailable extends Error {}
