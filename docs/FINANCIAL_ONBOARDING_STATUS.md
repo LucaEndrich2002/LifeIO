@@ -79,7 +79,7 @@ Die Tests decken Stellenwertkonvertierung, Betragsgrenzen, Null und negative Erg
 
 Lokaler Prüfstand dieses Inkrements: Lint, Typecheck, Formatprüfung und Produktionsbuild erfolgreich; 57 Unit-/Komponententests, 12 Datenbanktests, 14 Auth-/Onboarding-Browsertests und 12 Vorschau-Browsertests bestanden (95 insgesamt). Die persönliche mobile Übersicht im dunklen Farbschema und die Desktop-Konfliktrückmeldung wurden zusätzlich visuell geprüft.
 
-Ergänzung vom 31.12.2026 für „Ich habe keine Fixkosten“. Ein Ergebnis steht hier noch nicht: Die Datenbank- und Browsertests können zurzeit nur in CI laufen, weil der lokale Docker defekt ist; dieser Lauf steht noch aus.
+Ergänzung vom 31.12.2026 für „Ich habe keine Fixkosten“. Die Unit-Tests bestanden lokal. Die Datenbank- und Browsertests können zurzeit nur in CI laufen, weil der lokale Docker defekt ist; dort bestanden sie am selben Tag auf `0ad4460` ([52884736837](https://github.com/LucaEndrich2002/LifeIO/actions/runs/52884736837)).
 
 - Unit: die Entscheidung `none` nur für Fixkosten und die Meldung ohne Positionen (`src/domain/money.test.ts`); die drei Auswahlen, die Rückkehr zur Angabe ohne Eingabezeilen und der Hinweis bei „Fixkosten später erfassen“ (`src/features/onboarding/onboarding-form.test.tsx`); die Übersicht mit der Angabe und mit ausgelassenem Schritt (`src/features/onboarding/financial-summary.test.tsx`).
 - Integration (`tests/integration/onboarding.test.ts`): nur Schritt 2 nimmt `none` an, der Schritt gilt als `saved` ohne Fixkostenzeilen, die Angabe folgt dem Startmonat des Entwurfs, wiederholtes Speichern behält ihren Zeitpunkt, jede andere Auswahl nimmt sie zurück, und nach dem Abschluss bleibt sie bestehen.
