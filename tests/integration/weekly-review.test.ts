@@ -348,4 +348,20 @@ describe("saved owner-scoped weekly reviews", () => {
     );
     expect(await readReview(other)).toEqual(foreign);
   });
+  it("keeps the fixed-cost state of its time and follows 'I have no fixed costs' on refresh", async () => {
+    const user = await account({ skipFixed: true });
+    expect((await generateReview(user)).error).toBeNull();
+    const known = async () =>
+      (await readReview(user)).snapshot.months.map((m) => m.fixed_known);
+    expect(await known()).toEqual([false, false]);
+    expect(
+      (await user.client.rpc("set_no_fixed_costs", { p_stated: true })).error,
+    ).toBeNull();
+    // The saved review still shows what was known when it was made.
+    expect(await known()).toEqual([false, false]);
+    expect((await generateReview(user, reviewWeek, 0)).error).toBeNull();
+    // Known without any expense row, through the definer function as well.
+    expect(await known()).toEqual([true, true]);
+    expect((await readReview(user)).snapshot.months[0]?.totals.fixed).toBe(0);
+  });
 });

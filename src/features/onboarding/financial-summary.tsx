@@ -99,6 +99,15 @@ export function FinancialSummary({ data }: { data: OnboardingData }) {
           </p>
         </Card>
       )}
+      {data.state?.no_fixed_costs_at && (
+        <Card>
+          <CardTitle>Deine Fixkosten</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Du hast angegeben, dass du keine Fixkosten hast. Dein Planwert
+            rechnet ab {monthLabel(data.state.month)} mit 0 € Fixkosten.
+          </p>
+        </Card>
+      )}
       <Card>
         <CardTitle>Dein Sparziel</CardTitle>
         <CardContent className="space-y-3">

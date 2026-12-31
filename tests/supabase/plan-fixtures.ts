@@ -5,8 +5,12 @@ export async function createPlanFixture({
   complete = true,
   skipIncome = false,
   skipFixed = false,
+  // States "Ich habe keine Fixkosten" in the setup instead of saving an entry.
+  noFixed = false,
   skipGoal = false,
 } = {}) {
+  if (skipFixed && noFixed)
+    throw new Error("skipFixed and noFixed exclude each other.");
   const user = await createFixture();
   try {
     const { error } = await user.client.from("profiles").insert({
@@ -32,7 +36,12 @@ export async function createPlanFixture({
           "expenses",
           skipFixed
             ? { decision: "skipped" }
-            : { decision: "saved", items: [{ name: "Miete", amount: 90000 }] },
+            : noFixed
+              ? { decision: "none" }
+              : {
+                  decision: "saved",
+                  items: [{ name: "Miete", amount: 90000 }],
+                },
         ],
         [
           "goal",

@@ -494,6 +494,7 @@ export type Database = {
           goal_status: string;
           income_status: string;
           month: string;
+          no_fixed_costs_at: string | null;
           revision: number;
           user_id: string;
         };
@@ -504,6 +505,7 @@ export type Database = {
           goal_status?: string;
           income_status?: string;
           month: string;
+          no_fixed_costs_at?: string | null;
           revision?: number;
           user_id: string;
         };
@@ -514,6 +516,7 @@ export type Database = {
           goal_status?: string;
           income_status?: string;
           month?: string;
+          no_fixed_costs_at?: string | null;
           revision?: number;
           user_id?: string;
         };
@@ -887,6 +890,10 @@ export type Database = {
       };
       save_onboarding_step: {
         Args: { p_payload: Json; p_revision: number; p_step: string };
+        Returns: undefined;
+      };
+      set_no_fixed_costs: {
+        Args: { p_stated: boolean };
         Returns: undefined;
       };
     };

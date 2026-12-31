@@ -26,7 +26,7 @@ const descriptions = {
   income:
     "Was kommt in deinem Startmonat netto an? Trage dein gesamtes monatliches Einkommen ein oder lasse die Angabe bewusst aus.",
   expenses:
-    "Miete, Verträge oder andere regelmäßige Kosten: Erfasse bis zu 20 monatliche Positionen. Du kannst diesen Schritt auch auslassen.",
+    "Miete, Verträge oder andere regelmäßige Kosten: Erfasse bis zu 20 monatliche Positionen. Hast du keine, wähle „Ich habe keine Fixkosten“. Du kannst den Schritt auch vorerst auslassen.",
   goal: "Wofür möchtest du sparen? Halte ein erstes Ziel und deinen aktuellen Stand fest oder starte ohne Sparziel.",
   tasks:
     "Was möchtest du als Nächstes angehen? Erfasse bis zu drei Aufgaben oder überspringe diesen Schritt. Nach dem Abschluss findest du sie in Plan.",
@@ -88,7 +88,10 @@ export async function OnboardingScreen({ step }: { step: OnboardingStep }) {
             step === "income"
               ? (data.state?.income_status ?? "pending")
               : step === "expenses"
-                ? (data.state?.expenses_status ?? "pending")
+                ? // The statement is a saved step without rows.
+                  data.state?.no_fixed_costs_at
+                  ? "none"
+                  : (data.state?.expenses_status ?? "pending")
                 : step === "tasks"
                   ? (data.state?.tasks_status ?? "pending")
                   : (data.state?.goal_status ?? "pending"),

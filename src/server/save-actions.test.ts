@@ -30,6 +30,7 @@ import { saveGoal } from "./goal-actions";
 import { saveGoalBudgetLink } from "./goal-budget-link-actions";
 import { saveGoalPlanLink } from "./goal-plan-link-actions";
 import { saveMilestone } from "./milestone-actions";
+import { setNoFixedCosts } from "./no-fixed-costs-actions";
 import { saveTransaction } from "./money-actions";
 import {
   changeNotificationRead,
@@ -201,6 +202,7 @@ const untyped: typeof typed = [
     () =>
       changeNotificationRead(idle, form({ id, revision: "0", read: "yes" })),
   ],
+  ["no fixed costs", () => setNoFixedCosts(idle, form({ stated: "yes" }))],
 ];
 
 const user = vi.fn<() => Response>();

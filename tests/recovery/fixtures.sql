@@ -16,6 +16,8 @@ begin
     perform public.save_onboarding_step('goal','{"decision":"saved","name":"Fiktive Reserve","target":1000000,"current":350000,"monthly":50000}',2);
     perform public.save_onboarding_step('tasks','{"decision":"skipped"}',3);
     perform public.save_onboarding_step('complete','{}',4);
+    -- One account states "Ich habe keine Fixkosten": the backup then carries the value.
+    if actor='22222222-2222-4222-8222-222222222222' then perform public.set_no_fixed_costs(true); end if;
     entry := gen_random_uuid();
     perform public.mutate_money('expense','create',entry,0,'{"name":"Fiktive entfernte Ausgabe","amount":1234,"spent_on":"2026-09-15","category":"other"}');
     perform public.mutate_money('expense','delete',entry,0,'{}');

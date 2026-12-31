@@ -46,18 +46,24 @@ function operatorRows(sql: string) {
 let active: Awaited<ReturnType<typeof createPlanFixture>>;
 let partial: Awaited<ReturnType<typeof createPlanFixture>>;
 let reader: Awaited<ReturnType<typeof createPlanFixture>>;
+let stater: Awaited<ReturnType<typeof createPlanFixture>>;
+let late: Awaited<ReturnType<typeof createPlanFixture>>;
 let bare: Awaited<ReturnType<typeof createFixture>>;
 
 beforeAll(async () => {
   active = await createPlanFixture();
   partial = await createPlanFixture({ skipIncome: true });
-  reader = await createPlanFixture();
+  // Counts as activated through the statement instead of a fixed-cost entry.
+  reader = await createPlanFixture({ noFixed: true });
+  // Both state it on day 10: one has an entry and is activated without it.
+  stater = await createPlanFixture();
+  late = await createPlanFixture({ skipFixed: true });
   bare = await createFixture();
   await createTask(active, "Nur im eigenen Konto", "2026-09-15");
   await createTask(partial, "Fremde Aufgabe", "2026-09-15");
 });
 afterAll(async () => {
-  for (const fixture of [active, partial, reader, bare])
+  for (const fixture of [active, partial, reader, stater, late, bare])
     if (fixture) await removeFixture(fixture.id);
 });
 
@@ -102,7 +108,7 @@ describe("beta-kennzahlen.sql", () => {
   it("counts people per step inside the time windows", () => {
     // Fixtures move to the year 2100, so other local accounts stay out. The
     // transaction is rolled back.
-    const ids = [active, partial, reader, bare]
+    const ids = [active, partial, reader, stater, late, bare]
       .map(({ id }) => `'${id}'`)
       .join(",");
     const query = file(
@@ -117,19 +123,21 @@ describe("beta-kennzahlen.sql", () => {
       update public.tasks set created_at = '2100-01-11 12:00Z' where user_id = '${active.id}';
       -- Only reads. A visit on day 15 has overwritten the one on day 10.
       update auth.sessions set created_at = '2100-01-02 12:00Z', refreshed_at = '2100-01-18 12:00' where user_id = '${reader.id}';
+      -- A statement after the setup is a use of the app, but too late to activate.
+      update public.onboarding set no_fixed_costs_at = '2100-01-12 12:00Z' where user_id in ('${stater.id}','${late.id}');
       ${query}
       rollback;`);
     expect(
       rows.split(/\r?\n/).map((row) => row.split("|").slice(0, 3)),
     ).toEqual([
-      ["Konten ohne Profil", "1", "4"],
-      ["Einrichtung abgeschlossen", "3", "3"],
-      ["Aktiviert", "2", "3"],
-      ["Wieder genutzt an Tag 7 bis 13, belegt", "1", "2"],
-      ["Wieder genutzt ab Tag 7", "2", "2"],
-      ["Sparziele", "2", "2"],
-      ["Persönliche Ziele", "0", "2"],
-      ["Mit Wochenrückblick", "0", "2"],
+      ["Konten ohne Profil", "1", "6"],
+      ["Einrichtung abgeschlossen", "5", "5"],
+      ["Aktiviert", "3", "5"],
+      ["Wieder genutzt an Tag 7 bis 13, belegt", "2", "3"],
+      ["Wieder genutzt ab Tag 7", "3", "3"],
+      ["Sparziele", "3", "3"],
+      ["Persönliche Ziele", "0", "3"],
+      ["Mit Wochenrückblick", "0", "3"],
     ]);
   });
 });

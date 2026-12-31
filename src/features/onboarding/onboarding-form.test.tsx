@@ -76,3 +76,47 @@ describe("OnboardingForm after removing a row", () => {
     expect(screen.getByLabelText("Bezeichnung 2")).toBeValid();
   });
 });
+
+describe("OnboardingForm choices", () => {
+  const choices = () =>
+    screen
+      .getAllByRole("radio")
+      .map((radio) => radio.closest("label")?.textContent);
+
+  it("offers 'I have none' for fixed costs only", () => {
+    const { unmount } = render(
+      <OnboardingForm step="expenses" initial={initial} />,
+    );
+    expect(choices()).toEqual([
+      "Fixkosten erfassen",
+      "Ich habe keine Fixkosten",
+      "Fixkosten später erfassen",
+    ]);
+    unmount();
+    render(<OnboardingForm step="income" initial={initial} />);
+    expect(choices()).toEqual(["Einkommen erfassen", "Kein Einkommen angeben"]);
+  });
+
+  it("comes back to the statement, without rows to fill in", () => {
+    render(
+      <OnboardingForm
+        step="expenses"
+        initial={{ ...initial, decision: "none", expenses: [] }}
+      />,
+    );
+    expect(screen.getByLabelText("Ich habe keine Fixkosten")).toBeChecked();
+    expect(screen.queryByLabelText("Bezeichnung 1")).toBeNull();
+    expect(screen.getByText(/mit 0 € Fixkosten/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Fixkosten erfassen"));
+    expect(screen.getByLabelText("Bezeichnung 1")).toHaveValue("");
+    expect(screen.queryByText(/mit 0 € Fixkosten/)).toBeNull();
+  });
+
+  it("says what leaving fixed costs for later means, unlike 'none'", () => {
+    render(<OnboardingForm step="expenses" initial={initial} />);
+    fireEvent.click(screen.getByLabelText("Fixkosten später erfassen"));
+    expect(
+      screen.getByText(/Dein Planwert bleibt unvollständig, bis du/),
+    ).toHaveTextContent("werden beim Fortfahren entfernt");
+  });
+});

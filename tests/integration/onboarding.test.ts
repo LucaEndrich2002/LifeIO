@@ -347,4 +347,80 @@ describe("financial onboarding through authenticated Data API", () => {
       (await save(unconfigured, "income", income, 0)).error,
     ).not.toBeNull();
   });
+  it("stores 'I have no fixed costs' as a statement of that step alone, tied to the start month", async () => {
+    const user = await account();
+    const state = async () =>
+      (await user.client.from("onboarding").select("*").single()).data!;
+    const known = async (month: string) => {
+      const { data, error } = await user.client.rpc("read_money_month", {
+        p_month: month,
+      });
+      expect(error).toBeNull();
+      return (data as { fixed_known: boolean }).fixed_known;
+    };
+    expect((await save(user, "income", income, 0)).error).toBeNull();
+    // No other step has this choice.
+    expect(
+      (await save(user, "income", { ...income, decision: "none" }, 1)).error
+        ?.code,
+    ).toBe("22023");
+    expect((await save(user, "expenses", expenses, 1)).error).toBeNull();
+    expect((await state()).no_fixed_costs_at).toBeNull();
+    expect(
+      (await save(user, "expenses", { decision: "none" }, 2)).error,
+    ).toBeNull();
+    expect((await user.client.from("expenses").select("*")).data).toEqual([]);
+    const stated = await state();
+    expect(stated).toMatchObject({ expenses_status: "saved", revision: 3 });
+    expect(stated.no_fixed_costs_at).not.toBeNull();
+    for (const step of ["goal", "tasks"])
+      expect(
+        (await save(user, step, { decision: "none" }, 3)).error?.code,
+        step,
+      ).toBe("22023");
+    expect(await known("2026-09")).toBe(true);
+    expect(await known("2026-08")).toBe(false);
+    // The statement follows the start month of the draft.
+    expect(
+      (await save(user, "income", { ...income, month: "2026-11" }, 3)).error,
+    ).toBeNull();
+    expect(await known("2026-10")).toBe(false);
+    expect(await known("2026-11")).toBe(true);
+    // Saving it again keeps its time; every other choice takes it back.
+    expect(
+      (await save(user, "expenses", { decision: "none" }, 4)).error,
+    ).toBeNull();
+    expect((await state()).no_fixed_costs_at).toBe(stated.no_fixed_costs_at);
+    expect((await save(user, "expenses", expenses, 5)).error).toBeNull();
+    expect((await state()).no_fixed_costs_at).toBeNull();
+    expect((await user.client.from("expenses").select("*")).data).toHaveLength(
+      2,
+    );
+    expect(
+      (await save(user, "expenses", { decision: "none" }, 6)).error,
+    ).toBeNull();
+    expect(
+      (await save(user, "expenses", { decision: "skipped" }, 7)).error,
+    ).toBeNull();
+    expect(await state()).toMatchObject({
+      expenses_status: "skipped",
+      no_fixed_costs_at: null,
+      revision: 8,
+    });
+    expect(await known("2026-11")).toBe(false);
+    // The finished setup keeps the statement and cannot be reopened for it.
+    expect(
+      (await save(user, "expenses", { decision: "none" }, 8)).error,
+    ).toBeNull();
+    for (const [revision, step] of (["goal", "tasks"] as const).entries())
+      expect(
+        (await save(user, step, { decision: "skipped" }, 9 + revision)).error,
+      ).toBeNull();
+    expect((await save(user, "complete", {}, 11)).error).toBeNull();
+    expect(
+      (await save(user, "expenses", { decision: "skipped" }, 12)).error?.code,
+    ).toBe("22023");
+    expect((await state()).no_fixed_costs_at).not.toBeNull();
+    expect(await known("2026-11")).toBe(true);
+  });
 });

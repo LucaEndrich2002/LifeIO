@@ -119,6 +119,20 @@ describe("onboarding boundaries", () => {
         })),
       }).success,
     ).toBe(false);
+    // "I have none" is a statement of its own, and only fixed costs have it.
+    expect(expensesSchema.parse({ decision: "none", items: [] })).toEqual({
+      decision: "none",
+    });
+    expect(
+      incomeSchema.safeParse({ decision: "none", month: "2026-09" }).success,
+    ).toBe(false);
+    // Without rows the message names both ways out of the step.
+    expect(
+      expensesSchema.safeParse({ decision: "saved", items: [] }).error
+        ?.issues[0]?.message,
+    ).toBe(
+      "Bitte erfasse mindestens eine Fixkostenposition oder wähle oben „Ich habe keine Fixkosten“ oder „Fixkosten später erfassen“.",
+    );
     expect(nextStep(null)).toBe("income");
     expect(
       nextStep({

@@ -71,6 +71,12 @@ do $$ begin
   if (select count(*) from public.goal_rates)<>1 then
     raise exception 'Restored onboarding did not start the savings plan';
   end if;
+  -- "Ich habe keine Fixkosten" after the setup, and taking it back.
+  perform public.set_no_fixed_costs(true);
+  if (select no_fixed_costs_at from public.onboarding) is null then
+    raise exception 'Restored statement about fixed costs failed';
+  end if;
+  perform public.set_no_fixed_costs(false);
 end $$;
 -- Account deletion needs a password sign-in from the last five minutes.
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';

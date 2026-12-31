@@ -10,12 +10,16 @@ person as (
   where p.created_at >= beta.start
 ),
 -- Aktiviert: Einkommen, Fixkosten, Sparziel und abgeschlossene Einrichtung in den ersten sieben Tagen.
+-- Als Fixkosten zählt auch die Angabe „Ich habe keine Fixkosten“.
 aktiviert as (
   select person.*, greatest(fertig, einkommen, fixkosten, sparziel) as seit
   from person
   cross join lateral (select
     (select min(created_at) from public.incomes where user_id = person.user_id) as einkommen,
-    (select min(created_at) from public.expenses where user_id = person.user_id and recurrence = 'monthly') as fixkosten,
+    least(
+      (select min(created_at) from public.expenses where user_id = person.user_id and recurrence = 'monthly'),
+      (select no_fixed_costs_at from public.onboarding where user_id = person.user_id)
+    ) as fixkosten,
     (select min(created_at) from public.goals where user_id = person.user_id and kind = 'financial') as sparziel
   ) erste
   where fertig is not null and einkommen is not null and fixkosten is not null and sparziel is not null
@@ -25,6 +29,7 @@ nutzung as (
   select user_id, created_at as am from public.incomes
   union all select user_id, created_at from public.expenses
   union all select user_id, created_at from public.budgets
+  union all select user_id, no_fixed_costs_at from public.onboarding
   union all select user_id, created_at from public.goals
   union all select user_id, created_at from public.goal_contributions
   union all select user_id, created_at from public.goal_milestones

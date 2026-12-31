@@ -98,6 +98,9 @@ export const moneySnapshotSchema = z.object({
   ),
   budget: incomeRowSchema.nullable(),
   fixed_known: z.boolean(),
+  // Known only through "Ich habe keine Fixkosten". Absent while the database
+  // function is older than the app (deploy order, rollback).
+  fixed_stated: z.boolean().optional(),
   goal_count: z.number().int().nonnegative(),
   savings_plans: z.array(
     z.object({
@@ -135,4 +138,20 @@ export function missingBasis(money: {
   ]
     .filter(Boolean)
     .join(" und ");
+}
+
+/**
+ * What Money says about "Ich habe keine Fixkosten" in a month: "stated" when
+ * the zero counts only through the statement, "offer" when stating it would
+ * complete the month, "later" when it exists but starts after this month.
+ */
+export function noFixedCostsNote(
+  money: { fixed_known: boolean; fixed_stated?: boolean },
+  stated: boolean,
+  sinceStart: boolean,
+): "stated" | "offer" | "later" | null {
+  if (money.fixed_stated) return "stated";
+  if (money.fixed_known) return null;
+  if (stated) return sinceStart ? null : "later";
+  return sinceStart ? "offer" : null;
 }

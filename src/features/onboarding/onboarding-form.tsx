@@ -41,7 +41,9 @@ export function OnboardingForm({
   );
   const formRef = useFirstError(state);
   const [decision, setDecision] = useState(
-    initial.decision === "skipped" ? "skipped" : "saved",
+    initial.decision === "skipped" || initial.decision === "none"
+      ? initial.decision
+      : "saved",
   );
   const [name, setName] = useState(initial.name);
   const [amount, setAmount] = useState(
@@ -68,11 +70,25 @@ export function OnboardingForm({
   );
   const errors = state.errors ?? {};
   const rowError = useRowErrors(state.errors, items);
-  const labels = {
-    income: ["Einkommen erfassen", "Kein Einkommen angeben"],
-    expenses: ["Fixkosten erfassen", "Keine Fixkosten angeben"],
-    goal: ["Sparziel erfassen", "Noch kein Sparziel angeben"],
-    tasks: ["Erste Aufgaben erfassen", "Aufgaben vorerst überspringen"],
+  // Only fixed costs have "none": known and zero, unlike the skipped step.
+  const choices: Record<OnboardingStep, [string, string][]> = {
+    income: [
+      ["saved", "Einkommen erfassen"],
+      ["skipped", "Kein Einkommen angeben"],
+    ],
+    expenses: [
+      ["saved", "Fixkosten erfassen"],
+      ["none", "Ich habe keine Fixkosten"],
+      ["skipped", "Fixkosten später erfassen"],
+    ],
+    goal: [
+      ["saved", "Sparziel erfassen"],
+      ["skipped", "Noch kein Sparziel angeben"],
+    ],
+    tasks: [
+      ["saved", "Erste Aufgaben erfassen"],
+      ["skipped", "Aufgaben vorerst überspringen"],
+    ],
     review: [],
   };
 
@@ -117,7 +133,7 @@ export function OnboardingForm({
             <legend className="mb-2 text-sm font-medium">
               Was möchtest du angeben?
             </legend>
-            {["saved", "skipped"].map((value, index) => (
+            {choices[step].map(([value, label]) => (
               <ConfirmCheckbox
                 key={value}
                 type="radio"
@@ -127,7 +143,7 @@ export function OnboardingForm({
                 onChange={() => setDecision(value)}
                 className="cursor-pointer"
               >
-                {labels[step][index]}
+                {label}
               </ConfirmCheckbox>
             ))}
           </fieldset>
@@ -137,7 +153,19 @@ export function OnboardingForm({
             <p>
               {step === "tasks"
                 ? "Du startest ohne erste Aufgaben. Bereits in diesem Schritt gespeicherte Aufgaben werden beim Fortfahren entfernt. Später kannst du in Plan jederzeit Aufgaben anlegen."
-                : "Wir speichern deine Entscheidung ohne einen Finanzdatensatz. Bereits in diesem Schritt gespeicherte Angaben werden beim Fortfahren entfernt."}
+                : step === "expenses"
+                  ? "Dein Planwert bleibt unvollständig, bis du Fixkosten erfasst oder angibst, dass du keine hast. Bereits in diesem Schritt gespeicherte Fixkosten werden beim Fortfahren entfernt."
+                  : "Wir speichern deine Entscheidung ohne einen Finanzdatensatz. Bereits in diesem Schritt gespeicherte Angaben werden beim Fortfahren entfernt."}
+            </p>
+          </Callout>
+        )}
+        {decision === "none" && step === "expenses" && (
+          <Callout tone="info">
+            <p>
+              Dein Planwert rechnet ab deinem Startmonat mit 0 € Fixkosten.
+              Bereits in diesem Schritt gespeicherte Fixkosten werden beim
+              Fortfahren entfernt. Später kannst du in Money jederzeit Fixkosten
+              anlegen.
             </p>
           </Callout>
         )}

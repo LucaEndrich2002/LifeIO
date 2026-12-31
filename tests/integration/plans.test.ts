@@ -486,4 +486,121 @@ describe("fixed-cost history and monthly variable-expense budgets", () => {
     expect((await month(a, "2100-12")).totals.fixed).toBe(95000);
     expect((await month(a, "2100-11")).totals.fixed).toBe(90000);
   });
+  const noFixedCosts = (a: Account, stated: boolean) =>
+    a.client.rpc("set_no_fixed_costs", { p_stated: stated });
+  it("counts 'I have no fixed costs' as known from the start month until it is taken back", async () => {
+    const a = await account({ skipFixed: true });
+    const other = await account({ skipFixed: true });
+    const state = async () =>
+      (
+        await a.client
+          .from("onboarding")
+          .select("no_fixed_costs_at,expenses_status,revision")
+          .single()
+      ).data!;
+    const before = await state();
+    expect(before.no_fixed_costs_at).toBeNull();
+    expect(await month(a)).toMatchObject({
+      fixed_known: false,
+      fixed_stated: false,
+    });
+    expect((await noFixedCosts(a, true)).error).toBeNull();
+    const known = await month(a);
+    expect(known.fixed_known).toBe(true);
+    // The app can tell a stated zero from one that follows from entries.
+    expect(known.fixed_stated).toBe(true);
+    expect(known.totals.fixed).toBe(0);
+    expect(known.fixed).toEqual([]);
+    expect(availableMinor(known.totals)).toBe(230000);
+    expect((await month(a, "2100-12")).fixed_known).toBe(true);
+    // The setup started in September; earlier months were never covered.
+    expect(await month(a, "2026-08")).toMatchObject({
+      fixed_known: false,
+      fixed_stated: false,
+    });
+    expect((await month(other)).fixed_known).toBe(false);
+    // Repeating it keeps the time of the first statement and the setup as it was.
+    const stated = await state();
+    expect(stated.no_fixed_costs_at).not.toBeNull();
+    expect(stated).toMatchObject({
+      expenses_status: "skipped",
+      revision: before.revision,
+    });
+    expect((await noFixedCosts(a, true)).error).toBeNull();
+    expect(await state()).toEqual(stated);
+    // An entry added later leaves the months before it known.
+    const entry = { ...fixedInput, month: "2026-11" };
+    expect((await fixed(a, "create", randomUUID(), entry)).error).toBeNull();
+    expect((await state()).no_fixed_costs_at).toBe(stated.no_fixed_costs_at);
+    expect(await month(a, "2026-10")).toMatchObject({
+      fixed_known: true,
+      fixed_stated: true,
+    });
+    const withEntry = await month(a, "2026-11");
+    expect(withEntry.totals.fixed).toBe(5000);
+    expect(withEntry.fixed_stated).toBe(false);
+    expect((await noFixedCosts(a, false)).error).toBeNull();
+    expect((await noFixedCosts(a, false)).error).toBeNull();
+    expect((await state()).no_fixed_costs_at).toBeNull();
+    expect(await month(a, "2026-10")).toMatchObject({
+      fixed_known: false,
+      fixed_stated: false,
+    });
+    expect((await month(a, "2026-11")).fixed_known).toBe(true);
+    // With an entry in place the statement is still accepted, for the months
+    // before it. It is a new statement with a new time, and no amount changes.
+    expect((await noFixedCosts(a, true)).error).toBeNull();
+    expect(Date.parse((await state()).no_fixed_costs_at!)).toBeGreaterThan(
+      Date.parse(stated.no_fixed_costs_at!),
+    );
+    expect(await month(a, "2026-10")).toMatchObject({
+      fixed_known: true,
+      totals: { fixed: 0 },
+    });
+    expect(await month(a, "2026-11")).toMatchObject({
+      fixed_known: true,
+      fixed_stated: false,
+      totals: { fixed: 5000 },
+    });
+  });
+  it("keeps the statement of the setup when the only later entry is removed", async () => {
+    const a = await account({ noFixed: true });
+    const current = monthInZone(new Date(), "Europe/Berlin");
+    expect((await a.client.from("expenses").select("*")).data).toEqual([]);
+    expect((await month(a)).fixed_known).toBe(true);
+    expect((await month(a, "2026-08")).fixed_known).toBe(false);
+    const id = randomUUID();
+    const entry = { ...fixedInput, month: current };
+    expect((await fixed(a, "create", id, entry)).error).toBeNull();
+    expect((await month(a, current)).totals.fixed).toBe(5000);
+    expect((await fixed(a, "remove", id, {})).error).toBeNull();
+    const after = await month(a, current);
+    expect(after.fixed_known).toBe(true);
+    expect(after.totals.fixed).toBe(0);
+  });
+  it("takes the statement only from the owner of a finished setup, through the function", async () => {
+    const draft = await account({ complete: false });
+    expect((await noFixedCosts(draft, true)).error?.code).toBe("42501");
+    expect((await draft.client.from("onboarding").select("*")).data).toEqual(
+      [],
+    );
+    const a = await account({ skipFixed: true });
+    expect(
+      (await a.client.rpc("set_no_fixed_costs", { p_stated: null as never }))
+        .error?.code,
+    ).toBe("22023");
+    expect(
+      (
+        await a.client
+          .from("onboarding")
+          .update({ no_fixed_costs_at: new Date().toISOString() })
+          .eq("user_id", a.id)
+      ).error,
+    ).not.toBeNull();
+    expect(
+      (await publicClient().rpc("set_no_fixed_costs", { p_stated: true }))
+        .error,
+    ).not.toBeNull();
+    expect((await month(a)).fixed_known).toBe(false);
+  });
 });

@@ -10,6 +10,7 @@ import {
   monthLabel,
   monthSchema,
 } from "@/domain/money";
+import { NoFixedCostsForm } from "@/features/money/no-fixed-costs-form";
 import { requireMoneyAccount } from "@/server/money";
 
 export async function FixedCostsScreen({
@@ -17,7 +18,7 @@ export async function FixedCostsScreen({
 }: {
   query: { month?: string; page?: string };
 }) {
-  const { supabase, user, profile } = await requireMoneyAccount();
+  const { supabase, user, profile, onboarding } = await requireMoneyAccount();
   const current = monthInZone(new Date(), profile.time_zone);
   const month = monthSchema.safeParse(query.month ?? current);
   if (
@@ -27,16 +28,31 @@ export async function FixedCostsScreen({
   )
     notFound();
   const page = Number(query.page ?? 0);
-  const { data, count, error } = await supabase
-    .from("expenses")
-    .select("id,name,amount_minor,start_month,end_month", { count: "exact" })
-    .eq("user_id", user.id)
-    .eq("recurrence", "monthly")
-    .is("superseded_by", null)
-    .order("start_month", { ascending: false })
-    .order("id")
-    .range(page * 25, page * 25 + 24);
-  if (error) throw new Error("Fixed costs unavailable.");
+  const [{ data, count, error }, earliest] = await Promise.all([
+    supabase
+      .from("expenses")
+      .select("id,name,amount_minor,start_month,end_month", { count: "exact" })
+      .eq("user_id", user.id)
+      .eq("recurrence", "monthly")
+      .is("superseded_by", null)
+      .order("start_month", { ascending: false })
+      .order("id")
+      .range(page * 25, page * 25 + 24),
+    // Over all versions: the first month in which any fixed cost counts.
+    supabase
+      .from("expenses")
+      .select("start_month")
+      .eq("user_id", user.id)
+      .eq("recurrence", "monthly")
+      .order("start_month")
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (error || earliest.error) throw new Error("Fixed costs unavailable.");
+  // "Ich habe keine Fixkosten" matters only for months from the start month of
+  // the setup that no entry reaches.
+  const first = earliest.data?.start_month;
+  const uncovered = !first || first > onboarding.month;
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">
       <PageHeader
@@ -49,14 +65,20 @@ export async function FixedCostsScreen({
           </ButtonLink>
         }
       />
+      {uncovered && (
+        <NoFixedCostsForm
+          stated={Boolean(onboarding.no_fixed_costs_at)}
+          since={monthLabel(onboarding.month)}
+          first={first ? monthLabel(first) : null}
+          href={`/account/money/fixed?month=${month.data}`}
+        />
+      )}
       {!data?.length ? (
-        <Card>
-          <p className="text-sm">
-            {count
-              ? "Auf dieser Seite gibt es keine Einträge."
-              : "Du hast noch keine Fixkosten erfasst."}
-          </p>
-        </Card>
+        Boolean(count) && (
+          <Card>
+            <p className="text-sm">Auf dieser Seite gibt es keine Einträge.</p>
+          </Card>
+        )
       ) : (
         <ul className="space-y-3">
           {data.map((row) => (

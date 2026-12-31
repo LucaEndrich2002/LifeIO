@@ -314,3 +314,129 @@ test("conflicting fixed-cost forms retain input and foreign plans remain private
     await removeFixture(foreign.id);
   }
 });
+
+test("'I have no fixed costs' completes the plan value and can be taken back", async ({
+  page,
+}) => {
+  const user = await createPlanFixture({ skipFixed: true });
+  try {
+    await login(page, user);
+    const main = page.getByRole("main");
+    const available = main.getByTestId("month-available");
+    const offer = page.getByRole("link", {
+      name: "Du hast keine Fixkosten? Dann gib das an.",
+    });
+    await expect(available).toHaveText("Noch unvollständig");
+    // The way out stands where the gap is reported and leads to the offer.
+    await offer.click();
+    await expect(page).toHaveURL("/account/money/fixed?month=2026-09");
+    await expect(main).toContainText("Du hast noch keine Fixkosten erfasst.");
+    await page
+      .getByRole("button", { name: "Ich habe keine Fixkosten" })
+      .click();
+    await expect(main.getByRole("status")).toHaveText(
+      "Deine Angabe ist gespeichert.",
+    );
+    await expect(main).toContainText(
+      "Du hast angegeben, dass du ab September 2026 keine Fixkosten hast.",
+    );
+    const back = page.getByRole("button", { name: "Angabe zurücknehmen" });
+    await expect(back).toBeFocused();
+    await page.getByRole("link", { name: "Zur Monatsübersicht" }).click();
+    // 2.800 € income, no fixed costs, 500 € planned savings.
+    await expect(available).toHaveText("2.300,00 €");
+    await expect(main).toContainText(
+      "Hier gilt deine Angabe „keine Fixkosten“; deshalb rechnet dein Planwert mit 0 €.",
+    );
+    await expect(offer).toHaveCount(0);
+    // The setup started in September: the month before stays open, with the reason.
+    await page.goto("/account/money?month=2026-08");
+    await expect(available).toHaveText("Noch unvollständig");
+    await expect(main).toContainText(
+      "Deine Angabe „keine Fixkosten“ gilt erst ab September 2026.",
+    );
+    await expect(offer).toHaveCount(0);
+    await page.goto("/account/home?month=2026-09");
+    await expect(main.getByTestId("home-available")).toHaveText("2.300,00 €");
+    expect((await user.client.from("expenses").select("*")).data).toEqual([]);
+    // Survives a reload, and taking it back leaves the offer in place.
+    await page.goto("/account/money/fixed?month=2026-09");
+    await back.click();
+    await expect(main.getByRole("status")).toHaveText(
+      "Deine Angabe ist zurückgenommen.",
+    );
+    await expect(
+      page.getByRole("button", { name: "Ich habe keine Fixkosten" }),
+    ).toBeFocused();
+    await page.goto("/account/money?month=2026-09");
+    await expect(available).toHaveText("Noch unvollständig");
+    // A first entry that starts later leaves September and October open. The
+    // page then offers exactly those months instead of hiding the choice.
+    expect(
+      (
+        await user.client.rpc("mutate_fixed_cost", {
+          p_operation: "create",
+          p_id: randomUUID(),
+          p_new_id: randomUUID(),
+          p_revision: 0,
+          p_payload: {
+            name: "Miete",
+            amount: 90000,
+            month: "2026-11",
+            end_month: "",
+          },
+        })
+      ).error,
+    ).toBeNull();
+    await page.reload();
+    await expect(available).toHaveText("Noch unvollständig");
+    await offer.click();
+    await expect(main).toContainText(
+      "Dein erster Eintrag beginnt im November 2026. Für die Monate davor ab September 2026 fehlen Angaben zu Fixkosten.",
+    );
+    await page.getByRole("button", { name: "Davor keine Fixkosten" }).click();
+    await expect(main.getByRole("status")).toHaveText(
+      "Deine Angabe ist gespeichert.",
+    );
+    await expect(main).toContainText(
+      "Für die Monate ab September 2026 bis zu deinem ersten Eintrag im November 2026 gilt deine Angabe „keine Fixkosten“.",
+    );
+    await expect(back).toBeFocused();
+    await page.goto("/account/money?month=2026-09");
+    await expect(available).toHaveText("2.300,00 €");
+    await expect(main).toContainText(
+      "Hier gilt deine Angabe „keine Fixkosten“",
+    );
+    // From November the entry counts; the statement is not the reason there.
+    await page.goto("/account/money?month=2026-11");
+    await expect(main).toContainText("Miete");
+    await expect(main).not.toContainText("gilt deine Angabe");
+    // An entry that reaches the start month leaves the statement no month to
+    // count in: Money stops mentioning it and the page offers nothing to take back.
+    expect(
+      (
+        await user.client.rpc("mutate_fixed_cost", {
+          p_operation: "create",
+          p_id: randomUUID(),
+          p_new_id: randomUUID(),
+          p_revision: 0,
+          p_payload: {
+            name: "Strom",
+            amount: 4000,
+            month: "2026-09",
+            end_month: "",
+          },
+        })
+      ).error,
+    ).toBeNull();
+    await page.goto("/account/money?month=2026-08");
+    await expect(available).toHaveText("Noch unvollständig");
+    await expect(main).toContainText("Für einen vollständigen Planwert fehlen");
+    await expect(main).not.toContainText("gilt erst ab");
+    await page.goto("/account/money/fixed?month=2026-09");
+    await expect(main).toContainText("Strom");
+    await expect(back).toHaveCount(0);
+  } finally {
+    await removeFixture(user.id);
+  }
+});

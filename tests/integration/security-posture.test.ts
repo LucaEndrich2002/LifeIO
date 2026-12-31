@@ -46,6 +46,7 @@ const definerApi = [
   "mutate_personal_goal(text, uuid, integer, text, text)",
   "mutate_task(text, uuid, integer, text, text, text)",
   "save_onboarding_step(text, jsonb, integer)",
+  "set_no_fixed_costs(boolean)",
   "set_notification_read(uuid, integer, boolean)",
   "synchronize_notifications()",
 ];

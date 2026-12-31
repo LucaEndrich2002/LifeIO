@@ -268,4 +268,24 @@ describe("AI application read tools", () => {
     expect(error).not.toHaveBeenCalled();
     expect(JSON.stringify(result)).not.toContain("SECRET_TOKEN");
   });
+  it("reports 'I have no fixed costs' as a known zero, from the start month on", async () => {
+    const user = await account({ noFixed: true });
+    expect(
+      await call(user, "get_financial_summary", { month: "2026-09" }),
+    ).toMatchObject({
+      status: "ok",
+      data: { fixed_minor: "0", available_minor: "230000", missing_basis: [] },
+    });
+    // The setup started in September: August was never covered.
+    expect(
+      await call(user, "get_financial_summary", { month: "2026-08" }),
+    ).toMatchObject({
+      status: "ok",
+      data: {
+        fixed_minor: null,
+        available_minor: null,
+        missing_basis: ["income", "fixed_costs"],
+      },
+    });
+  });
 });

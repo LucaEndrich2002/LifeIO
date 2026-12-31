@@ -2,6 +2,8 @@
 
 Ergänzung vom 11.10.2026: Der Einstieg enthält inzwischen auch optionale erste Aufgaben mit fünf Schritten bis zur Übersicht. [ONBOARDING_TASKS_STATUS.md](ONBOARDING_TASKS_STATUS.md) dokumentiert die Ergänzung von R02/J01; der folgende Bericht beschreibt das ursprüngliche Finanz-Inkrement.
 
+Ergänzung vom 31.12.2026: Schritt 2 hat eine dritte Auswahl, „Ich habe keine Fixkosten“, und die Auslassentscheidung dort heißt „Fixkosten später erfassen“. Auswahlen, Texte und Übersicht stehen unten im Abschnitt „Schritt 2 seit dem 31.12.2026“, die neuen Tests unter „Lokal verwenden und prüfen“.
+
 Stand: 20.09.2026. Task-Branch: `codex/financial-onboarding`, aufbauend auf `codex/auth-and-profile`.
 
 Dieser Bericht beschreibt den abgeschlossenen Einrichtungs-Task. Das Folgeinkrement [MONEY_TRANSACTIONS_STATUS.md](MONEY_TRANSACTIONS_STATUS.md) ergänzt inzwischen die laufende Pflege von Einnahmen und variablen Ausgaben. Nach Abschluss führt `/account/overview` zu Home im Startmonat; eine separate, veraltete Startrechnung wird nicht weitergeführt.
@@ -34,6 +36,26 @@ Der vorgeschlagene Umfang wurde zur Rückmeldung gestellt; bis zur Umsetzung lag
 
 Der Planwert lautet Einkommen − monatliche Fixkosten − geplante Sparrate. Variable Ausgaben fehlen noch; die Oberfläche nennt dies ausdrücklich. Fehlendes Einkommen oder fehlende Fixkosten erzeugen „Noch unvollständig“, keinen scheinbar gültigen Nullbetrag. Die Startübersicht ist weder ein Kontostand noch ein bereits vollständiges Money-Dashboard.
 
+## Schritt 2 seit dem 31.12.2026
+
+Der Schritt „Fixkosten“ hat drei Auswahlen statt zwei. So entschieden in [OPEN_DECISIONS.md](OPEN_DECISIONS.md), 21g.
+
+- „Fixkosten erfassen“ ist unverändert: 1 bis 20 Positionen, Schrittstatus `saved`.
+- „Ich habe keine Fixkosten“ ist neu (Entscheidung `none`). Der Schritt wird als `saved` ohne Positionen gespeichert, und `onboarding.no_fixed_costs_at` hält den Zeitpunkt der Angabe fest. Der Planwert rechnet ab dem Startmonat mit 0 € Fixkosten.
+- „Fixkosten später erfassen“ ist die bisherige Auslassentscheidung mit Schrittstatus `skipped`. Sie hieß vorher „Keine Fixkosten angeben“ und war von der neuen Auswahl nicht zu unterscheiden. Der Planwert bleibt unvollständig.
+
+Die beiden letzten entfernen bereits gespeicherte Fixkosten dieses Schritts. Wer danach „Fixkosten erfassen“ oder „Fixkosten später erfassen“ speichert, nimmt die Angabe wieder zurück. Ändert sich der Startmonat im Entwurf, gilt die Angabe ab dem neuen Monat. Wer den Schritt erneut öffnet, findet die Angabe ausgewählt.
+
+| Stelle                                                                                | Text                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Beschreibung des Schritts                                                             | Miete, Verträge oder andere regelmäßige Kosten: Erfasse bis zu 20 monatliche Positionen. Hast du keine, wähle „Ich habe keine Fixkosten“. Du kannst den Schritt auch vorerst auslassen.                |
+| Hinweis bei „Ich habe keine Fixkosten“                                                | Dein Planwert rechnet ab deinem Startmonat mit 0 € Fixkosten. Bereits in diesem Schritt gespeicherte Fixkosten werden beim Fortfahren entfernt. Später kannst du in Money jederzeit Fixkosten anlegen. |
+| Hinweis bei „Fixkosten später erfassen“                                               | Dein Planwert bleibt unvollständig, bis du Fixkosten erfasst oder angibst, dass du keine hast. Bereits in diesem Schritt gespeicherte Fixkosten werden beim Fortfahren entfernt.                       |
+| Meldung bei „Fixkosten erfassen“ ohne Positionen                                      | Bitte erfasse mindestens eine Fixkostenposition oder wähle oben „Ich habe keine Fixkosten“ oder „Fixkosten später erfassen“.                                                                           |
+| Karte „Deine Fixkosten“ in der Abschlussübersicht, hier mit Startmonat September 2026 | Du hast angegeben, dass du keine Fixkosten hast. Dein Planwert rechnet ab September 2026 mit 0 € Fixkosten.                                                                                            |
+
+Die Abschlussübersicht zeigt mit der Angabe 0,00 € bei „Monatliche Fixkosten“ und, wenn auch ein Einkommen angegeben ist, einen Planwert statt „Noch unvollständig“. Nach dem Abschluss lässt sich die Angabe unter „Fixkosten verwalten“ machen und zurücknehmen. Regeln, Migration und Grenzen stehen in [FIXED_COSTS_BUDGET_STATUS.md](FIXED_COSTS_BUDGET_STATUS.md).
+
 ## Datenbank und Sicherheit
 
 Die Migration `20260921090000_financial_onboarding.sql` ergänzt `incomes`, `expenses`, `goals` sowie `onboarding` für Schrittstatus, Startmonat, Revision und Abschlusszeitpunkt. Finanzbeträge stehen ausschließlich in den Fachtabellen, nicht zusätzlich in einem JSON-Entwurf. Stabile IDs und eindeutige `(user_id, onboarding_slot)`-Schlüssel verhindern doppelte initiale Einträge. Die Slots und ihre Beschränkungen werden mit der späteren vollständigen Verwaltung erweitert; es wird keine zweite Datenbasis aufgebaut.
@@ -56,5 +78,11 @@ Die bestehenden Qualitätsbefehle bleiben unverändert: `pnpm lint`, `pnpm typec
 Die Tests decken Stellenwertkonvertierung, Betragsgrenzen, Null und negative Ergebnisse, Monats-/Jahresgrenzen in Profilzeitzonen, explizites Auslassen, idempotente Änderungen, Transaktions-Rollback, konkurrierende Revisionen, unvollständigen Abschluss und sämtliche Nutzergrenzen ab. Browserprüfungen erfassen vollständige und leere Einrichtung, Wiederaufnahme, Korrektur, serverseitige Betragsfehler und sichtbare Konfliktrückmeldung mit erhaltenen Eingaben. Der tatsächliche externe Prüfstand steht beim aktuellen Commit in [GitHub Actions](https://github.com/LucaEndrich2002/LifeIO/actions).
 
 Lokaler Prüfstand dieses Inkrements: Lint, Typecheck, Formatprüfung und Produktionsbuild erfolgreich; 57 Unit-/Komponententests, 12 Datenbanktests, 14 Auth-/Onboarding-Browsertests und 12 Vorschau-Browsertests bestanden (95 insgesamt). Die persönliche mobile Übersicht im dunklen Farbschema und die Desktop-Konfliktrückmeldung wurden zusätzlich visuell geprüft.
+
+Ergänzung vom 31.12.2026 für „Ich habe keine Fixkosten“. Ein Ergebnis steht hier noch nicht: Die Datenbank- und Browsertests können zurzeit nur in CI laufen, weil der lokale Docker defekt ist; dieser Lauf steht noch aus.
+
+- Unit: die Entscheidung `none` nur für Fixkosten und die Meldung ohne Positionen (`src/domain/money.test.ts`); die drei Auswahlen, die Rückkehr zur Angabe ohne Eingabezeilen und der Hinweis bei „Fixkosten später erfassen“ (`src/features/onboarding/onboarding-form.test.tsx`); die Übersicht mit der Angabe und mit ausgelassenem Schritt (`src/features/onboarding/financial-summary.test.tsx`).
+- Integration (`tests/integration/onboarding.test.ts`): nur Schritt 2 nimmt `none` an, der Schritt gilt als `saved` ohne Fixkostenzeilen, die Angabe folgt dem Startmonat des Entwurfs, wiederholtes Speichern behält ihren Zeitpunkt, jede andere Auswahl nimmt sie zurück, und nach dem Abschluss bleibt sie bestehen.
+- Browser auf Desktop, Mobil und iPhone (WebKit): Einrichtung mit der Angabe bis zur Übersicht und zu Home, ohne angelegte Fixkostenzeile (`tests/auth-e2e/onboarding.spec.ts`; zwei bestehende Fälle verwenden das neue Label). Nur auf Desktop und Mobil (Chromium): axe-Prüfung der Einrichtung mit der Angabe (`tests/auth-e2e/accessibility.spec.ts`).
 
 Nächster begrenzter Ausbau: Money Core mit mehreren Einkommensquellen und der laufenden Pflege von Ausgaben und Fixkosten; vor historischen Änderungen die Regeln aus O02 weiter konkretisieren. Keine Bankanbindung, KI, Cloud-Einrichtung oder Veröffentlichung der App in diesem Task.

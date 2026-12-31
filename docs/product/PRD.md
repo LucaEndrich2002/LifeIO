@@ -1,6 +1,6 @@
 # LifeOS – Product Requirements Document
 
-Stand: 18.09.2026, Kopf und Abschnitt 9 korrigiert am 28.11.2026 · Version: 0.1 · Status: in Phase 0 ausgearbeitete V1-Anforderungen, inzwischen größtenteils umgesetzt
+Stand: 18.09.2026, Kopf und Abschnitt 9 korrigiert am 28.11.2026, Messplan in Abschnitt 7 ergänzt am 31.12.2026 · Version: 0.1 · Status: in Phase 0 ausgearbeitete V1-Anforderungen, inzwischen größtenteils umgesetzt
 
 Quelle: [README](../../README.md), insbesondere Abschnitte 1–6, 9, 18 und 19. Die README bleibt die Grundlage. Dieses Dokument übersetzt ihren V1-Scope in überprüfbare Anforderungen. Ergänzende Annahmen stehen ausdrücklich in Abschnitt 8; sie sind keine bereits bestätigten Produktentscheidungen. Ein Großteil der beschriebenen V1-Funktionen ist inzwischen implementiert. Umsetzungsstand und offene Abnahmen stehen in [ROADMAP.md](ROADMAP.md) und [V1_STATUS.md](V1_STATUS.md).
 
@@ -268,7 +268,7 @@ Die Kalenderzuordnung von Einnahmen, Ausgaben, Fixkosten und Sparbeiträgen muss
 | AI Usage                | Anteil aktiver Nutzer mit mindestens einer erfolgreich beantworteten KI-Anfrage im Beobachtungszeitraum                                           |
 | Bugs / Support          | Gemeldete Probleme nach Schweregrad und betroffenem Ablauf                                                                                        |
 
-Dies sind vorgeschlagene Messdefinitionen, keine erfundenen Zielwerte. Geschäftliche Schwellenwerte sind vor der Beta festzulegen. Zunächst genügen Testprotokolle; dieses Dokument veranlasst weder Analytics-Integration noch die Übertragung von Nutzerdaten an einen Dienst.
+Dies sind vorgeschlagene Messdefinitionen, keine erfundenen Zielwerte. Geschäftliche Schwellenwerte sind vor der Beta festzulegen. Zunächst genügen Testprotokolle; dieses Dokument veranlasst weder Analytics-Integration noch die Übertragung von Nutzerdaten an einen Dienst. Ergänzung 31.12.2026 zu „Activation“ und „Week-1 Retention“: Die Auswertung der Beta ([beta-kennzahlen.sql](../sql/beta-kennzahlen.sql)) zählt bei „Activation“ als Fixkostenposten auch die Angabe „Ich habe keine Fixkosten“ und wertet ihren Zeitpunkt bei „Week-1 Retention“ als Nutzung der App. Die Definitionen in der Tabelle sind nicht geändert. Der Projektinhaber hat der Auswahl an diesem Tag zugestimmt. Die Zählweise ist eine Einzelheit, die er nicht einzeln bestätigt hat und ändern kann ([OPEN_DECISIONS.md](../OPEN_DECISIONS.md), 21g). Quellen und Grenzen: [BETA_OPERATIONS_DRAFT.md](../BETA_OPERATIONS_DRAFT.md#messplan-o08).
 
 ## 8. Annahmen, Widersprüche und offene Entscheidungen
 

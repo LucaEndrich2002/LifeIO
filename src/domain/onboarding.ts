@@ -37,13 +37,15 @@ export const incomeSchema = z.discriminatedUnion("decision", [
 ]);
 export const expensesSchema = z.discriminatedUnion("decision", [
   z.object({ decision: z.literal("skipped") }),
+  // "I have no fixed costs": known and zero, unlike the skipped step.
+  z.object({ decision: z.literal("none") }),
   z.object({
     decision: z.literal("saved"),
     items: z
       .array(z.object({ name, amount: positive }))
       .min(
         1,
-        "Bitte erfasse mindestens eine Fixkostenposition oder lasse diesen Schritt aus.",
+        "Bitte erfasse mindestens eine Fixkostenposition oder wähle oben „Ich habe keine Fixkosten“ oder „Fixkosten später erfassen“.",
       )
       .max(20, "Maximal 20 Fixkostenpositionen in der Einrichtung."),
   }),

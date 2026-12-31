@@ -18,6 +18,7 @@ import {
   availableMinor,
   categories,
   missingBasis,
+  noFixedCostsNote,
 } from "@/domain/transactions";
 import { SignOutButton } from "@/features/auth/sign-out-button";
 import { BudgetCard } from "@/features/money/budget-card";
@@ -34,7 +35,7 @@ const pageSchema = z
   .transform(Number)
   .refine((value) => value <= 1000000);
 export async function MoneyScreen({ query }: { query: MoneyQuery }) {
-  const { supabase, profile } = await requireMoneyAccount();
+  const { supabase, user, profile, onboarding } = await requireMoneyAccount();
   const month = monthSchema.safeParse(
     query.month ?? monthInZone(new Date(), profile.time_zone),
   );
@@ -56,6 +57,26 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
   );
   const value = availableMinor(data.totals);
   const completeBasis = data.totals.income_count > 0 && data.fixed_known;
+  // "Ich habe keine Fixkosten" holds from the start month of the setup.
+  let note = noFixedCostsNote(
+    data,
+    Boolean(onboarding.no_fixed_costs_at),
+    month.data >= onboarding.month.slice(0, 7),
+  );
+  // An entry that reaches the start month leaves the statement no month to
+  // count in, and "Fixkosten verwalten" no longer shows it: say nothing then.
+  if (note === "later") {
+    const covering = await supabase
+      .from("expenses")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("recurrence", "monthly")
+      .lte("start_month", onboarding.month)
+      .limit(1)
+      .maybeSingle();
+    if (covering.error) throw new Error("Fixed costs unavailable.");
+    if (covering.data) note = null;
+  }
   const entries = [
     {
       kind: "income" as const,
@@ -154,7 +175,15 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
               {completeBasis
                 ? ""
                 : `Für einen vollständigen Planwert fehlen ${missingBasis(data)}.`}
+              {note === "later" &&
+                ` Deine Angabe „keine Fixkosten“ gilt erst ab ${monthLabel(onboarding.month)}.`}
             </p>
+            {/* Where the gap is reported. Not named "Fixkosten verwalten": that link is below. */}
+            {note === "offer" && (
+              <TextLink href={`/account/money/fixed?month=${month.data}`}>
+                Du hast keine Fixkosten? Dann gib das an.
+              </TextLink>
+            )}
           </div>
         </Card>
         <BudgetCard data={data} month={month.data} />
@@ -278,6 +307,8 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
         ) : (
           <p className="text-sm text-muted-foreground">
             Für diesen Monat sind keine Fixkostenpositionen hinterlegt.
+            {note === "stated" &&
+              " Hier gilt deine Angabe „keine Fixkosten“; deshalb rechnet dein Planwert mit 0 €."}
           </p>
         )}
         <p className="text-xs leading-relaxed text-muted-foreground">

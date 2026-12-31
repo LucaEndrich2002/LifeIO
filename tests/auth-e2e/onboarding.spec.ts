@@ -29,7 +29,7 @@ test("task validation and stale tabs preserve drafts; an explicit skip removes o
     await start(page, fixture);
     await page.getByLabel("Kein Einkommen angeben", { exact: true }).check();
     await next(page, "expenses");
-    await page.getByLabel("Keine Fixkosten angeben", { exact: true }).check();
+    await page.getByLabel("Fixkosten später erfassen", { exact: true }).check();
     await next(page, "goal");
     await page
       .getByLabel("Noch kein Sparziel angeben", { exact: true })
@@ -257,7 +257,7 @@ test("explicit omissions resume and finish without invented financial records", 
       .click();
     await page.getByRole("link", { name: "Weiter zur Einrichtung" }).click();
     await expect(page).toHaveURL("/account/onboarding/expenses");
-    await page.getByLabel("Keine Fixkosten angeben", { exact: true }).check();
+    await page.getByLabel("Fixkosten später erfassen", { exact: true }).check();
     await next(page, "goal");
     await page
       .getByLabel("Noch kein Sparziel angeben", { exact: true })
@@ -345,6 +345,55 @@ test("invalid amounts and stale saves preserve editable input without partial wr
     await expect(page.getByLabel("Bezeichnung des Einkommens")).toHaveValue(
       "Neuer Stand",
     );
+  } finally {
+    await removeFixture(fixture.id);
+  }
+});
+
+test("'I have no fixed costs' gives a complete plan value without an invented entry", async ({
+  page,
+}) => {
+  const fixture = await createFixture();
+  try {
+    await start(page, fixture);
+    await page.getByLabel("Dein Startmonat").fill("2026-09");
+    await page.getByLabel("Bezeichnung des Einkommens").fill("Gehalt");
+    await page.getByLabel("Monatliches Nettoeinkommen (€)").fill("2800");
+    await next(page, "expenses");
+    const none = page.getByLabel("Ich habe keine Fixkosten", { exact: true });
+    await none.check();
+    await expect(page.getByLabel("Bezeichnung 1", { exact: true })).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole("main")).toContainText("mit 0 € Fixkosten");
+    await next(page, "goal");
+    await page.getByRole("link", { name: "2. Fixkosten" }).click();
+    await expect(none).toBeChecked();
+    await next(page, "goal");
+    await page
+      .getByLabel("Noch kein Sparziel angeben", { exact: true })
+      .check();
+    await next(page, "tasks");
+    await page.getByLabel("Aufgaben vorerst überspringen").check();
+    await next(page, "review");
+    await expect(page.getByRole("main")).toContainText(
+      "Du hast angegeben, dass du keine Fixkosten hast. Dein Planwert rechnet ab September 2026 mit 0 € Fixkosten.",
+    );
+    await expect(
+      page.getByText("Noch unvollständig", { exact: true }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Einrichtung abschließen" }).click();
+    await expect(page).toHaveURL("/account/home?month=2026-09");
+    await expect(
+      page.getByRole("main").getByTestId("home-available"),
+    ).toHaveText("2.800,00 €");
+    expect((await fixture.client.from("expenses").select("*")).data).toEqual(
+      [],
+    );
+    await page.goto("/account/money/fixed?month=2026-09");
+    await expect(
+      page.getByRole("button", { name: "Angabe zurücknehmen" }),
+    ).toBeVisible();
   } finally {
     await removeFixture(fixture.id);
   }

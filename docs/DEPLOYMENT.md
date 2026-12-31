@@ -47,7 +47,7 @@ pnpm exec supabase db push --linked --dry-run
 ```
 
 1. `login` öffnet den Browser. Die Projekt-Ref steht in der Adresse des Dashboards. Das Datenbankpasswort nur auf Nachfrage eingeben, nicht als Option im Befehl; sonst bleibt es im Verlauf des Terminals.
-2. Der Probelauf muss genau die 22 Dateien aus `supabase/migrations` nennen, von `20260920160000_profiles.sql` bis `20261229180000_planned_rate_correction.sql`. Er ändert nichts. Bei einer anderen Liste abbrechen: Dann ist es das falsche Projekt oder nicht mehr leer.
+2. Der Probelauf muss genau die 23 Dateien aus `supabase/migrations` nennen, von `20260920160000_profiles.sql` bis `20261231090000_no_fixed_costs.sql`. Er ändert nichts. Bei einer anderen Liste abbrechen: Dann ist es das falsche Projekt oder nicht mehr leer.
 3. Erst dann anwenden und vergleichen:
 
 ```sh
@@ -55,7 +55,7 @@ pnpm exec supabase db push --linked
 pnpm exec supabase migration list --linked
 ```
 
-4. Beide Spalten der Liste müssen dieselben 22 Versionen zeigen.
+4. Beide Spalten der Liste müssen dieselben 23 Versionen zeigen.
 5. Verknüpfung lösen, damit spätere lokale Befehle nicht versehentlich die Cloud treffen: `pnpm exec supabase unlink`.
 
 Ob diese Befehle ohne laufendes Docker funktionieren, ist hier nicht erprobt. **[beim Anbieter prüfen]**

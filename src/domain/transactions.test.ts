@@ -4,6 +4,8 @@ import {
   dateInZone,
   dateSchema,
   expenseInputSchema,
+  moneySnapshotSchema,
+  noFixedCostsNote,
 } from "./transactions";
 
 describe("transaction dates and exact month totals", () => {
@@ -74,5 +76,48 @@ describe("transaction dates and exact month totals", () => {
         expense_count: 1,
       }),
     ).toBe(105000);
+  });
+});
+
+describe("what Money says about 'Ich habe keine Fixkosten'", () => {
+  const month = (fixed_known: boolean, fixed_stated?: boolean) => ({
+    fixed_known,
+    fixed_stated,
+  });
+  it("explains a zero that counts only through the statement", () =>
+    expect(noFixedCostsNote(month(true, true), true, true)).toBe("stated"));
+  it("says nothing when an entry makes the month known", () => {
+    expect(noFixedCostsNote(month(true, false), true, true)).toBeNull();
+    expect(noFixedCostsNote(month(true), false, true)).toBeNull();
+  });
+  it("offers the statement only from the start month and only without one", () => {
+    expect(noFixedCostsNote(month(false), false, true)).toBe("offer");
+    expect(noFixedCostsNote(month(false), false, false)).toBeNull();
+  });
+  it("says why a statement does not reach a month before the start month", () =>
+    expect(noFixedCostsNote(month(false), true, false)).toBe("later"));
+  it("reads an answer from a database function older than the app", () => {
+    const snapshot = {
+      incomes: [],
+      expenses: [],
+      fixed: [],
+      budget: null,
+      fixed_known: false,
+      goal_count: 0,
+      savings_plans: [],
+      totals: {
+        income: "0",
+        variable: "0",
+        fixed: "0",
+        savings: "0",
+        income_count: 0,
+        expense_count: 0,
+      },
+    };
+    expect(moneySnapshotSchema.parse(snapshot).fixed_stated).toBeUndefined();
+    expect(
+      moneySnapshotSchema.parse({ ...snapshot, fixed_stated: true })
+        .fixed_stated,
+    ).toBe(true);
   });
 });

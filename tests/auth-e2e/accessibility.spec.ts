@@ -29,7 +29,12 @@ test("sign-in, registration and code pages have no detectable WCAG A/AA violatio
     await expectAccessible(page, `/auth/${mode}`);
 });
 
-const areas: [string, (user: Account) => Promise<string[]>][] = [
+// The third entry replaces the default account: a finished setup with entries.
+const areas: [
+  string,
+  (user: Account) => Promise<string[]>,
+  Parameters<typeof createPlanFixture>[0]?,
+][] = [
   [
     "home and account",
     async (user) => {
@@ -58,6 +63,23 @@ const areas: [string, (user: Account) => Promise<string[]>][] = [
         `/account/goals/${personal}/plan`,
       ];
     },
+  ],
+  // Without an entry the pages offer "Ich habe keine Fixkosten", or show it.
+  [
+    "fixed costs open",
+    async () => [
+      "/account/money?month=2026-09",
+      "/account/money/fixed?month=2026-09",
+    ],
+    { skipFixed: true },
+  ],
+  [
+    "fixed costs stated",
+    async () => [
+      "/account/money?month=2026-09",
+      "/account/money/fixed?month=2026-09",
+    ],
+    { noFixed: true },
   ],
   [
     "plan and AI",
@@ -91,7 +113,8 @@ const areas: [string, (user: Account) => Promise<string[]>][] = [
         const { error } = await user.client.rpc("save_onboarding_step", {
           p_step: step,
           p_payload: {
-            decision: "skipped",
+            // "none" shows the third choice with its note, and the review its card.
+            decision: step === "expenses" ? "none" : "skipped",
             ...(step === "income" && { month: "2026-09" }),
           },
           p_revision: revision,
@@ -100,15 +123,16 @@ const areas: [string, (user: Account) => Promise<string[]>][] = [
       }
       return onboardingSteps.map((step) => `/account/onboarding/${step}`);
     },
+    { complete: false },
   ],
 ];
 
-for (const [area, prepare] of areas) {
+for (const [area, prepare, options] of areas) {
   test(`private pages have no detectable WCAG A/AA violations: ${area}`, async ({
     page,
   }) => {
     test.setTimeout(90_000);
-    const user = await createPlanFixture({ complete: area !== "onboarding" });
+    const user = await createPlanFixture(options);
     try {
       const paths = await prepare(user);
       await page.goto("/auth/login");
