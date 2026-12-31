@@ -30,6 +30,8 @@ export function authUnreachable(error: unknown) {
   if (error.name === "AuthUnknownError") return true;
   const status = error.status ?? -1;
   // Not 500, 501, 504: Auth also sends them after looking the address up.
+  // With 0, 502, 520 and 524 Auth may still have got the request; from here
+  // that cannot be told apart, and a retry then leads to the code page.
   return [0, 502, 503].includes(status) || status >= 520;
 }
 
@@ -54,7 +56,10 @@ export const sessionUnavailable: FormState = {
     "Speichern ist gerade nicht möglich. Deine Eingaben bleiben erhalten. Bitte versuche es in ein paar Minuten erneut.",
 };
 
-/** For forms with typed input: null instead of the error page, which drops it. */
+/**
+ * For every action behind useSaveAction: null instead of a throw. The error
+ * page drops typed input, and the hook reports a throw as a lost answer.
+ */
 export async function formIdentity() {
   try {
     return await requireIdentity(true);

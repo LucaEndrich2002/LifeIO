@@ -8,14 +8,24 @@ it("lets names in text links wrap anywhere", () => {
     .filter((file) => file.endsWith(".tsx") && !file.includes(".test."))
     .flatMap((file) =>
       // "=>" counts as one step, so an arrow in a prop cannot end the tag.
-      (
-        readFileSync(join("src", file), "utf8").match(
-          /<TextLink\b(?:=>|[^>])*>/g,
-        ) ?? []
-      ).map((tag) => ({ file, tag })),
+      [
+        ...readFileSync(join("src", file), "utf8").matchAll(
+          /(<TextLink\b(?:=>|[^>])*>)([^<]*)/g,
+        ),
+      ].map(([, tag, text]) => ({ file, tag: tag!, text: text! })),
     );
-  expect(tags.filter(({ tag }) => tag.includes("break-words"))).toEqual([]);
+  // wrap-break-word is Tailwind's newer name for the same rule.
+  expect(
+    tags.filter(({ tag }) => /break-words|wrap-break-word/.test(tag)),
+  ).toEqual([]);
   expect(
     tags.filter(({ tag }) => tag.includes("wrap-anywhere")).length,
   ).toBeGreaterThan(5);
+  // A link that shows a saved name or title must carry the rule itself.
+  expect(
+    tags.filter(
+      ({ tag, text }) =>
+        /\.(name|title)\}/.test(text) && !tag.includes("wrap-anywhere"),
+    ),
+  ).toEqual([]);
 });

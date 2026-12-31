@@ -5,13 +5,15 @@ import { redirect } from "next/navigation";
 import { reviewMutationSchema } from "@/domain/weekly-review";
 import type { FormState } from "@/features/auth/form-state";
 import { throwIfDisturbed } from "@/server/database-error";
-import { requireIdentity } from "@/server/identity";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 export async function saveWeeklyReview(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const input = reviewMutationSchema.safeParse(Object.fromEntries(form));
   if (!input.success)
     return {

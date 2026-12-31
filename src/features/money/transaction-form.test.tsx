@@ -37,6 +37,32 @@ describe("TransactionForm", () => {
     ).toHaveLength(links);
   });
 
+  // After a removal that did arrive, the entry page would be the 404 page.
+  it("sends a failed removal back to the month", async () => {
+    save.mockResolvedValue({ status: "error", message: "Fehler." });
+    render(
+      <TransactionForm
+        kind="expense"
+        initial={{
+          id: "00000000-0000-4000-8000-000000000001",
+          revision: 0,
+          operation: "delete",
+          name: "Wocheneinkauf",
+          amount: 4250,
+          date: "2026-12-27",
+          category: "Lebensmittel",
+          returnMonth: "2026-12",
+        }}
+      />,
+    );
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "Jetzt löschen" })),
+    );
+    expect(
+      screen.getByRole("link", { name: "Aktuellen Stand öffnen" }),
+    ).toHaveAttribute("href", "/account/money?month=2026-12");
+  });
+
   // The mounted form keeps its id, so the second save repeats the first one.
   it("keeps the entry in the form when the save gets no answer", async () => {
     save.mockRejectedValueOnce(new TypeError("Load failed"));

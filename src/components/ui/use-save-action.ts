@@ -13,6 +13,8 @@ const updated =
   "LifeOS wurde inzwischen aktualisiert. Bitte lade die Seite neu und trage deine Angaben erneut ein.";
 
 // Thrown while rendering, a failed save would replace the form and its id.
+// Only a request that fails is caught; one that stalls stays pending until
+// the browser gives up.
 export function useSaveAction<State extends FormState>(
   save: (previous: Awaited<State>, form: FormData) => Promise<State>,
 ) {

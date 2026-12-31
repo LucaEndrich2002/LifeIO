@@ -3,14 +3,16 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/features/auth/form-state";
 import { throwIfDisturbed } from "@/server/database-error";
-import { requireIdentity } from "@/server/identity";
+import { formIdentity, sessionUnavailable } from "@/server/identity";
 
 /** States "Ich habe keine Fixkosten" after the setup, or takes it back. */
 export async function setNoFixedCosts(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireIdentity(true);
+  const identity = await formIdentity();
+  if (!identity) return sessionUnavailable;
+  const { supabase } = identity;
   const stated = form.get("stated");
   if (stated !== "yes" && stated !== "no")
     return {

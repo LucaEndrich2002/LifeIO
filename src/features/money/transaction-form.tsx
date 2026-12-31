@@ -160,7 +160,10 @@ export function TransactionForm({
           recoveryHref={
             state.errors || initial.operation === "create"
               ? undefined
-              : `/account/money/${kind}/${initial.id}?month=${initial.returnMonth}`
+              : initial.operation === "delete"
+                ? // The entry may be gone already; its page would be the 404 page.
+                  `/account/money?month=${initial.returnMonth}`
+                : `/account/money/${kind}/${initial.id}?month=${initial.returnMonth}`
           }
         />
         <Button

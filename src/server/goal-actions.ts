@@ -95,7 +95,7 @@ export async function saveGoal(
               : error.code === "22003"
                 ? "Startguthaben und aktive Einzahlungen dürfen zusammen höchstens 999.999.999,99 € ergeben."
                 : early
-                  ? "Bitte prüfe deine Angaben. Eine geänderte Sparrate muss nach dem Startmonat der laufenden Rate beginnen."
+                  ? "Bitte prüfe den Monat der Sparrate."
                   : "Die Änderung konnte nicht gespeichert werden. Das Ziel oder die Einzahlung ist möglicherweise nicht mehr verfügbar.",
         ...(early && {
           errors: {

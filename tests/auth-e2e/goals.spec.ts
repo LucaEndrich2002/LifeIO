@@ -68,7 +68,7 @@ test("empty goals can be filled and edited while Money preserves the earlier sav
       .getByRole("button", { name: "Sparziel speichern", exact: true })
       .click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
-      "nach dem Startmonat der laufenden Rate",
+      "Bitte prüfe den Monat der Sparrate.",
     );
     await expect(page.getByLabel("Sparrate gültig ab")).toHaveAttribute(
       "aria-invalid",

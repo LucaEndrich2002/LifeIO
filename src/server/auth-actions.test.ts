@@ -59,7 +59,7 @@ const outages = [
 ] as const;
 const later =
   "Das ist gerade nicht möglich. Bitte versuche es in ein paar Minuten erneut.";
-// Auth never got the request, so no code can be on its way.
+// Auth itself gave no answer, so the page must not promise a code.
 const unreachable = [
   ["no connection", new AuthRetryableFetchError("fetch failed", 0)],
   ["an unavailable service", new AuthRetryableFetchError("HTTP 503", 503)],

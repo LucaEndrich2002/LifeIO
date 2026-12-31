@@ -242,6 +242,19 @@ describe("a save while Auth is disturbed", () => {
     expect(database).not.toHaveBeenCalled();
   });
 
+  // Thrown, the save hook would report a lost answer and doubt the save.
+  it.each(untyped.filter(([name]) => name !== "notification"))(
+    "says that nothing can be saved right now (%s)",
+    async (_name, save) => {
+      user.mockImplementation(() => new Response("{}", { status: 503 }));
+      expect(await save()).toEqual({
+        status: "error",
+        message: expect.stringContaining("Speichern ist gerade nicht möglich."),
+      });
+      expect(database).not.toHaveBeenCalled();
+    },
+  );
+
   it("still asks for a sign-in when the session has ended", async () => {
     user.mockImplementation(() =>
       Response.json({ error_code: "session_not_found" }, { status: 403 }),
@@ -333,7 +346,8 @@ describe("a savings goal change that the database refuses", () => {
       month: "2026-09",
       deadline: "",
     });
-    expect(state.message).toContain("nach dem Startmonat der laufenden Rate");
+    // True for every refused month; the field says what to do.
+    expect(state.message).toBe("Bitte prüfe den Monat der Sparrate.");
     expect(state.errors?.month).toContain(
       "lässt sich die Rate nicht mehr ändern",
     );

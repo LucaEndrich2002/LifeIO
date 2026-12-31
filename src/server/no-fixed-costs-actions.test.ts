@@ -5,7 +5,8 @@ const rpc = vi.hoisted(() => vi.fn());
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/identity", () => ({
-  requireIdentity: async () => ({ supabase: { rpc } }),
+  formIdentity: async () => ({ supabase: { rpc } }),
+  sessionUnavailable: { status: "error", message: "Später." },
 }));
 import { setNoFixedCosts } from "./no-fixed-costs-actions";
 
