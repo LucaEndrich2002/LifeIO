@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { ConfirmCheckbox } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { useFirstError } from "@/components/ui/use-first-error";
+import { useSaveAction } from "@/components/ui/use-save-action";
 import { OnboardingField } from "@/features/onboarding/onboarding-field";
 import { amountInput } from "@/domain/money";
 import type { OnboardingStep } from "@/domain/onboarding";
-import type { FormState } from "@/features/auth/form-state";
 import { saveOnboarding } from "@/server/onboarding-actions";
 import { OnboardingTasksFields } from "@/features/onboarding/onboarding-tasks-fields";
 import { useRowErrors } from "@/features/onboarding/use-row-errors";
@@ -35,9 +35,8 @@ export function OnboardingForm({
   step: OnboardingStep;
   initial: InitialOnboardingForm;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     saveOnboarding.bind(null, step),
-    { status: "idle" } as FormState,
   );
   const formRef = useFirstError(state);
   const [decision, setDecision] = useState(
@@ -68,6 +67,8 @@ export function OnboardingForm({
         }))
       : [{ key: 0, name: "", amount: "" }],
   );
+  // A removed row's key is never issued again: its error would mark the new row.
+  const nextKey = useRef(items.length);
   const errors = state.errors ?? {};
   const rowError = useRowErrors(state.errors, items);
   // Only fixed costs have "none": known and zero, unlike the skipped step.
@@ -257,7 +258,7 @@ export function OnboardingForm({
                 setItems([
                   ...items,
                   {
-                    key: Math.max(-1, ...items.map((item) => item.key)) + 1,
+                    key: nextKey.current++,
                     name: "",
                     amount: "",
                   },

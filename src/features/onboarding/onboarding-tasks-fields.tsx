@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Select } from "@/components/ui/field";
@@ -26,6 +26,8 @@ export function OnboardingTasksFields({
       : [{ title: "", priority: "normal", due_on: "" }]
     ).map((item, key) => ({ ...item, key })),
   );
+  // A removed row's key is never issued again: its error would mark the new row.
+  const nextKey = useRef(items.length);
   const rowError = useRowErrors(errors, items);
   function change(key: number, field: keyof TaskInput, value: string) {
     setItems((current) =>
@@ -112,7 +114,7 @@ export function OnboardingTasksFields({
           setItems([
             ...items,
             {
-              key: Math.max(-1, ...items.map((item) => item.key)) + 1,
+              key: nextKey.current++,
               title: "",
               priority: "normal",
               due_on: "",

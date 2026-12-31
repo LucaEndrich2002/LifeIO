@@ -75,6 +75,44 @@ describe("OnboardingForm after removing a row", () => {
     expect(screen.getByLabelText("Bezeichnung 1")).toBeInvalid();
     expect(screen.getByLabelText("Bezeichnung 2")).toBeValid();
   });
+
+  it.each([
+    [
+      "expenses",
+      "items.2.name",
+      "Bezeichnung 3",
+      "Fixkosten 3 entfernen",
+      "Weitere Fixkosten hinzufügen",
+    ],
+    [
+      "tasks",
+      "items.1.title",
+      "Titel 2",
+      "Aufgabe 2 entfernen",
+      "Weitere Aufgabe hinzufügen",
+    ],
+  ] as const)(
+    "does not blame a new row for the removed last one (%s)",
+    async (step, path, label, remove, add) => {
+      save.mockResolvedValue({
+        status: "error",
+        message: "Bitte prüfe die markierten Angaben.",
+        errors: { [path]: "Bitte gib eine Bezeichnung ein." },
+      });
+      render(<OnboardingForm step={step} initial={initial} />);
+      await act(async () =>
+        fireEvent.click(
+          screen.getByRole("button", { name: "Speichern und weiter" }),
+        ),
+      );
+      expect(screen.getByLabelText(label)).toBeInvalid();
+      fireEvent.click(screen.getByRole("button", { name: remove }));
+      expect(screen.queryByLabelText(label)).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: add }));
+      expect(screen.getByLabelText(label)).toHaveValue("");
+      expect(screen.getByLabelText(label)).toBeValid();
+    },
+  );
 });
 
 describe("OnboardingForm choices", () => {
