@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const patterns = [
-  // OpenAI keys; the word boundary spares words such as "task-completion".
-  /\bsk-[A-Za-z0-9_-]{20,}/,
+  // OpenAI keys at a word start or after an escaped \n, \r, \t (JSON text).
+  /(?:\b|(?<=\\[nrt]))sk-[A-Za-z0-9_-]{20,}/,
   /sb_secret_[A-Za-z0-9_-]+/,
   /eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/,
   /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY/,
@@ -125,4 +125,18 @@ test("the scan reads UTF-16 text instead of skipping it as binary", () => {
     assert.deepEqual(secretLines("notes.txt", fileText(content)), [
       "notes.txt:2",
     ]);
+});
+
+test("the scan finds a key right after an escaped line break or tab", () => {
+  const secret = `sk-proj-${"A1b2".repeat(6)}`;
+  for (const mark of ["\\n", "\\r", "\\t"])
+    assert.deepEqual(
+      secretLines("report.json", `{"log":"first line${mark}${secret}"}`),
+      ["report.json:1"],
+    );
+  // A word that merely follows an escaped tab is still spared.
+  assert.deepEqual(
+    secretLines("report.json", '"\\task-completion-and-comprehension-first"'),
+    [],
+  );
 });
