@@ -61,8 +61,12 @@ export function HomeGoals({
                 <p className="text-xs text-muted-foreground">
                   {goal.kind === "financial" ? "Sparziel" : "Persönliches Ziel"}
                 </p>
-                <h3 className="break-words font-semibold">
-                  <TextLink href={`/account/goals/${goal.id}`} size="base">
+                <h3 className="font-semibold">
+                  <TextLink
+                    href={`/account/goals/${goal.id}`}
+                    size="base"
+                    className="wrap-anywhere"
+                  >
                     {goal.name}
                   </TextLink>
                 </h3>

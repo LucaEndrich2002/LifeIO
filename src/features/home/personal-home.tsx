@@ -79,7 +79,7 @@ export async function PersonalHome({ query }: { query: HomeSearch }) {
                     <li key={task.id} className="py-2">
                       <TextLink
                         href={`/account/plan/${task.id}`}
-                        className="break-words font-medium"
+                        className="wrap-anywhere font-medium"
                       >
                         {task.title}
                       </TextLink>
@@ -114,7 +114,7 @@ export async function PersonalHome({ query }: { query: HomeSearch }) {
                     <li key={event.id} className="py-2">
                       <TextLink
                         href={`/account/plan/calendar/${event.id}`}
-                        className="break-words font-medium"
+                        className="wrap-anywhere font-medium"
                       >
                         {event.title}
                       </TextLink>

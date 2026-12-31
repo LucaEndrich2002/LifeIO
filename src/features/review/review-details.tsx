@@ -41,7 +41,7 @@ export function ReviewDetails({
                 <li key={hint.id}>
                   <TextLink
                     href={hint.href}
-                    className="font-medium break-words"
+                    className="font-medium wrap-anywhere"
                   >
                     {hint.title}
                   </TextLink>
@@ -225,7 +225,7 @@ export function ReviewDetails({
                   >
                     <TextLink
                       href={`/account/goals/${goal.id}`}
-                      className="font-medium break-words"
+                      className="font-medium wrap-anywhere"
                     >
                       {goal.name}
                     </TextLink>
@@ -292,7 +292,7 @@ export function ReviewDetails({
                 <li key={task.id}>
                   <TextLink
                     href={`/account/plan/${task.id}`}
-                    className="font-medium break-words"
+                    className="font-medium wrap-anywhere"
                   >
                     {task.title}
                   </TextLink>
@@ -353,7 +353,7 @@ export function ReviewDetails({
               <li key={goal.id}>
                 <TextLink
                   href={`/account/goals/${goal.id}`}
-                  className="break-words"
+                  className="wrap-anywhere"
                 >
                   {goal.name} · Zieltermin {taskDateLabel(goal.deadline)}
                 </TextLink>
@@ -365,7 +365,7 @@ export function ReviewDetails({
               <li key={event.id}>
                 <TextLink
                   href={`/account/plan/calendar/${event.id}`}
-                  className="break-words"
+                  className="wrap-anywhere"
                 >
                   {event.title}
                 </TextLink>

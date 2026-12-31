@@ -71,7 +71,7 @@ export function HomeAttention({
                     <li key={task.id}>
                       <TextLink
                         href={`/account/plan/${task.id}`}
-                        className="break-words"
+                        className="wrap-anywhere"
                       >
                         {task.title} · fällig {taskDateLabel(task.due_on!)}
                       </TextLink>
@@ -100,7 +100,7 @@ export function HomeAttention({
                       <li key={goal.id}>
                         <TextLink
                           href={`/account/goals/${goal.id}`}
-                          className="break-words"
+                          className="wrap-anywhere"
                         >
                           {goal.name} · Zieldatum{" "}
                           {taskDateLabel(goal.deadline!)}
@@ -122,7 +122,7 @@ export function HomeAttention({
               <li key={goal.id}>
                 <TextLink
                   href={`/account/goals/${goal.id}`}
-                  className="break-words font-medium"
+                  className="wrap-anywhere font-medium"
                 >
                   {goal.name}: Prognose nach dem Zieldatum
                 </TextLink>

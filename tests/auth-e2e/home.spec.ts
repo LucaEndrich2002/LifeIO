@@ -204,3 +204,38 @@ test("empty and private home states never invent values or expose another accoun
     await removeFixture(foreign.id);
   }
 });
+test("long names without spaces do not widen home", async ({ page }) => {
+  const user = await createPlanFixture(),
+    period = homePeriod(new Date(), "Europe/Berlin");
+  try {
+    await createTask(user, "a".repeat(80), period.day);
+    await createEvent(user, "b".repeat(80), {
+      p_starts_at: period.range.start,
+      p_ends_at: new Date(
+        Date.parse(period.range.start) + 3600000,
+      ).toISOString(),
+    });
+    await createLinkGoal(user, "c".repeat(80));
+    await login(page, user);
+    await page.goto("/account/home");
+    const today = page.getByRole("region", { name: "Heute", exact: true });
+    await expect(
+      today.getByRole("link", { name: "a".repeat(80), exact: true }),
+    ).toBeVisible();
+    await expect(
+      today.getByRole("link", { name: "b".repeat(80), exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Deine Ziele" })
+        .getByRole("link", { name: "c".repeat(80), exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  } finally {
+    await removeFixture(user.id);
+  }
+});

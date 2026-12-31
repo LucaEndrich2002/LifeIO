@@ -327,7 +327,7 @@ export async function MoneyScreen({ query }: { query: MoneyQuery }) {
               >
                 <TextLink
                   href={`/account/goals/${goal.id}`}
-                  className="min-w-0 break-words"
+                  className="min-w-0 wrap-anywhere"
                 >
                   {goal.name}
                 </TextLink>
