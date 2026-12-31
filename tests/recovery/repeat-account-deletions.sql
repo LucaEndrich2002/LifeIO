@@ -1,10 +1,13 @@
--- Runbook step after a restore, once the restored sessions are ended: repeat
--- the account deletions that happened after the backup. Run as postgres.
--- `saved` is the list of account ids read from the running database before
--- the restore. Every restored account missing from it is deleted; its rows
--- follow on delete cascade. Here the list holds the fictional account that
--- stays and the end is a rollback: pnpm test:restore runs this file on the
--- source (control) and on the restored target and compares all rows afterwards.
+-- Rehearsal of what the runbook step after a restore relies on: repeating the
+-- account deletions that happened after the backup. Run as postgres.
+-- `saved` is the list of account ids to KEEP, read from the running database
+-- before the restore; never the list of ids to delete. Every restored account
+-- missing from it is deleted; its rows follow on delete cascade. The runbook
+-- itself deletes a reviewed list of ids by hand, because a truncated `saved`
+-- list passes here and deletes every account it leaves out. Here the list
+-- holds the fictional account that stays and the end is a rollback:
+-- pnpm test:restore runs this file on the source (control) and on the
+-- restored target and compares all rows afterwards.
 -- Whether Supabase Cloud allows this delete directly is still to be confirmed
 -- with the provider.
 begin;

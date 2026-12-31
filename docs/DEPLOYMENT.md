@@ -263,6 +263,8 @@ Die Prüfkonten wurden direkt in der Datenbank bestätigt angelegt, weil Mails a
 
 **Rückfall über die 23. Migration geprobt am 31.12.2026:** vom neunten auf das achte Deployment und wieder vor, ohne neuen Build; die Datenbank blieb auf dem Stand mit 23 Migrationen. Danach läuft wieder das neunte Deployment. Messwerte und Grenzen stehen unter [App-Rückfall](PRODUCTION_RECOVERY_DRAFT.md#app-rückfall).
 
+**Zehntes Deployment am 31.12.2026**, Commit `d9414c7`: Einzahl nach einer Eins bei Meilensteinen und Zielen, die Übersicht am Ende der Einrichtung nennt nur noch, was fehlt, und klarere Texte in der öffentlichen Vorschau. CI [52895556081](https://github.com/LucaEndrich2002/LifeIO/actions/runs/52895556081) bestand vollständig. Keine neue Migration. Online geprüft wie beim siebten Deployment, wieder mit fünf erfundenen Konten; die Zielseite zeigt nach dem ersten erledigten Meilenstein „1 von 1 Meilenstein erledigt“. Prüfskript ohne `FEHLER`, keine Laufzeitfehler. Alle erfundenen Konten wurden über die App gelöscht. Nicht online geprüft: der neue Satz der Bestätigungsmail (die Vorlagen aus Schritt 5 sind im Projekt noch nicht gesetzt), die Übersicht der Einrichtung mit nur einer fehlenden Angabe und die Einzahl auf Home, im Wochenrückblick und im KI-Zielformular; das belegen Unit- und Browsertests in CI.
+
 **Konto des Eigentümers am 26.12.2026**, geprüft über Kontostatus und Auth-Protokoll, ohne Einsicht in Inhalte:
 
 - Registrierung mit echter Mail: Die Mail kam an. Ihr Link bestätigte die Adresse gut vier Stunden später nicht mehr. Eine über die App neu angeforderte Mail kam sofort, und ihr Link bestätigte die Adresse.
