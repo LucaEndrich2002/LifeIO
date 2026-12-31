@@ -56,6 +56,14 @@ Ein neuer hoher oder kritischer Befund in den Produktionsabhängigkeiten von `ma
 
 Von Hand bleibt: wöchentlich die Laufliste ansehen und `pnpm audit` ausführen, denn mittlere Befunde und die der Entwicklungswerkzeuge meldet der Workflow nicht ([Betrieb der Beta](BETA_OPERATIONS_DRAFT.md#wer-schaut-was-wie-oft-an)).
 
+## Ergänzung 31.12.2026: Abhängigkeits-Sicherheitsupdate
+
+`pnpm audit` meldete am 31.12.2026 einen neuen hohen Befund: `js-yaml` 4.3.2 (GHSA-2xrw-5p2q-h55j, veröffentlicht am 30.12.2026, unkontrollierter Ressourcenverbrauch). Das Paket kommt nur über `eslint` → `@eslint/eslintrc` in den Baum, also nur als Entwicklungswerkzeug; `pnpm audit --prod` und damit der CI-Job `audit` waren nicht betroffen.
+
+Angehoben im erlaubten Bereich, nur in `pnpm-lock.yaml`: `js-yaml` 4.3.3 (vom 06.12.2026, also 25 Tage alt und damit jünger als die vier Wochen der Anhebungen vom 27.12.2026). Die Abhängigkeiten des Pakets sind dieselben (`argparse`), kein Paket kam neu dazu, `package.json` ist unverändert. Danach meldet `pnpm audit` nur noch die zwei bekannten mittleren Befunde in `minimatch`, `pnpm audit --prod` keine. Lint, Format, Typprüfung, Unit- und Werkzeugtests und der Build liefen danach lokal durch.
+
+Offen bleiben die zwei mittleren `minimatch`-Befunde aus dem Stand vom 27.12.2026; die Begründung dort gilt weiter.
+
 ## Inventar und vorhandene Nachweise
 
 | Bereich                      | Festgestellte Grenze / Nachweis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Aussagegrenze                                                                                                                                                                                                             |
